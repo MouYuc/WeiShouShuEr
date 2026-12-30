@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "ReactLoopInbox:类与队列视图",
+  "concept": "类设计",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/inbox.ts` 第 135–168 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n收件箱实体类:构造器注入三个依赖(readState/session/dispatch),getter 暴露两条队列的只读视图。`implements InboxContract` 把实现钉在契约上。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "依赖注入 + 契约实现,插件的骨架。",
+  "targetCode": " * @param session - session whose durable events store pending input.\n * @param dispatch - agent-scoped notifications for Inbox lifecycle events.\n */\nexport class ReactLoopInbox implements InboxContract {\n  /** Whether {@link clear} discarded the batch taken by the latest {@link claim}. */\n  private claimDiscarded = false\n\n  constructor(\n    private readonly readState: () => InboxProjectionState,\n    private readonly session: Session,\n    private readonly dispatch: AgentEventDispatch,\n  ) {}\n\n  /** Prompts awaiting individual turns. */\n  get nextTurn(): readonly UserMessage[] {\n    return this.readState().queues['next-turn']\n  }\n\n  /** Input awaiting the next step boundary. */\n  get nextStep(): readonly UserMessage[] {\n    return this.readState().queues['next-step']\n  }\n\n  /**\n   * Return the batch claimed for an unopened step to the next-turn head when\n   * the turn ends before `step/start`, unless {@link clear} discarded it.\n   * Call before `turn/end` settles the claim.\n   * @throws when the Session refuses the return; the claim stays settled by `turn/end`.\n   */\n  returnClaims(): void {\n    if (!this.claimDiscarded) this.returnClaim('pending')\n  }\n\n  /** Return the claim an interrupted turn left for an unopened step; a no-op after a completed turn. */",
+  "encouragement": "真实仓库的手感,拿下!"
+}

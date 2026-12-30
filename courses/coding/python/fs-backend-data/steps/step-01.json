@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "用户基类与创建入参：DTO 分层",
+  "concept": "DTO 分层",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT) · 带 FastAPI + SQLModel + React 的全栈项目模板**\n源文件：`backend/app/models.py` 第 13–22 行（10 行）\n\n`UserBase` 放所有用户类共享的字段：邮箱唯一且建索引、激活与超级用户带默认值、可空姓名；`UserCreate` 继承它，只多出一个 `password` 字段用于接收创建请求。\n注意表模型里存的是 `hashed_password`（下一步可见），明文 `password` 只出现在输入 DTO 中，不会成为数据库字段——这就是「输入 DTO 与存储模型分离」：密码只进不出、只用于哈希。字段上的 `Field(...)` 同时声明了约束（`unique`、`index`、`max_length`、`min_length`）。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "子类只多出 `password`；约束都写在 `Field(...)` 里。",
+  "targetCode": "class UserBase(SQLModel):\n    email: EmailStr = Field(unique=True, index=True, max_length=255)\n    is_active: bool = True\n    is_superuser: bool = False\n    full_name: str | None = Field(default=None, max_length=255)\n\n\n# Properties to receive via API on creation\nclass UserCreate(UserBase):\n    password: str = Field(min_length=8, max_length=128)",
+  "encouragement": "DTO 分层的起点：哪些字段共享、哪些只进不出。"
+}

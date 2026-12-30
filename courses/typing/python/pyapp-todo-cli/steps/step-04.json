@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "save 持久化:序列化格式",
+  "concept": "持久化",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\nCLI 重启后任务还在——**序列化到 todo.txt**:每行 `[x] 标题`,读取时解析回状态。\n\n要点:`[{mark}] {text}` 存储格式自含状态;`saved N lines` 报告写入结果。真实版用文件写,沙箱输出到 stdout 演示。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "存储格式自含完成状态。",
+  "targetCode": "import sys\n\ntodos = []\ndone = set()\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add':\n        todos.append(arg)\n        print(f\"added: {arg}\")\n    elif cmd == 'done':\n        idx = int(arg) - 1\n        if 0 <= idx < len(todos):\n            done.add(idx)\n            print(f\"done: {todos[idx]}\")\n    elif cmd == 'save':\n        for i, t in enumerate(todos, 1):\n            mark = 'x' if i - 1 in done else ' '\n            print(f\"[{mark}] {t}\")\n        print(f\"saved {len(todos)} lines to todo.txt\")",
+  "stdin": "add milk\nadd eggs\ndone 1\nsave\n",
+  "expectedOutput": "added: milk\nadded: eggs\ndone: milk\n[x] milk\n[ ] eggs\nsaved 2 lines to todo.txt",
+  "encouragement": "任务存下来了!"
+}

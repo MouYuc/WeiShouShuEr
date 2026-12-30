@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "差一错误:while 少了等号",
+  "concept": "off-by-one",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【意图 vs 实际】count_to 本意是求 1 到 n 的和。传给 5 时,它**实际**打印几?",
+  "hint": "盯住 while 条件:`i < n` 和 `i <= n` 差在哪?",
+  "targetCode": "def count_to(n):\n    i = 1\n    total = 0\n    while i < n:\n        total += i\n        i += 1\n    return total\n\nprint(count_to(5))",
+  "stdin": "",
+  "expectedOutput": "10",
+  "predict": {
+    "answer": "10",
+    "reveal": "**逐行解读:**\n- i 从 1 开始,`while i < n` → i 取 1、2、3、4 时执行;到 5 时条件为假\n- total = 1 + 2 + 3 + 4 = 10,少了 5\n- **修复:** 把 `i < n` 改成 `i <= n` → 15\n\n**状态推演:** i=1..4 → total 10 → i=5 停"
+  },
+  "encouragement": "边界差一,结果就少一!"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "路径总和",
+  "concept": "剩余目标",
+  "difficulty": "intermediate",
+  "instruction": "给你一棵二叉树的层序数组（`-1` 表示空节点）和一个目标和 `target`，判断是否存在「根到叶子」的路径，使路径上所有节点值之和等于 `target`。叶子节点没有孩子。\n\n输入格式：第一行是数组元素个数 `n`，第二行是 `n` 个整数（层序数组，`-1` 表示空），第三行是 `target`。\n输出格式：存在这样的路径输出 `true`，否则输出 `false`。\n\n示例输入：\n```\n13\n5 4 8 11 -1 13 4 7 2 -1 -1 -1 1\n22\n```\n示例输出：\n```\ntrue\n```\n路径 `5 → 4 → 11 → 2` 的和恰为 22。\n\n提示：递归下传「剩余目标」：`remaining -= root.val`，走到叶子时判断 `remaining == 0`。左右任一侧成立即返回 `true`。",
+  "hint": "力扣题号：112。校验关键词：`remaining`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    target = int(lines[2])\n    root = build_tree(vals)\n\n    # TODO: 递归下传剩余目标 remaining\n    print(\"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef has_path_sum(root, remaining):\n    if not root:\n        return False\n    remaining -= root.val\n    if not root.left and not root.right:\n        return remaining == 0\n    return has_path_sum(root.left, remaining) or has_path_sum(root.right, remaining)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    target = int(lines[2])\n    root = build_tree(vals)\n    print(\"true\" if has_path_sum(root, target) else \"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "true",
+  "stdin": "13\n5 4 8 11 -1 13 4 7 2 -1 -1 -1 1\n22\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "remaining"
+    ]
+  },
+  "encouragement": "路径下传搞定！"
+}

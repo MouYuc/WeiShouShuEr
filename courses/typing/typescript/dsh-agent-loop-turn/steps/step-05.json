@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "setPhase:状态机发布",
+  "concept": "状态机",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/agent.ts` 第 154–169 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nphase 只能通过 setPhase 提交;状态变化才 emit `agent/status`。get status 把内部 phase 翻译成对外两态(idle/running)。状态机的最小实现样本。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "提交 + diff + 发布,三步走的状态发布。",
+  "targetCode": "  get status(): AgentStatus {\n    return this.phase.kind === 'idle' || this.phase.kind === 'maintenance' ? 'idle' : 'running'\n  }\n\n  /** Commit a phase and publish its externally visible status transition. */\n  private setPhase(next: Phase): void {\n    const previousStatus = this.status\n    this.phase = next\n    const status = this.status\n    if (status !== previousStatus) {\n      this.dispatch.emit('agent/status', { status })\n    }\n  }\n\n  send(message: UserMessage, target: InboxTarget, wakeup: boolean): void {\n    // Waking input cannot join an aborted activity, so it starts the next turn.",
+  "encouragement": "真实仓库的手感,拿下!"
+}

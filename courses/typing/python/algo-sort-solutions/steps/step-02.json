@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "插入排序:摸牌式",
+  "concept": "插入",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n**插入排序**:像整理扑克牌——抽一张 `key`,在已排好的左手牌里从右往左找位置插进去。\n\n要点:`while j >= 0 and nums[j] > key` 的右移循环;`j + 1` 就是 key 的归宿。对近乎有序的数据近乎 O(n)。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "摸一张 key,往左找空位插。",
+  "targetCode": "import sys\n\nnums = [int(x) for x in sys.stdin.read().split()]\n\nfor i in range(1, len(nums)):\n    key = nums[i]\n    j = i - 1\n    while j >= 0 and nums[j] > key:\n        nums[j + 1] = nums[j]\n        j -= 1\n    nums[j + 1] = key\nprint(' '.join(map(str, nums)))",
+  "stdin": "5 2 9 1 7\n",
+  "expectedOutput": "1 2 5 7 9",
+  "encouragement": "摸牌式排序上手!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.5 ASCII 检查:跟敲内容的红线",
+  "concept": "文本校验",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\ncsaudit 的独家校验:**跟敲目标代码必须纯 ASCII**(打字引擎只接受 ASCII 键)——这正是本仓库追加题库时的真实规则。\n\n要点:`ord(c) > 0x7f` 判定非 ASCII;`any(...)` 短路扫描;`f'U+{ord(c):04X}'` 输出码位,报告精确到字符。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "ord(c) > 0x7f 即非 ASCII。",
+  "targetCode": "import sys\n\nfor lineno, line in enumerate(sys.stdin.read().splitlines(), start=1):\n    bad = [c for c in line if ord(c) > 0x7f]\n    if bad:\n        codes = ', '.join(f\"U+{ord(c):04X}\" for c in bad[:3])\n        print(f\"line {lineno}: NON_ASCII ({codes})\")\n    else:\n        print(f\"line {lineno}: ascii-ok\")",
+  "stdin": "import sys\n# 中文注释 will break the typing engine\nprint('ok')\n",
+  "expectedOutput": "line 1: ascii-ok\nline 2: NON_ASCII (U+4E2D, U+6587, U+6CE8)\nline 3: ascii-ok",
+  "encouragement": "独家红线校验到手!"
+}

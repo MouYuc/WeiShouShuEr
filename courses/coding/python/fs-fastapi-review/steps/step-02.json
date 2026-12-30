@@ -1,0 +1,43 @@
+{
+  "type": "review",
+  "title": "CORS 用通配符放行所有来源",
+  "concept": "安全漏洞 · CORS 配置",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** CORS 只允许自己的前端地址（settings.FRONTEND_HOST）跨域访问，并允许携带凭证。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "`allow_origins=[\"*\"]` 和 `allow_credentials=True` 放在一起意味着什么？",
+  "review": {
+    "source": "AI 助手生成 · 7 行（对照 full-stack-fastapi-template 的 main.py）",
+    "code": "app.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+    "verdict": "revise",
+    "defectLines": [
+      3
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "app.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+    "referenceFix": "app.add_middleware(\n    CORSMiddleware,\n    allow_origins=[settings.FRONTEND_HOST],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "allow_origins\\s*=\\s*\\[\\s*settings\\.FRONTEND_HOST\\s*\\]",
+        "message": "把 allow_origins 改成明确的前端地址：[settings.FRONTEND_HOST]"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "allow_origins\\s*=\\s*\\[\\s*[\\\"']\\*[\\\"']\\s*\\]",
+        "message": "不要用通配符 * 作为 allow_origins"
+      }
+    ],
+    "lesson": "`allow_origins=[\"*\"]` 配 `allow_credentials=True` 等于对全网开放跨域凭证访问（浏览器会拒绝这个组合，于是很多人去关掉 credentials）。正确做法是只列明确的前端来源。",
+    "explanation": "第 3 行用通配符放行了所有来源；改成具体的前端地址 `[settings.FRONTEND_HOST]`。"
+  },
+  "encouragement": "审查到位!"
+}

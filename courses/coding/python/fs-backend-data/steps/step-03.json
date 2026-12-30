@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "密码校验与哈希函数封装",
+  "concept": "密码哈希",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT) · 带 FastAPI + SQLModel + React 的全栈项目模板**\n源文件：`backend/app/core/security.py` 第 29–36 行（8 行）\n\n`verify_password` 调用 `password_hash.verify_and_update`，返回 `(是否通过, 需要更新的新哈希或 None)`：既校验密码，也支持算法升级后顺手重新哈希；返回类型 `tuple[bool, str | None]` 把这两项信息写进了签名。`get_password_hash` 负责把明文变成可存的哈希串。\n真实项目不在各处手写哈希算法，而是把文件上方配置好的 `password_hash`（Argon2 + Bcrypt）封装成这两个稳定入口，调用方（crud、登录路由）只依赖函数签名。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "注意返回 `tuple`：第二个值可能是要升级的新哈希。",
+  "targetCode": "def verify_password(\n    plain_password: str, hashed_password: str\n) -> tuple[bool, str | None]:\n    return password_hash.verify_and_update(plain_password, hashed_password)\n\n\ndef get_password_hash(password: str) -> str:\n    return password_hash.hash(password)",
+  "encouragement": "密码只经过这两个函数：一处哈希，一处校验。"
+}

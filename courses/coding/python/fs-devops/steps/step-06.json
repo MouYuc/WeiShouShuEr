@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "后端镜像:uv 同步依赖与拷贝代码",
+  "concept": "Dockerfile · 依赖缓存",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/Dockerfile` 第 43–52 行（10 行）\n\n`uv sync --frozen` 严格按照 uv.lock 安装依赖（`--no-install-workspace` 先不装本包），并用 `--mount=type=cache` + `--mount=type=bind` 让缓存和锁文件在构建期间可用而不进入镜像层。依赖层单独一行、代码后拷贝——只改代码时这一层可以复用缓存。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "依赖先装、代码后拷，构建缓存才能命中。",
+  "targetCode": "RUN --mount=type=cache,target=/root/.cache/uv \\\n    --mount=type=bind,source=uv.lock,target=uv.lock \\\n    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \\\n    uv sync --frozen --no-install-workspace --package app\n\nCOPY ./backend/scripts /app/backend/scripts\n\nCOPY ./backend/pyproject.toml ./backend/alembic.ini /app/backend/\n\nCOPY ./backend/app /app/backend/app",
+  "encouragement": "改代码不重装依赖——这就是分层。"
+}

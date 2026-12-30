@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "直方图与原子操作",
+  "concept": "原子操作",
+  "difficulty": "intermediate",
+  "instruction": "直方图统计是 CUDA 原子操作的经典应用：成千上万个线程同时对 `hist[v] += 1`，不做原子化就会互相覆盖丢计数。给你一批落在 `[0, 9]` 的数值，模拟「原子化」的直方图统计。\n\n输入格式：第一行是数值个数 `n`；第二行是 `n` 个 `0..9` 的整数。\n输出格式：10 个桶的计数，空格分隔（`hist[0]` 到 `hist[9]`）。\n\n示例输入：\n```\n10\n1 3 3 5 7 1 3 9 0 5\n```\n示例输出：\n```\n1 2 0 3 0 2 0 1 0 1\n```\n\n为了让答案在本机直接可运行，这里用纯标准库 Python 模拟 kernel 的**索引与调度数学**；真实 GPU 运行需要 nvcc 或 PyTorch + CUDA 环境，但索引公式与本题完全一致。\n\n提示：把「计数 +1」封装成函数 `atomic_add(hist, value)`，模拟 `atomicAdd` 的原子语义（Python 的 `+=` 天然串行，正好对应原子化的结果）。真实 kernel 里还会把直方图放进共享内存先局部归约，再对全局内存做少量原子加，显著减少冲突。",
+  "hint": "对应 atomicAdd 原子直方图。校验关键词：`atomic`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef atomic_add(hist, value):\n    # TODO: 模拟 atomicAdd 的原子自增\n    pass\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    values = list(map(int, lines[1].split()))\n    hist = [0] * 10\n    for v in values:\n        atomic_add(hist, v)\n    print(\" \".join(map(str, hist)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef atomic_add(hist, value):\n    hist[value] += 1\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    values = list(map(int, lines[1].split()))\n    hist = [0] * 10\n    for v in values:\n        atomic_add(hist, v)\n    print(\" \".join(map(str, hist)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "1 2 0 3 0 2 0 1 0 1",
+  "stdin": "10\n1 3 3 5 7 1 3 9 0 5\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "atomic"
+    ]
+  },
+  "encouragement": "原子语义稳稳的！"
+}

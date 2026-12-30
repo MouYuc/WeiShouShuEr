@@ -1,0 +1,43 @@
+{
+  "type": "review",
+  "title": "proxy_pass 末尾少了一个斜杠",
+  "concept": "Nginx 审查 · 路径前缀替换",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 把 `/api/` 前缀剥掉再转发：浏览器请求 `/api/users`，后端应收到 `/users`。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "`proxy_pass http://backend:8000;` 和 `http://backend:8000/;` 在 nginx 里是两种完全不同的行为。",
+  "review": {
+    "source": "AI 助手生成 · 3 行",
+    "code": "location /api/ {\n    proxy_pass http://backend:8000;\n}",
+    "verdict": "revise",
+    "defectLines": [
+      2
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "性能问题",
+      "逻辑错误",
+      "需求误解"
+    ],
+    "fixStarter": "location /api/ {\n    proxy_pass http://backend:8000;\n}",
+    "referenceFix": "location /api/ {\n    proxy_pass http://backend:8000/;\n}",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "proxy_pass\\s+http://backend:8000/\\s*;",
+        "message": "proxy_pass 地址末尾要带 /，才会把 /api/ 前缀替换掉"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "proxy_pass\\s+http://backend:8000\\s*;",
+        "message": "末尾没有 / 时 nginx 会原样转发 /api/users"
+      }
+    ],
+    "lesson": "`proxy_pass` 末尾有没有 `/` 是 nginx 最经典的坑：带 URI（哪怕只是一个 `/`）时，location 匹配到的前缀会被替换；不带时原始 URI 原样转发，后端就会看到多出来的 `/api/`。",
+    "explanation": "第 2 行末尾少了 /，请求 /api/users 会被原样转给后端 /api/users。"
+  },
+  "encouragement": "审查到位!"
+}

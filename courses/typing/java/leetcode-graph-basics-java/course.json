@@ -1,0 +1,26 @@
+{
+  "id": "leetcode-graph-basics-java",
+  "title": "力扣·图论基础(Java 版)",
+  "description": "岛屿系列与连通块的 Java 版:DFS 沉岛、Flood Fill、多源 BFS、邻接矩阵与周长计数",
+  "language": "java",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 0,
+  "concepts": [
+    "DFS 沉岛",
+    "Flood Fill",
+    "多源 BFS",
+    "连通块",
+    "周长计数"
+  ],
+  "estimatedMinutes": 30,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

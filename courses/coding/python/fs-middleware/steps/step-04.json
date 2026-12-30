@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "CORSMiddleware 构造参数",
+  "concept": "CORS 配置 · 默认白名单",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · encode/starlette (BSD-3-Clause)**\n源文件：`starlette/middleware/cors.py` 第 16–29 行（14 行）\n\nStarlette 的 `CORSMiddleware` 负责给响应补跨域头。`CORSMiddleware.__init__` 的签名就是 CORS 的全部旋钮：`allow_origins`、`allow_methods`、`allow_headers` 是白名单集合，`allow_credentials` 控制是否允许携带凭证，`expose_headers` 指定浏览器可读的响应头，`max_age` 是预检缓存秒数。\n默认值故意很保守（只允许 GET、只带安全列表头）；当 `\"*\"` 出现在 `allow_methods` 里时，直接展开成 `ALL_METHODS` 全集。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "注意默认参数、`| None` 可选类型与 `\"*\"` 的展开逻辑。",
+  "targetCode": "    def __init__(\n        self,\n        app: ASGIApp,\n        allow_origins: Collection[str] = (),\n        allow_methods: Collection[str] = (\"GET\",),\n        allow_headers: Collection[str] = (),\n        allow_credentials: bool = False,\n        allow_origin_regex: str | None = None,\n        allow_private_network: bool = False,\n        expose_headers: Collection[str] = (),\n        max_age: int = 600,\n    ) -> None:\n        if \"*\" in allow_methods:\n            allow_methods = ALL_METHODS",
+  "encouragement": "默认值越保守，显式配置越清楚。"
+}

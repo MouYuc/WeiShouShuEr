@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "合并区间",
+  "concept": "区间吸收",
+  "difficulty": "intermediate",
+  "instruction": "给你 `n` 个区间，把所有**有重叠**的区间合并成一个（一个区间与另一个仅端点相触也算重叠，如 `[1,3]` 与 `[2,6]`）。输出合并后的区间，保持按左端点升序。\n\n输入格式：第一行是区间数 `n`；接下来 `n` 行，每行两个整数 `l r` 表示一个区间。\n输出格式：合并后的区间，每个区间一行，格式 `l r`。\n\n示例输入：\n```\n4\n1 3\n2 6\n8 10\n15 18\n```\n示例输出：\n```\n1 6\n8 10\n15 18\n```\n`[1,3]` 与 `[2,6]` 合并为 `[1,6]`。\n\n提示：先按左端点排序，再用一个 `merged` 列表逐个吸收：若新区间左端点 `<=` 上一个合并结果的右端点，说明重叠，更新 `merged[-1].right = max(merged[-1].right, r)`；否则追加新区间。",
+  "hint": "力扣题号：56。校验关键词：`merged`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        List<int[]> intervals = new ArrayList<>();\n        for (int i = 0; i < n; i++) intervals.add(parseInts(br.readLine().trim()));\n\n        // TODO: 按左端点排序后逐个吸收进 merged\n        System.out.println(\"0 0\");\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        List<int[]> intervals = new ArrayList<>();\n        for (int i = 0; i < n; i++) intervals.add(parseInts(br.readLine().trim()));\n\n        intervals.sort((a, b) -> a[0] - b[0]);\n        List<int[]> merged = new ArrayList<>();\n        for (int[] p : intervals) {\n            if (!merged.isEmpty() && p[0] <= merged.get(merged.size() - 1)[1]) {\n                int[] last = merged.get(merged.size() - 1);\n                last[1] = Math.max(last[1], p[1]);\n            } else {\n                merged.add(new int[]{p[0], p[1]});\n            }\n        }\n        StringBuilder sb = new StringBuilder();\n        for (int[] p : merged) {\n            if (sb.length() > 0) sb.append(\"\\n\");\n            sb.append(p[0]).append(\" \").append(p[1]);\n        }\n        System.out.println(sb.toString());\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "expectedOutput": "1 6\n8 10\n15 18",
+  "stdin": "4\n1 3\n2 6\n8 10\n15 18\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "merged"
+    ]
+  },
+  "encouragement": "区间合并利落！"
+}

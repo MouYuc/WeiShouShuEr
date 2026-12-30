@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "短语匹配:子串判断",
+  "concept": "短语匹配",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n倒排索引查不了「quick fox」**相邻短语**——退一步用子串判断:body 里直接 find。\n\n要点:`query in body.lower()` 的子串判断——简单但真实(很多轻量搜索就这么干)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "短语 = body.find(query),笨但真实。",
+  "targetCode": "import sys\n\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\n\nquery = 'quick fox'\nfor doc_id, body in docs:\n    if query in body.lower():\n        print(f\"phrase hit: {doc_id}\")",
+  "stdin": "",
+  "expectedOutput": "phrase hit: doc3",
+  "encouragement": "短语也能搜!"
+}

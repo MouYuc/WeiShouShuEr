@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "reminder:给模型的维护指令",
+  "concept": "Prompt 工程",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/reminder.ts` 第 22–40 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nREMINDER_GUIDANCE 是写给模型的提醒文案:先交代『列表没动过』的事实,再给行动指令(挪完成的、标记进行中、不再有用就清空)。字符串拼接的多行写法。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "这就是 agent 记忆维护的 prompt 模板真身。",
+  "targetCode": "const REMINDER_GUIDANCE =\n  'An open task list has remained unchanged while the work continued. Reconcile it with actual '\n  + 'progress before proceeding when the list is still useful. Invoke `'\n  + TODO_WRITE_TOOL_NAME\n  + '` with `todos` set '\n  + 'to the entire replacement array: move finished work to `completed` as soon as it finishes, '\n  + 'mark work currently underway `in_progress`, and leave later work `pending`. Rebuild the array '\n  + 'when its items no longer match the task. If tracking adds no value, clear the recorded list '\n  + 'with `todos: []`. Keep this maintenance note out of the response to the user.'\n\nconst REMINDER_PREFIX = [\n  '<system-reminder>',\n  REMINDER_GUIDANCE,\n  '',\n  'Current todo list:',\n].join('\\n')\nconst REMINDER_SUFFIX = '</system-reminder>'\nconst TRUNCATION_NOTICE =\n  '[todo items outside this excerpt omitted; rebuild or clear the list instead of guessing their contents]'",
+  "encouragement": "真实仓库的手感,拿下!"
+}

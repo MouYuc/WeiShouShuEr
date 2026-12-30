@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "索引序列化:JSON 化",
+  "concept": "序列化",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n索引要**存盘**:set 不能直接进 JSON,先转 sorted list——`{w: sorted(postings)}` 结构可序列化。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "set 转 sorted list 才能进 JSON。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\nserializable = {w: sorted(ps) for w, ps in sorted(index.items())}\nprint(json.dumps(serializable, indent=1))",
+  "stdin": "",
+  "expectedOutput": "{\n \"brown\": [\n  \"doc1\"\n ],\n \"dog\": [\n  \"doc2\"\n ],\n \"fox\": [\n  \"doc1\"\n ],\n \"lazy\": [\n  \"doc2\"\n ],\n \"quick\": [\n  \"doc1\"\n ],\n \"the\": [\n  \"doc1\",\n  \"doc2\"\n ]\n}",
+  "encouragement": "索引可以存盘了!"
+}

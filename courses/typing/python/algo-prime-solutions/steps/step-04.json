@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "线性筛:欧拉优化",
+  "concept": "线性筛",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n埃氏筛会重复标记(12 被 2 和 3 都标)——**线性筛**让每个合数只被**最小质因子**标记一次,严格 O(n)。\n\n要点:`primes` 列表存已发现质数;`i * p` 用 `p` 从小到大试,`i % p == 0` 时 break——保证只由最小质因子标记。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "每个合数只标一次,严格 O(n)。",
+  "targetCode": "import sys\n\nlimit = int(sys.stdin.read().strip())\nis_composite = [False] * (limit + 1)\nprimes = []\n\nfor i in range(2, limit + 1):\n    if not is_composite[i]:\n        primes.append(i)\n    for p in primes:\n        if i * p > limit:\n            break\n        is_composite[i * p] = True\n        if i % p == 0:\n            break\n\nprint(' '.join(map(str, primes)))",
+  "stdin": "30\n",
+  "expectedOutput": "2 3 5 7 11 13 17 19 23 29",
+  "encouragement": "线性筛,数论加速巅峰!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "到不了的 elif",
+  "concept": "分支顺序",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【到不了的 elif】grade(95) 想返回 'excellent'。代码**实际**返回什么?",
+  "hint": ">= 60 先被判断,95 会先撞上谁?",
+  "targetCode": "def grade(score):\n    if score >= 60:\n        return 'pass'\n    elif score >= 90:\n        return 'excellent'\n    else:\n        return 'fail'\n\nprint(grade(95))",
+  "stdin": "",
+  "expectedOutput": "pass",
+  "predict": {
+    "answer": "pass",
+    "reveal": "**逐行解读:**\n- score=95 → 第一个条件 95 >= 60 为真 → 立刻 return 'pass'\n- 后面的 `elif score >= 90` 永远轮不到\n- **修复:** 把最严格的条件放最前面:先 `>= 90` 再 `>= 60`\n\n**状态推演:** 95 → 60 档为真 → pass"
+  },
+  "encouragement": "宽条件放前面,严条件永远轮不到!"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "pytool-passgen",
+  "title": "密码生成器",
+  "description": "真实小工具 ③:密码生成器——字符集、可复现随机(seeded)、强度规则、批量生成与密码短语模式",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "文件与数据脚本",
+  "groupIndex": 5,
+  "concepts": [
+    "字符集设计",
+    "seeded random",
+    "强度评分",
+    "批量生成",
+    "密码短语"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "write-js-basics",
+  "title": "从零手写 · JS 01 输入输出与数组",
+  "description": "从空白的 main.js 开始，用 Node.js 独立写出完整的标准输入输出程序，覆盖读 stdin、split/join、循环与条件、数组 map/filter/reduce、去重保序与多关键字排序。提交后逐条运行公开样例与隐藏边界用例判定，全部通过才算过关；隐藏用例只提示考察的边界，不展示输入与预期输出。",
+  "language": "javascript",
+  "category": "fundamentals",
+  "difficulty": "beginner",
+  "group": "从零手写",
+  "groupIndex": 0,
+  "concepts": [
+    "标准输入输出",
+    "字符串分割与拼接",
+    "循环与条件",
+    "数组 map/filter/reduce",
+    "去重保序",
+    "排序与并列规则"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

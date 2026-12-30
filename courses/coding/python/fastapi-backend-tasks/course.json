@@ -1,0 +1,27 @@
+{
+  "id": "fastapi-backend-tasks",
+  "title": "FastAPI·后端真实任务",
+  "description": "路由之外的硬逻辑：查询参数解析、分页、筛选排序、请求体校验、聚合统计、滑动窗口限流",
+  "language": "python",
+  "category": "backend",
+  "difficulty": "intermediate",
+  "group": "后端实战",
+  "groupIndex": 0,
+  "concepts": [
+    "参数解析",
+    "分页",
+    "筛选排序",
+    "请求体校验",
+    "聚合统计",
+    "限流"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

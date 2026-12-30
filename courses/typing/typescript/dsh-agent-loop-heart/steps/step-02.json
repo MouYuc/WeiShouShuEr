@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "运行时上下文:模块与消息源",
+  "concept": "模块声明",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/runtime-context.ts` 第 1–24 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\ndeclare module 给 `@deepseek-ai/dsh-llm` 的 MessageSourceMap 合并一个新消息源类型——TS 的模块扩充(module augmentation)实战。SOURCE/CLEARED 两个常量定义了运行时上下文的身份与清空文案。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "module augmentation 是插件体系 type 安全的基石。",
+  "targetCode": "/**\n * Durable admission state for the dynamic runtime-context snapshot.\n * @module @deepseek-ai/dsh-agent-loop/runtime-context\n */\n\nimport { createUserMessage } from '@deepseek-ai/dsh-llm'\nimport type { ContextFormed, ContextSnapshotSection } from '@deepseek-ai/dsh-llm'\nimport type { Session, SessionEvent, SessionSeq, UserMessage } from '@deepseek-ai/dsh-session'\nimport { isReplacementSurfaceEvent } from '@deepseek-ai/dsh-session'\nimport { deepEqualJson } from '@deepseek-ai/dsh-util-values'\nimport type { Context } from '@deepseek-ai/cordis'\ndeclare module '@deepseek-ai/dsh-llm' {\n  interface MessageSourceMap {\n    'runtime-context': { kind: 'runtime-context' } & ContextFormed\n  }\n}\n\nconst SOURCE = 'runtime-context'\nconst CLEARED = '<system-reminder>\\nCurrent runtime context: none. Earlier runtime-context snapshots no longer apply.\\n</system-reminder>'\n\nfunction isOwned(message: UserMessage): boolean {\n  return message.source.kind === SOURCE\n}",
+  "encouragement": "真实仓库的手感,拿下!"
+}

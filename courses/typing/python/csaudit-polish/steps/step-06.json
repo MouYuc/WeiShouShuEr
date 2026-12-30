@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.5 缓存对比:增量变化",
+  "concept": "缓存对比",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n工具跑多了要能回答:**和上次比,什么变了?** 读入上次快照与本次快照,输出增减。\n\n要点:`prev.get(key, 0)` 处理首次出现/消失的键;`sorted(set(prev) | set(curr))` 并集遍历保证稳定顺序;无变化也要明说。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "并集遍历 + get 默认值,变化一目了然。",
+  "targetCode": "import sys\nimport json\n\nlines = sys.stdin.read().splitlines()\nprev = json.loads(lines[0]) if lines else {}\ncurr = json.loads(lines[1]) if len(lines) > 1 else {}\n\nfor key in sorted(set(prev) | set(curr)):\n    old = prev.get(key, 0)\n    new = curr.get(key, 0)\n    if new > old:\n        print(f\"+ {key}: {old} -> {new}\")\n    elif new < old:\n        print(f\"- {key}: {old} -> {new}\")\nif prev == curr:\n    print(\"no changes\")",
+  "stdin": "{\"python\": 13}\n{\"python\": 19}\n",
+  "expectedOutput": "+ python: 13 -> 19",
+  "encouragement": "增量审计的能力!"
+}

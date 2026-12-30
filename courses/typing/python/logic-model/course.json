@@ -1,0 +1,31 @@
+{
+  "id": "logic-model",
+  "title": "逻辑重建 · 07 从需求到数据模型",
+  "description": "先预测输出、再跟敲、运行验证。从需求选容器:去重用 set、计数/映射用 dict、分组用 setdefault、排序用 key、栈用 list、队列用 deque、编号用 enumerate。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "basic",
+  "group": "逻辑重建",
+  "groupIndex": 6,
+  "concepts": [
+    "set 去重",
+    "dict 计数",
+    "setdefault 分组",
+    "sorted key",
+    "栈与队列",
+    "enumerate"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json"
+  ]
+}

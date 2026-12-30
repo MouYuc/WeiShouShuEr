@@ -1,0 +1,28 @@
+{
+  "id": "write-java-basics",
+  "title": "从零手写 · Java 01 类与流程",
+  "description": "从空白文件写出完整 Java 程序：Main 类结构、Scanner/BufferedReader 读入、数组与 ArrayList、字符串处理、方法拆分与简单统计。6 道手写小题由易到难；提交后先用 javac 编译一次，再逐条运行公开样例与隐藏边界用例判定，全部通过才算过关，并记录一次通过率。",
+  "language": "java",
+  "category": "fundamentals",
+  "difficulty": "beginner",
+  "group": "从零手写",
+  "groupIndex": 0,
+  "concepts": [
+    "Main 类结构",
+    "Scanner 读入",
+    "BufferedReader",
+    "ArrayList",
+    "字符串处理",
+    "方法拆分",
+    "排序与并列名次"
+  ],
+  "estimatedMinutes": 45,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

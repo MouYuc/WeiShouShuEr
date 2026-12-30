@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "组合总和",
+  "concept": "可重复选取",
+  "difficulty": "advanced",
+  "instruction": "**组合总和**：candidates 里可**无限重复**选取,凑出 target 的全部组合(candidates 无重复)。\n\n输入格式：第一行 candidates;第二行 target。\n输出格式：每行一个组合。\n\n示例输入：\n```\n2 3 5\n8\n```\n示例输出：\n```\n2 2 2 2\n2 3 3\n3 5\n```\n\n提示：与普通组合的唯一区别——递归时 start 传 `i`(可重复选自己)。",
+  "hint": "力扣题号：39。校验关键词：`backtrack`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static List<List<Integer>> result = new ArrayList<>();\n    static List<Integer> path = new ArrayList<>();\n\n    static void backtrack(int[] candidates, int start, int remaining) {\n        if (remaining == 0) {\n            result.add(new ArrayList<>(path));\n            return;\n        }\n        for (int i = start; i < candidates.length; i++) {\n            if (candidates[i] > remaining) continue;\n            path.add(candidates[i]);\n            backtrack(candidates, i, remaining - candidates[i]);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String[] cparts = br.readLine().trim().split(\"\\\\s+\");\n        int[] candidates = new int[cparts.length];\n        for (int i = 0; i < cparts.length; i++) candidates[i] = Integer.parseInt(cparts[i]);\n        int target = Integer.parseInt(br.readLine().trim());\n        Arrays.sort(candidates);\n        backtrack(candidates, 0, target);\n        for (List<Integer> c : result) {\n            StringBuilder sb = new StringBuilder();\n            for (int i = 0; i < c.size(); i++) sb.append(i > 0 ? \" \" : \"\").append(c.get(i));\n            System.out.println(sb);\n        }\n    }\n}",
+  "stdin": "2 3 5\n8\n",
+  "expectedOutput": "2 2 2 2\n2 3 3\n3 5",
+  "encouragement": "可重复选取的秘密!"
+}

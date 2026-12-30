@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "二维列表：矩阵转置",
+  "concept": "二维列表 / 行列转置",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 给定一个 `r` 行 `c` 列的整数矩阵，输出它转置后的矩阵：原矩阵的第 `i` 行第 `j` 列数字，变成新矩阵的第 `j` 行第 `i` 列数字。\n\n**输入格式：** 第一行是两个整数 `r` 和 `c`（`1 <= r, c <= 200`），表示矩阵的行数和列数；接下来 `r` 行，每行有 `c` 个整数，用单个空格分隔，每个整数在 `-10^9` 到 `10^9` 之间。\n\n**输出格式：** 输出 `c` 行，每行 `r` 个整数，用单个空格分隔。第 `j` 行（从上到下从 0 开始数）的第 `i` 个数字等于原矩阵第 `i` 行第 `j` 列的数字。\n\n**示例输入：**\n```\n2 3\n1 2 3\n4 5 6\n```\n\n**示例输出：**\n```\n1 4\n2 5\n3 6\n```\n\n**注意/约束：**\n- 原矩阵不一定是方阵：`r` 可以小于、等于或大于 `c`，输出行数一定是 `c`，每行数字个数一定是 `r`。\n- 数字可能为负数或 0；`r = 1`、`c = 1` 或 `r = c = 1` 时也要正确输出。\n- 每行数字之间恰好一个空格，行尾不能有空格，输出全部为 ASCII。",
+  "hint": "先按行读成二维列表，输出时按列遍历取值",
+  "starter": "",
+  "answer": "import sys\n\ndata = sys.stdin.read().split()\nr = int(data[0])\nc = int(data[1])\nvalues = list(map(int, data[2:2 + r * c]))\n\ngrid = [values[i * c:(i + 1) * c] for i in range(r)]\n\nlines = []\nfor j in range(c):\n    row = [str(grid[i][j]) for i in range(r)]\n    lines.append(\" \".join(row))\n\nsys.stdout.write(\"\\n\".join(lines) + \"\\n\")\n",
+  "stdin": "2 3\n1 2 3\n4 5 6\n",
+  "expectedOutput": "1 4\n2 5\n3 6",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "1 4\n-5 0 3 -1\n",
+      "expectedOutput": "-5\n0\n3\n-1",
+      "note": "单行变单列"
+    },
+    {
+      "stdin": "3 1\n7\n-2\n10\n",
+      "expectedOutput": "7 -2 10",
+      "note": "单列变单行"
+    },
+    {
+      "stdin": "1 1\n42\n",
+      "expectedOutput": "42",
+      "note": "1x1矩阵"
+    },
+    {
+      "stdin": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+      "expectedOutput": "1 4 7\n2 5 8\n3 6 9",
+      "note": "方阵转置"
+    },
+    {
+      "stdin": "4 2\n-1 2\n3 -4\n5 6\n-7 -8\n",
+      "expectedOutput": "-1 3 5 -7\n2 -4 6 -8",
+      "note": "高矩阵含负数"
+    }
+  ],
+  "explanation": "**思路**：把 `r * c` 个数字按每行 `c` 个切成二维列表，然后按列号 `j` 从 `0` 到 `c - 1` 依次取出每一行的第 `j` 个元素，拼成新的一行输出。\n\n**边界**：`r = 1` 时转置成单列，`c = 1` 时转置成单行，`r = c = 1` 时原样输出；非方阵要按 `c` 行、每行 `r` 个数字输出。",
+  "encouragement": "二维列表的索引玩明白了，矩阵就听你的。"
+}

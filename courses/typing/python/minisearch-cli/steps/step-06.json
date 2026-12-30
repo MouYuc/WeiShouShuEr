@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "主入口串联:minisearch v1.0",
+  "concept": "主入口",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n**minisearch v1.0 收官!** 命令解析、search 打分、stats、help、未知兜底——迷你搜索引擎正式发布。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "全部命令串联,minisearch v1.0 发布。",
+  "targetCode": "import sys\nimport math\nfrom collections import Counter\n\nindex = {'quick': ['doc1', 'doc3'], 'fox': ['doc1', 'doc3'], 'lazy': ['doc2', 'doc3']}\ndocs = {'doc1': 'the quick brown fox', 'doc2': 'the lazy dog', 'doc3': 'quick fox jumps over the lazy dog'}\nN = len(docs)\n\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'search':\n        postings = index.get(arg, [])\n        scores = []\n        for doc_id in postings:\n            tf = Counter(docs[doc_id].split())[arg] / len(docs[doc_id].split())\n            scores.append((doc_id, tf * math.log(N / len(postings))))\n        for doc_id, s in sorted(scores, key=lambda t: -t[1]):\n            print(f\"{doc_id}: {s:.3f}\")\n    elif cmd == 'stats':\n        p = sum(len(v) for v in index.values())\n        print(f\"terms: {len(index)}, avg: {p / len(index):.1f}\")\n    else:\n        print(f\"UNKNOWN: {cmd}\")",
+  "stdin": "search fox\nstats\nhelp\n",
+  "expectedOutput": "doc1: 0.101\ndoc3: 0.058\nterms: 3, avg: 2.0\nUNKNOWN: help",
+  "encouragement": "minisearch v1.0 正式发布!"
+}

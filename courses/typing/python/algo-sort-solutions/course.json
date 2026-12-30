@@ -1,0 +1,27 @@
+{
+  "id": "algo-sort-solutions",
+  "title": "排序算法·六连",
+  "description": "同一份数据用六种排序算法各敲一遍:冒泡、插入、选择、归并、快排、计数——比较它们的手感",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 4,
+  "concepts": [
+    "冒泡",
+    "插入",
+    "选择",
+    "归并",
+    "快排",
+    "计数排序"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

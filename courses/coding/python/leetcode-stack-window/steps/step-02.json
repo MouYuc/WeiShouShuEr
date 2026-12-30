@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "每日温度",
+  "concept": "单调栈",
+  "difficulty": "intermediate",
+  "instruction": "给定一个整数数组 `temperatures`，表示每天的温度。返回一个数组 `answer`，其中 `answer[i]` 是指对于第 `i` 天，下一个更高温度出现在几天后；如果之后温度都不会升高，则 `answer[i] = 0`。\n\n输入格式：第一行 `n`，第二行 `n` 个温度。\n输出格式：`n` 个整数，用空格分隔。\n\n示例输入：\n```\n8\n73 74 75 71 69 72 76 73\n```\n示例输出：\n```\n1 1 4 2 1 1 0 0\n```\n第 3 天（71）之后的第 4 天（76）更高，所以是 4。\n\n提示：单调栈存「下标」。遍历时如果当前温度大于栈顶下标对应的温度，说明找到了栈顶那天的答案，弹出并计算下标差；然后把当前下标入栈。",
+  "hint": "力扣题号：739。校验关键词：`stack`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    temps = list(map(int, lines[1].split()))\n\n    res = [0] * n\n    # TODO: 用单调栈（存下标）找下一个更高温度\n    print(\" \".join(map(str, res)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    temps = list(map(int, lines[1].split()))\n\n    res = [0] * n\n    stack = []\n    for i in range(n):\n        while stack and temps[i] > temps[stack[-1]]:\n            j = stack.pop()\n            res[j] = i - j\n        stack.append(i)\n\n    print(\" \".join(map(str, res)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "1 1 4 2 1 1 0 0",
+  "stdin": "8\n73 74 75 71 69 72 76 73\n",
+  "validation": {
+    "type": "contains",
+    "value": "stack"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

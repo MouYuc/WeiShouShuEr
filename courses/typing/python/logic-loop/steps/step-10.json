@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合:找最大值",
+  "concept": "打擂台",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【打擂台】best 从 0 开始,遇到更大的数就换。循环结束后打印几?",
+  "hint": "每一轮比较的是 n 和当前 best。",
+  "targetCode": "nums = [4, 7, 2, 9, 1]\nbest = 0\nfor n in nums:\n    if n > best:\n        best = n\nprint(best)",
+  "stdin": "",
+  "expectedOutput": "9",
+  "predict": {
+    "answer": "9",
+    "reveal": "**逐行解读:**\n- 每轮 n 和当前 best 比,更大就顶替它\n- 4 当擂主 → 7 顶替 → 2 不够 → 9 顶替 → 1 不够\n- 循环结束后 best = 9\n- 想一想:如果列表全是负数,从 0 开始会出什么问题?(第 06 课会再遇到它)\n\n**状态推演:** 0 → 4 → 7 → 7 → 9 → 9 → 打印 9"
+  },
+  "encouragement": "打擂台:更大就顶替!"
+}

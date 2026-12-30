@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合:短路 + 边界",
+  "concept": "综合判断",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【综合】items 是空列表。`items and total / len(items) > 5` 这个条件会成立吗?打印什么?",
+  "hint": "空列表是假值;and 左边为假就不会算右边。",
+  "targetCode": "items = []\ntotal = 0\nif items and total / len(items) > 5:\n    print('big')\nelse:\n    print('none')",
+  "stdin": "",
+  "expectedOutput": "none",
+  "predict": {
+    "answer": "none",
+    "reveal": "**逐行解读:**\n- `items` 是空列表 → 假值 → `and` **短路**,`total / len(items)` 根本不会执行(否则 ZeroDivisionError)\n- 条件为假 → 走 else → 打印 none\n- 这是「先判空、再计算」的固定写法\n\n**状态推演:** items=[] 假 → 短路 → none"
+  },
+  "encouragement": "先判空、再计算——固定写法!"
+}

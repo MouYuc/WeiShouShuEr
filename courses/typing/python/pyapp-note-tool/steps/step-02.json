@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "find 按标签检索",
+  "concept": "标签检索",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`find #ops`:返回**所有含该标签**的笔记。解析时存笔记与标签的映射,检索时对号入座。\n\n要点:笔记列表 `[(body, tags)]` 的二元组存储;`tag in tags` 的成员判断——检索就是集合运算。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "笔记与标签成对存储,检索即成员判断。",
+  "targetCode": "import sys\nimport re\n\nnotes = []\nfor line in sys.stdin.read().splitlines():\n    if line.startswith('add '):\n        body = line[4:]\n        tags = set(re.findall(r'#\\w+', body))\n        notes.append((body, tags))\n    elif line.startswith('find '):\n        tag = line[5:]\n        for body, tags in notes:\n            if tag in tags:\n                print(f\"match: {body}\")",
+  "stdin": "add deploy notes for server #ops #deploy\nadd shopping list #home\nfind #ops\n",
+  "expectedOutput": "match: deploy notes for server #ops #deploy",
+  "encouragement": "按标签定位!"
+}

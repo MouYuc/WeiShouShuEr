@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "应用装配:FastAPI 实例与 CORS 中间件",
+  "concept": "应用装配 · 中间件",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/main.py` 第 21–36 行（16 行）\n\n应用的装配顺序：创建 `FastAPI` 实例 → 挂 `CORSMiddleware` → 用统一前缀 `settings.API_V1_STR` 注册路由 → 托管前端静态文件。\n注意 `allow_origins=[settings.FRONTEND_HOST]` 写的是**具体的前端地址**，而不是 `*`——配合 `allow_credentials=True` 时这是硬要求。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`add_middleware` 决定请求先经过谁；`include_router(..., prefix=...)` 给整组路由加统一前缀。",
+  "targetCode": "app = FastAPI(\n    title=settings.PROJECT_NAME,\n    openapi_url=f\"{settings.API_V1_STR}/openapi.json\",\n    generate_unique_id_function=custom_generate_unique_id,\n)\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[settings.FRONTEND_HOST],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\napp.include_router(api_router, prefix=settings.API_V1_STR)\napp.frontend(\"/\", directory=FRONTEND_DIR)",
+  "encouragement": "应用入口：创建 → 中间件 → 路由。"
+}

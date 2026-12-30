@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "类目小计:分组聚合",
+  "concept": "分组聚合",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n更真实的需求:**按类目(category)小计**——水果卖了多少钱、烘焙卖了多少钱。\n\n要点:defaultdict 嵌套策略(按 cat 聚合 amount);类目字母序输出保证报表稳定可 diff。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "按 cat 聚合,字母序输出稳定。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\nby_cat = defaultdict(float)\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    by_cat[rec['cat']] += rec['qty'] * rec['price']\n\nfor cat in sorted(by_cat):\n    print(f\"{cat}: {by_cat[cat]:.2f}\")",
+  "stdin": "{\"product\": \"apple\", \"qty\": 3, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"bread\", \"qty\": 1, \"price\": 4.0, \"cat\": \"bakery\"}\n{\"product\": \"apple\", \"qty\": 2, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"milk\", \"qty\": 4, \"price\": 1.75, \"cat\": \"dairy\"}\n",
+  "expectedOutput": "bakery: 4.00\ndairy: 7.00\nfruit: 12.50",
+  "encouragement": "类目小计利落!"
+}

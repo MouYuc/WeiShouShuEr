@@ -1,0 +1,90 @@
+{
+  "type": "review",
+  "title": "整条记录外泄与越权更新",
+  "concept": "DTO 隔离",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 内置一条用户记录：`{ id: 1, email: \"alice@example.com\", passwordHash: \"hash-abc123\", role: \"member\" }`。读入第一行操作名：`GET` 输出该用户的公开资料；`UPDATE` 时第二行是客户端提交的 JSON 对象（保证是对象，可能包含任意字段），只允许修改 `email`——当 `email` 为非空字符串时更新，否则忽略；`role`、`passwordHash`、`id` 及其它未知字段一律忽略，然后输出更新后的公开资料；其它操作输出 `INVALID_REQUEST`。公开资料固定为一行 JSON，字段顺序 `id,email,role`，绝不能包含 `passwordHash`。每次运行都从初始记录开始。\n\n**现状：** AI 给出了一个「类型签名看起来没问题」的实现，但 GET 和 UPDATE 都把整条 `UserRecord`（含 `passwordHash`）序列化输出；UPDATE 还直接 `Object.assign(user, payload)`，客户端可以把自己的 `role` 改成 `admin`，甚至覆盖 `passwordHash` 和 `id`。\n\n**你的任务：**\n1. 点「复现问题」先确认缺陷（隐藏用例会在提交后逐一运行）；\n2. 回答审查四问：① 结论：可直接合并 / 需修改 / 必须重写；② 缺陷行：点选有问题的代码行；③ 缺陷类型：选标签；④ 修复：在原代码上改成正确版本；\n3. 写完修复后提交审查：同时通过全部隐藏用例与类型规则才算完成。\n\n**修复要求：**\n1. 用 `Omit` 定义公开 DTO：`type UserPublic = Omit<UserRecord, 'passwordHash'>`，GET 与 UPDATE 只输出 `UserPublic` 字段。\n2. 用 `Pick` 定义更新白名单：`type UpdateProfileInput = Pick<UserRecord, 'email'>`，UPDATE 只允许修改 `email`（非空字符串时更新），`role`、`passwordHash`、`id` 等其它字段一律忽略。\n3. 禁止直接 `JSON.stringify(user)` 输出整条记录；禁止把客户端 payload 直接 `Object.assign(user, payload)` 合入 user。\n4. 公开资料输出一行 JSON，字段顺序固定为 `id,email,role`；未知操作输出 `INVALID_REQUEST`。",
+  "hint": "公开输出里有哪些字段？payload 里的 role、id 去哪了？",
+  "review": {
+    "source": "AI 生成 · 模型看着对但整条记录直接外泄（约 30 行）",
+    "code": "interface UserRecord {\n  id: number\n  email: string\n  passwordHash: string\n  role: string\n}\n\nconst user: UserRecord = {\n  id: 1,\n  email: 'alice@example.com',\n  passwordHash: 'hash-abc123',\n  role: 'member',\n}\n\nfunction respond(): void {\n  console.log(JSON.stringify(user))\n}\n\nconst lines = require('fs').readFileSync(0, 'utf8').split('\\n')\nconst op = (lines[0] ?? '').trim()\n\nif (op === 'GET') {\n  respond()\n} else if (op === 'UPDATE') {\n  const payload = JSON.parse(lines[1] ?? '{}')\n  Object.assign(user, payload)\n  respond()\n} else {\n  console.log('INVALID_REQUEST')\n}",
+    "verdict": "rewrite",
+    "defectLines": [
+      16,
+      26
+    ],
+    "defectTypes": [
+      "安全漏洞",
+      "契约不一致"
+    ],
+    "typeOptions": [
+      "类型安全",
+      "边界条件",
+      "契约不一致",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "interface UserRecord {\n  id: number\n  email: string\n  passwordHash: string\n  role: string\n}\n\nconst user: UserRecord = {\n  id: 1,\n  email: 'alice@example.com',\n  passwordHash: 'hash-abc123',\n  role: 'member',\n}\n\nfunction respond(): void {\n  console.log(JSON.stringify(user))\n}\n\nconst lines = require('fs').readFileSync(0, 'utf8').split('\\n')\nconst op = (lines[0] ?? '').trim()\n\nif (op === 'GET') {\n  respond()\n} else if (op === 'UPDATE') {\n  const payload = JSON.parse(lines[1] ?? '{}')\n  Object.assign(user, payload)\n  respond()\n} else {\n  console.log('INVALID_REQUEST')\n}",
+    "referenceFix": "interface UserRecord {\n  id: number\n  email: string\n  passwordHash: string\n  role: string\n}\n\ntype UserPublic = Omit<UserRecord, 'passwordHash'>\ntype UpdateProfileInput = Pick<UserRecord, 'email'>\n\nconst user: UserRecord = {\n  id: 1,\n  email: 'alice@example.com',\n  passwordHash: 'hash-abc123',\n  role: 'member',\n}\n\nfunction toPublic(record: UserRecord): UserPublic {\n  return { id: record.id, email: record.email, role: record.role }\n}\n\nfunction applyUpdate(record: UserRecord, input: UpdateProfileInput): void {\n  if (typeof input.email === 'string' && input.email.length > 0) {\n    record.email = input.email\n  }\n}\n\nconst lines = require('fs').readFileSync(0, 'utf8').split('\\n')\nconst op = (lines[0] ?? '').trim()\n\nif (op === 'GET') {\n  console.log(JSON.stringify(toPublic(user)))\n} else if (op === 'UPDATE') {\n  const raw = JSON.parse(lines[1] ?? '{}') as Record<string, unknown>\n  const input: UpdateProfileInput = { email: typeof raw.email === 'string' ? raw.email : user.email }\n  applyUpdate(user, input)\n  console.log(JSON.stringify(toPublic(user)))\n} else {\n  console.log('INVALID_REQUEST')\n}",
+    "cases": [
+      {
+        "stdin": "GET\n",
+        "expectedOutput": "{\"id\":1,\"email\":\"alice@example.com\",\"role\":\"member\"}",
+        "note": "GET 只返回公开字段"
+      },
+      {
+        "stdin": "UPDATE\n{\"email\":\"new@example.com\"}\n",
+        "expectedOutput": "{\"id\":1,\"email\":\"new@example.com\",\"role\":\"member\"}",
+        "note": "允许更新 email"
+      },
+      {
+        "stdin": "UPDATE\n{\"email\":123}\n",
+        "expectedOutput": "{\"id\":1,\"email\":\"alice@example.com\",\"role\":\"member\"}",
+        "note": "非字符串 email 忽略（不会写成字符串 123）"
+      },
+      {
+        "stdin": "UPDATE\n{\"email\":\"bob@example.com\",\"role\":\"admin\",\"passwordHash\":\"pwned\",\"id\":99}\n",
+        "expectedOutput": "{\"id\":1,\"email\":\"bob@example.com\",\"role\":\"member\"}",
+        "note": "白名单内更新，其余忽略"
+      },
+      {
+        "stdin": "UPDATE\n{\"email\":\"\"}\n",
+        "expectedOutput": "{\"id\":1,\"email\":\"alice@example.com\",\"role\":\"member\"}",
+        "note": "空字符串 email 忽略"
+      },
+      {
+        "stdin": "DELETE\n",
+        "expectedOutput": "INVALID_REQUEST",
+        "note": "未知操作"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "\\bOmit\\s*<\\s*UserRecord\\s*,\\s*['\"]passwordHash['\"]\\s*>",
+        "message": "用 Omit 定义公开 DTO：type UserPublic = Omit<UserRecord, 'passwordHash'>"
+      },
+      {
+        "pattern": "\\bPick\\s*<\\s*UserRecord\\s*,\\s*['\"]email['\"]\\s*>",
+        "message": "用 Pick 定义更新白名单：type UpdateProfileInput = Pick<UserRecord, 'email'>"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "JSON\\.stringify\\s*\\(\\s*user\\s*\\)",
+        "message": "禁止直接 JSON.stringify(user) 输出整条记录"
+      },
+      {
+        "pattern": "Object\\.assign\\s*\\(\\s*user\\s*,\\s*payload\\b",
+        "message": "禁止把客户端 payload 直接 Object.assign 合入 user"
+      }
+    ],
+    "repro": {
+      "stdin": "GET\n",
+      "expectedOutput": "{\"id\":1,\"email\":\"alice@example.com\",\"role\":\"member\"}",
+      "note": "GET 输出泄露 passwordHash"
+    },
+    "lesson": "根因：数据库/领域模型（含 `passwordHash`、`role`）同时充当了输入输出 DTO，序列化时把敏感字段一起带出去；`Object.assign(user, payload)` 又把客户端传来的任意键写进记录，形成 mass assignment。AI 常这么写是因为一条记录类型用到底最省事，没有为“对外返回”和“对外接收”分别建模。下次要求：输出用 `Omit<UserRecord, 'passwordHash'>`，更新输入用 `Pick<UserRecord, ...>` 白名单，并显式逐字段赋值或构造新对象。\n\n真实项目对照：`tiangolo/full-stack-fastapi-template (MIT)` · `backend/app/models.py` 第 40–42 行（3 行）\n```python\nclass UserUpdateMe(SQLModel):\n    full_name: str | None = Field(default=None, max_length=255)\n    email: EmailStr | None = Field(default=None, max_length=255)\n```\n\n真实项目对照：`tiangolo/full-stack-fastapi-template (MIT)` · `backend/app/models.py` 第 58–61 行（4 行）\n```python\n# Properties to return via API, id is always required\nclass UserPublic(UserBase):\n    id: uuid.UUID\n    created_at: datetime | None = None\n```\n\n注：同一文件的 `User` 表模型（第 51–53 行）存的是 `hashed_password`，而 `UserPublic` 不继承它——数据库层敏感字段天然不会出现在响应 DTO 里。",
+    "explanation": "第 16 行把 `user` 整条记录 `JSON.stringify` 出去，`passwordHash` 直接泄露；第 26 行 `Object.assign(user, payload)` 接受任意键，客户端可以把 `role` 改成 `admin`、覆盖 `passwordHash` 甚至 `id`。修复定义 `UserPublic = Omit<UserRecord, 'passwordHash'>` 并用显式字段构造公开对象；定义 `UpdateProfileInput = Pick<UserRecord, 'email'>`，只把白名单里的 `email` 传给更新函数，空串或非字符串不更新；未知操作仍输出 `INVALID_REQUEST`。"
+  },
+  "encouragement": "DTO 是接口的安全边界。"
+}

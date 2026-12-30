@@ -1,0 +1,60 @@
+{
+  "type": "review",
+  "title": "eval() 把输入当代码执行",
+  "concept": "安全漏洞 · 任意代码执行",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一个整数，输出它的平方。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`eval()` 对输入做了什么？如果输入不是数字，而是一段表达式或代码呢？",
+  "review": {
+    "source": "AI 助手生成 · 2 行",
+    "code": "x = eval(input())\nprint(x * x)",
+    "verdict": "revise",
+    "defectLines": [
+      1
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "性能问题",
+      "类型陷阱",
+      "安全漏洞"
+    ],
+    "fixStarter": "x = eval(input())\nprint(x * x)",
+    "referenceFix": "x = int(input())\nprint(x * x)",
+    "cases": [
+      {
+        "stdin": "5\n",
+        "expectedOutput": "25",
+        "note": "正数"
+      },
+      {
+        "stdin": "-3\n",
+        "expectedOutput": "9",
+        "note": "负数"
+      },
+      {
+        "stdin": "10\n",
+        "expectedOutput": "100",
+        "note": "两位数"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "int\\s*\\(",
+        "message": "修复：用 int() 解析整数输入"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "\\beval\\s*\\(",
+        "message": "修复后的代码不能再使用 eval()"
+      }
+    ],
+    "lesson": "`eval()` 会把输入当代码执行——用户输入一段恶意表达式就能在你的机器上做任何事。凡是 eval / exec / os.system 接收外部输入，一律打回。",
+    "explanation": "`int(input())` 只接受整数文本，非法输入会抛 ValueError，而不是执行它。"
+  },
+  "encouragement": "审查到位!"
+}

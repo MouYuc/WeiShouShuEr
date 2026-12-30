@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "CORS 配置：可选字段与回调联合",
+  "concept": "可选配置",
+  "difficulty": "basic",
+  "instruction": "**真实开源项目跟敲 · honojs/hono (MIT) · 面向边缘运行时的轻量 Web 框架**\n源文件：`src/middleware/cors/index.ts` 第 9–22 行（14 行）\n\n`CORSOptions` 是 `cors()` 中间件接收的配置对象，六个字段全部带 `?` 成为可选属性。`origin` 的联合类型最丰富：可以写字符串、字符串数组，或者一个接收 `origin` 与 `Context` 的回调，回调可同步或异步返回允许的来源（返回 `null`/`undefined` 表示不匹配）；`allowMethods` 同样支持数组与函数两种形态。其余字段都是直白的数组、数字或布尔值；文件后面会用 `satisfies CORSOptions` 校验默认值配置。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "全部字段可选；origin 的回调返回 Promise 或同步值。",
+  "targetCode": "type CORSOptions = {\n  origin?:\n    | string\n    | string[]\n    | ((\n        origin: string,\n        c: Context\n      ) => Promise<string | undefined | null> | string | undefined | null)\n  allowMethods?: string[] | ((origin: string, c: Context) => Promise<string[]> | string[])\n  allowHeaders?: string[]\n  maxAge?: number\n  credentials?: boolean\n  exposeHeaders?: string[]\n}",
+  "encouragement": "配置接口：可选字段让调用方按需传参。"
+}

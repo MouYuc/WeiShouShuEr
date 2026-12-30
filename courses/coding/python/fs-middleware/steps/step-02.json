@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "函数式中间件基类初始化",
+  "concept": "中间件基类 · 分发函数",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · encode/starlette (BSD-3-Clause)**\n源文件：`starlette/middleware/base.py` 第 96–110 行（15 行）\n\nStarlette 是轻量 ASGI 框架，也是 FastAPI 的底层底座。这段是 `BaseHTTPMiddleware` 的开头：`__init__(app, dispatch=None)` 保存下游 `app`，并把可选的 `dispatch` 归一成 `self.dispatch_func`；子类只需实现 `dispatch(request, call_next)`。\n`__call__` 先放行非 http 的 scope，再创建 `_CachedRequest`（让上层与下游都能读取请求体），并准备 `anyio.Event` 与异常状态位。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`dispatch` 为空时退回实例方法；`call_next` 在后面定义。",
+  "targetCode": "class BaseHTTPMiddleware:\n    def __init__(self, app: ASGIApp, dispatch: DispatchFunction | None = None) -> None:\n        self.app = app\n        self.dispatch_func = self.dispatch if dispatch is None else dispatch\n\n    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:\n        if scope[\"type\"] != \"http\":\n            await self.app(scope, receive, send)\n            return\n\n        request = _CachedRequest(scope, receive, send)\n        wrapped_receive = request.wrapped_receive\n        response_sent = anyio.Event()\n        app_exc: Exception | None = None\n        exception_already_raised = False",
+  "encouragement": "先归一入口，再包裹下游。"
+}

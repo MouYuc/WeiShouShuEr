@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "局部变量不影响外部",
+  "concept": "作用域",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【同名不同盒】函数里的 x 和外层的 x 名字一样。两个 print 分别是什么?",
+  "hint": "函数里赋值创建的是局部变量,函数一结束就消失。",
+  "targetCode": "x = 10\ndef change():\n    x = 99\n    return x\n\nprint(change())\nprint(x)",
+  "stdin": "",
+  "expectedOutput": "99\n10",
+  "predict": {
+    "answer": "99\n10",
+    "reveal": "**逐行解读:**\n- 函数里的 `x = 99` 在函数内部创建了一个**局部变量** x\n- `return x` 交回 99 → 第一个 print 打印 99\n- 函数结束,局部 x 消失;外层的 x 从头到尾没被碰过 → 第二个 print 打印 10\n\n**状态推演:** 外层 x=10 → 调用内层 x=99 返回 → 外层仍 10"
+  },
+  "encouragement": "函数里的 x 是另一个盒子!"
+}

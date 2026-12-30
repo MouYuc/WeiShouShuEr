@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "子集",
+  "concept": "二叉回溯树",
+  "difficulty": "advanced",
+  "instruction": "**子集**：输出 nums 的全部子集(含空集),按字典序输出。\n\n输入格式：一行数字(可能重复,先去重排序)。\n输出格式：每行一个子集,格式 `[1, 2]`,空集输出 `[]`。\n\n示例输入：\n```\n1 2 3\n```\n示例输出：\n```\n[]\n[1]\n[1, 2]\n[1, 2, 3]\n[1, 3]\n[2]\n[2, 3]\n[3]\n```\n\n提示：backtrack(start, path)——start 控制不回头选,每个节点都是答案。",
+  "hint": "力扣题号：78。校验关键词：`backtrack`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef subsets(nums):\n    result = []\n\n    def backtrack(start, path):\n        result.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            backtrack(i + 1, path)\n            path.pop()\n\n    backtrack(0, [])\n    return result\n\n\nnums = sorted(set(map(int, sys.stdin.read().split())))\nfor s in subsets(nums):\n    print('[' + ', '.join(map(str, s)) + ']')",
+  "stdin": "1 2 3\n",
+  "expectedOutput": "[]\n[1]\n[1, 2]\n[1, 2, 3]\n[1, 3]\n[2]\n[2, 3]\n[3]",
+  "encouragement": "每个节点都是答案!"
+}

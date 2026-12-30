@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "依赖注入:数据库会话与 OAuth2 方案",
+  "concept": "依赖注入 · get_db",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/api/deps.py` 第 21–27 行（7 行）\n\nFastAPI 依赖注入的入门写法：`get_db` 用生成器交出数据库会话，请求结束后自动关闭；`Annotated[Session, Depends(get_db)]` 起别名 `SessionDep`，路由参数写 `session: SessionDep` 就能拿到会话。`TokenDep` 则负责从 Authorization 头取出 Bearer 令牌。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`yield` 之前是请求前准备，之后（含 finally）是请求后清理。",
+  "targetCode": "def get_db() -> Generator[Session]:\n    with Session(engine) as session:\n        yield session\n\n\nSessionDep = Annotated[Session, Depends(get_db)]\nTokenDep = Annotated[str, Depends(reusable_oauth2)]",
+  "encouragement": "依赖注入：声明你需要的，框架送上门。"
+}

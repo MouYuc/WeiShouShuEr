@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "ModelArgs:默认值与校验",
+  "concept": "边界处理",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 43–66 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\n超参的默认值区:rope_theta、inter_dim 等逐项带注释。dataclass 默认值就是配置文档。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "每个默认值都是一次工程决策。",
+  "targetCode": "        q_lora_rank (int): LoRA rank for query projections.\n        kv_lora_rank (int): LoRA rank for key-value projections.\n        qk_nope_head_dim (int): Dimension for query-key projections without positional embeddings.\n        qk_rope_head_dim (int): Dimension for query-key projections with rotary embeddings.\n        v_head_dim (int): Dimension for value projections.\n        original_seq_len (int): Original sequence length.\n        rope_theta (float): Base for rotary positional encoding.\n        rope_factor (float): Scaling factor for extended sequence lengths.\n        beta_fast (int): Fast beta correction factor.\n        beta_slow (int): Slow beta correction factor.\n        mscale (float): Scaling factor for extended attention.\n    \"\"\"\n    max_batch_size: int = 8\n    max_seq_len: int = 4096 * 4\n    dtype: Literal[\"bf16\", \"fp8\"] = \"bf16\"\n    scale_fmt: Optional[str] = None\n    vocab_size: int = 102400\n    dim: int = 2048\n    inter_dim: int = 10944\n    moe_inter_dim: int = 1408\n    n_layers: int = 27\n    n_dense_layers: int = 1\n    n_heads: int = 16\n    # moe",
+  "encouragement": "真实仓库的手感,拿下!"
+}

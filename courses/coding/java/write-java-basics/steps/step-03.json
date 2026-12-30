@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "统计目标单词出现次数",
+  "concept": "BufferedReader、字符串拆分与大小写不敏感比较",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定一个目标单词和一行英文文本，统计目标单词在文本中作为「独立单词」出现的次数（不区分大小写）。\n\n**输入格式：** 共两行。第一行为目标单词，只含英文字母，前后可能有多余空格；第二行为文本，只含英文字母和空格，可能为空行或只有空格，也可能缺少第二行。文本中的单词之间用一个或多个空格分隔。\n\n**输出格式：** 输出一个整数，表示目标单词作为整词出现的次数（不区分大小写）；没有出现时输出 0。只输出这一个整数，不要输出其他文字。\n\n**示例输入：**\n```\njava\nI love Java and java is fun\n```\n\n**示例输出：**\n```\n2\n```\n\n**注意：** 文件为 Main.java，主类名必须写 `Main`，入口写 `main` 方法，不要写 `package`。只统计整词：例如目标词是 `cat` 时，`concatenate`、`scatter` 中的 `cat` 都不计入；大小写不敏感（`Java`、`JAVA`、`java` 视为同一个词）；连续空格、行首行尾空格都要忽略；第二行为空行或缺失时输出 0；推荐用 `BufferedReader` 配合 `readLine()` 读入整行（`readLine()` 在输入结束时返回 `null`）。",
+  "hint": "先读目标词和整行文本，按空白拆成单词，再逐个忽略大小写比较。",
+  "starter": "",
+  "answer": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\n\npublic class Main {\n    static int countWord(String target, String text) {\n        String t = target.trim().toLowerCase();\n        String line = text.trim();\n        if (line.isEmpty()) {\n            return 0;\n        }\n        String[] words = line.split(\"\\\\s+\");\n        int count = 0;\n        for (String w : words) {\n            if (w.toLowerCase().equals(t)) {\n                count++;\n            }\n        }\n        return count;\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String target = br.readLine();\n        String text = br.readLine();\n        if (target == null || text == null) {\n            System.out.println(0);\n            return;\n        }\n        System.out.println(countWord(target, text));\n    }\n}\n",
+  "stdin": "java\nI love Java and java is fun\n",
+  "expectedOutput": "2",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "cat\nDog runs fast\n",
+      "expectedOutput": "0",
+      "note": "无匹配"
+    },
+    {
+      "stdin": "cat\nconcatenate cat scatter\n",
+      "expectedOutput": "1",
+      "note": "整词匹配"
+    },
+    {
+      "stdin": "go\n  Go   go  stop go  \n",
+      "expectedOutput": "3",
+      "note": "多余空格"
+    },
+    {
+      "stdin": "hi\n\n",
+      "expectedOutput": "0",
+      "note": "空文本行"
+    },
+    {
+      "stdin": "a\nA a A a\n",
+      "expectedOutput": "4",
+      "note": "全部命中"
+    },
+    {
+      "stdin": "cat",
+      "expectedOutput": "0",
+      "note": "缺少第二行"
+    }
+  ],
+  "explanation": "**思路**：用 `BufferedReader` 的 `readLine()` 分别读入目标词和文本两行（读到输入末尾会返回 `null`，要当作空文本处理）。文本先 `trim()` 去掉首尾空白，如果为空直接返回 0；否则用 `split(\"\\\\s+\")` 按一个或多个空白拆成单词数组，逐个用 `toLowerCase()` 转小写后与目标词比较，相等就计数。\n\n**边界**：`split(\"\\\\s+\")` 会把连续空格当成一个分隔符，所以多余空格不会产生空单词；整词比较不会把 `concatenate` 里的 `cat` 算进去；大小写不敏感（`Java`、`JAVA`、`java` 都算）；第二行是空行或整行缺失时输出 0。\n\n**结构**：把计数逻辑拆成 `static int countWord(String target, String text)`，`main` 只负责读入和输出，这就是方法拆分。",
+  "encouragement": "字符串拆分和整词匹配，轻松搞定！"
+}

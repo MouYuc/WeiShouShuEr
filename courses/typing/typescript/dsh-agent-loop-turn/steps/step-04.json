@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "构造器:依赖装配现场",
+  "concept": "依赖注入",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/agent.ts` 第 134–152 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n构造器是依赖装配现场:事件 dispatcher、scope、模型、收件箱、投影全部在此接线。parameter properties(private loopCtx: Context)的 TS 语法糖一次看全。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "看构造器就知道这个类的全部依赖。",
+  "targetCode": "\n  constructor(\n    private loopCtx: Context,\n    public readonly id: SessionId,\n    public readonly options: AgentOptions,\n    public readonly session: Session,\n    projections: LoopProjections,\n    lastTurn: number,\n    private readonly lifetimeSignal: AbortSignal,\n  ) {\n    this.requestSurfaceGeneration = session.surface.contentGeneration\n    this.dispatch = agentEvents(loopCtx, this)\n    this.scope = createScope(loopCtx, this)\n    this.ctx = this.scope.ctx\n    this.model = new AgentModel(projections.modelSelection, session, options)\n    this.inbox = new ReactLoopInbox(projections.inbox, session, this.dispatch)\n    this.phase = { kind: 'idle', lastTurn }\n    this.runtimeContext = new RuntimeContextProjection(this.ctx, session)\n  }",
+  "encouragement": "真实仓库的手感,拿下!"
+}

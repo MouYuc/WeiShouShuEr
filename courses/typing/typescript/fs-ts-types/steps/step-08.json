@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "类型提供者：接口与索引访问",
+  "concept": "类型提供者",
+  "difficulty": "advanced",
+  "instruction": "**真实开源项目跟敲 · fastify/fastify (MIT) · 高性能 Node.js Web 框架**\n源文件：`types/type-provider.d.ts` 第 9–18 行（10 行）\n\n`FastifyTypeProvider` 是 Fastify 类型提供者（例如 TypeBox、zod 适配器）要实现的契约：三个 `readonly` 成员 `schema`、`validator`、`serializer` 都先声明为 `unknown`，具体类型由各提供者覆盖。`FastifyTypeProviderDefault extends FastifyTypeProvider {}` 用空接口声明默认提供者；两个 `Call*TypeProvider` 类型别名则展示交叉类型与索引访问的配合：把提供者 `F` 与 `{ schema: S }` 交叉，再取 `['validator']` / `['serializer']`，就能根据传入的编译器 `S` 推导出校验器或序列化器的类型。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "readonly 契约 + 交叉替换 schema + 索引访问取成员类型。",
+  "targetCode": "export interface FastifyTypeProvider {\n  readonly schema: unknown,\n  readonly validator: unknown,\n  readonly serializer: unknown,\n}\n\nexport interface FastifyTypeProviderDefault extends FastifyTypeProvider {}\n\nexport type CallValidatorTypeProvider<F extends FastifyTypeProvider, S> = (F & { schema: S })['validator']\nexport type CallSerializerTypeProvider<F extends FastifyTypeProvider, S> = (F & { schema: S })['serializer']",
+  "encouragement": "类型提供者让框架与校验器解耦。"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.2 测试驱动 1:解析器测试",
+  "concept": "测试驱动",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\nv1.0 前最后一道保险:**测试**。stdin 每行一个用例(`输入||期望 id`),断言 parse_line 的行为。\n\n要点:`split('||')` 双竖线分隔输入与期望;`assert` 失败即异常(进程非零退出)——**测试不过,审计工具自己先红**。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "测试用例驱动:输入||期望,assert 守门。",
+  "targetCode": "import sys\n\n\ndef parse_line(line):\n    lang, course_id, title, steps = line.split('|')\n    return {'language': lang, 'id': course_id, 'title': title, 'steps': int(steps)}\n\n\ncases = [line.split('||') for line in sys.stdin.read().splitlines() if '||' in line]\npassed = 0\n\nfor raw, expect_id in cases:\n    result = parse_line(raw)\n    assert result['id'] == expect_id.strip(), f\"expected {expect_id.strip()}, got {result['id']}\"\n    passed += 1\n\nprint(f\"{passed}/{len(cases)} tests passed\")",
+  "stdin": "python|x1|T|3||x1\njava|x2|T|5||x2\n",
+  "expectedOutput": "2/2 tests passed",
+  "encouragement": "自测过关才算完工!"
+}

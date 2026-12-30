@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "列表提取:items 遍历",
+  "concept": "列表提取",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n成功响应里提取**数据列表**:每条 item 输出 id 与 name。\n\n要点:`data.items` 的安全下标访问;空列表天然走空循环——**空响应不需要特判**。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "空列表走空循环,无需特判。",
+  "targetCode": "import sys\nimport json\n\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    if rec.get('code') != 0:\n        continue\n    items = rec['data']['items']\n    for it in items:\n        print(f\"{it['id']}: {it['name']}\")",
+  "stdin": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}], \"total\": 2, \"page\": 1, \"pages\": 1}}\n{\"code\": 401, \"message\": \"token expired\"}\n{\"code\": 0, \"data\": {\"items\": [], \"total\": 0, \"page\": 1, \"pages\": 1}}\n{\"code\": 0, \"data\": {\"items\": [{\"id\": 3, \"name\": \"gamma\"}], \"total\": 9, \"page\": 1, \"pages\": 9}}\n",
+  "expectedOutput": "1: alpha\n2: beta\n3: gamma",
+  "encouragement": "数据列表整整齐齐!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "CI 工作流:触发条件、最小权限与准备步骤",
+  "concept": "GitHub Actions · 触发与权限",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`.github/workflows/test-backend.yml` 第 1–27 行（27 行）\n\n一个测试工作流的开头：`on` 决定何时触发（push 到 master / 任何 PR）；顶层 `permissions: contents: read` 是最小权限；`jobs.<name>` 里指定 `runs-on`、超时；`steps` 里先 checkout，再装 Python 和 uv。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`persist-credentials: false` 不在 git 配置里留下 token；`python-version-file` 让版本跟着仓库走。",
+  "targetCode": "name: Test Backend\n\non:\n  push:\n    branches:\n      - master\n  pull_request:\npermissions:\n  contents: read\n\njobs:\n  test-backend:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    env:\n      PUBLISH_COVERAGE: >-\n        ${{ github.event.repository.visibility == 'public' &&\n        (github.repository == 'fastapi/full-stack-fastapi-template' || vars.ARTIFACT_VIEWER_ENABLED == 'true') }}\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v7.0.1\n        with:\n          persist-credentials: false\n      - name: Set up Python\n        uses: actions/setup-python@v7.1.0\n        with:\n          python-version-file: .python-version",
+  "encouragement": "工作流从最小权限开始。"
+}

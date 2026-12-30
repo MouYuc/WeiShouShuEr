@@ -1,0 +1,43 @@
+{
+  "type": "review",
+  "title": "TrustedHostMiddleware 放行了所有 Host",
+  "concept": "安全漏洞 · Host 头白名单",
+  "difficulty": "basic",
+  "instruction": "**需求：** 只允许 api.example.com 和 localhost 作为 Host 访问（TrustedHostMiddleware），拒绝其他 Host 头。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "`allow_hosts=[\"*\"]` 的中间件还拦得住谁？",
+  "review": {
+    "source": "AI 助手生成 · 4 行",
+    "code": "app.add_middleware(\n    TrustedHostMiddleware,\n    allow_hosts=[\"*\"],\n)",
+    "verdict": "revise",
+    "defectLines": [
+      3
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "app.add_middleware(\n    TrustedHostMiddleware,\n    allow_hosts=[\"*\"],\n)",
+    "referenceFix": "app.add_middleware(\n    TrustedHostMiddleware,\n    allow_hosts=[\"api.example.com\", \"localhost\"],\n)",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "allow_hosts\\s*=\\s*\\[[^\\]]*api\\.example\\.com[^\\]]*\\]",
+        "message": "allow_hosts 中明确列出允许的主机（含 api.example.com）"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "allow_hosts\\s*=\\s*\\[\\s*[\\\"']\\*[\\\"']\\s*\\]",
+        "message": "不能用 * 放行所有 Host"
+      }
+    ],
+    "lesson": "`allow_hosts=[\"*\"]` 让 TrustedHostMiddleware 形同虚设，Host 头注入 / 缓存投毒照样发生。白名单必须具体到域名。",
+    "explanation": "第 3 行用通配符放行了所有 Host；应改为 [\"api.example.com\", \"localhost\"]。"
+  },
+  "encouragement": "审查到位!"
+}

@@ -1,0 +1,57 @@
+{
+  "type": "review",
+  "title": "add_header 继承丢了安全头",
+  "concept": "Nginx 审查 · 响应头继承",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** `/static/` 下的静态资源需要浏览器长缓存（`Cache-Control: public, max-age=31536000, immutable`）；同时所有响应（包括 `/static/`）都必须带两个安全响应头：`X-Content-Type-Options: nosniff` 和 `X-Frame-Options: DENY`。`server` 级已经写了这两个安全头，本次需求只是在 `/static/` 下追加长缓存头。\n\n**现状：** AI 直接在 `location /static/` 里加了一条 `add_header Cache-Control ...`。配置表面看「server 级有安全头、location 里有缓存头」，但实际响应 `/static/` 下的文件时，两个安全头全部消失，只剩 `Cache-Control`。\n\n**你的任务：**\n1. 先读懂这段 nginx 配置，判断题中现象是否由配置缺陷导致；\n2. 回答审查四问：① 结论（可直接合并 merge / 需修改 revise / 必须重写 rewrite）② 缺陷行（只点选真正有缺陷的行）③ 缺陷类型 ④ 写修复；\n3. 按下面的「修复要求」直接在原配置上改写后提交：本题是配置审查，没有可运行用例，提交后按静态规则逐条校验修复代码。\n\n**修复要求：**\n- 在 `location /static/` 块**内部**用 `add_header` 直接补齐两个安全响应头：`X-Content-Type-Options nosniff` 和 `X-Frame-Options DENY`（可带 `always` 参数；只写在 server 级不够，本题也不要用 include 引入外部片段）；\n- 保留 `add_header Cache-Control \"public, max-age=31536000, immutable\";` 的长缓存设置（值必须包含 `immutable`），并继续写在 `location /static/` 内；\n- 保留 `location /static/`、`root /usr/share/nginx/html;` 与 `server` 级原有配置（server 级的两个安全头也要继续保留，不要删掉）。",
+  "hint": "server 级明明写了安全头，为什么 `/static/` 下却没有？",
+  "review": {
+    "source": "AI 助手生成 · 12 行（对照 nginx add_header 继承规则）",
+    "code": "server {\n    listen 80;\n    server_name app.example.com;\n\n    add_header X-Content-Type-Options nosniff;\n    add_header X-Frame-Options DENY;\n\n    location /static/ {\n        root /usr/share/nginx/html;\n        add_header Cache-Control \"public, max-age=31536000, immutable\";\n    }\n}",
+    "verdict": "revise",
+    "defectLines": [
+      10
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "性能问题",
+      "逻辑错误",
+      "可维护性"
+    ],
+    "fixStarter": "server {\n    listen 80;\n    server_name app.example.com;\n\n    add_header X-Content-Type-Options nosniff;\n    add_header X-Frame-Options DENY;\n\n    location /static/ {\n        root /usr/share/nginx/html;\n        add_header Cache-Control \"public, max-age=31536000, immutable\";\n    }\n}",
+    "referenceFix": "server {\n    listen 80;\n    server_name app.example.com;\n\n    add_header X-Content-Type-Options nosniff;\n    add_header X-Frame-Options DENY;\n\n    location /static/ {\n        root /usr/share/nginx/html;\n        add_header Cache-Control \"public, max-age=31536000, immutable\";\n        add_header X-Content-Type-Options nosniff;\n        add_header X-Frame-Options DENY;\n    }\n}",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "location\\s+/static/\\s*\\{[^}]*^[ \\t]*add_header\\s+X-Content-Type-Options\\s+\"?nosniff\"?",
+        "message": "location /static/ 内缺少安全头：补上 add_header X-Content-Type-Options nosniff;（server 级的不会继承到写了 add_header 的 location）"
+      },
+      {
+        "pattern": "location\\s+/static/\\s*\\{[^}]*^[ \\t]*add_header\\s+X-Frame-Options\\s+\"?DENY\"?",
+        "message": "location /static/ 内缺少安全头：补上 add_header X-Frame-Options DENY;"
+      },
+      {
+        "pattern": "location\\s+/static/\\s*\\{[^}]*^[ \\t]*add_header\\s+Cache-Control\\b[^;\\n]*immutable",
+        "message": "保留 location /static/ 内的 Cache-Control 长缓存头，且值包含 immutable"
+      },
+      {
+        "pattern": "location\\s+/static/\\s*\\{[^}]*^[ \\t]*root[ \\t]+/usr/share/nginx/html[ \\t]*;",
+        "message": "保留 location /static/ 内的 root /usr/share/nginx/html;"
+      },
+      {
+        "pattern": "^[ \\t]*add_header\\s+X-Content-Type-Options\\s+\"?nosniff\"?(?=[\\s\\S]*^[ \\t]*add_header\\s+X-Content-Type-Options\\s+\"?nosniff\"?)",
+        "message": "保留 server 级原有的 X-Content-Type-Options nosniff，同时在 location /static/ 内补齐（两处都要有）"
+      },
+      {
+        "pattern": "^[ \\t]*add_header\\s+X-Frame-Options\\s+\"?DENY\"?(?=[\\s\\S]*^[ \\t]*add_header\\s+X-Frame-Options\\s+\"?DENY\"?)",
+        "message": "保留 server 级原有的 X-Frame-Options DENY，同时在 location /static/ 内补齐（两处都要有）"
+      }
+    ],
+    "lesson": "nginx 的 `add_header` 不是逐条合并的：只要当前层级（http / server / location）出现了任意一条 `add_header`，该层级就完全不继承上层的 `add_header`。location 里为了加 `Cache-Control` 写了一条 `add_header`，就把 server 级的两个安全头全部「顶掉」了。AI 按「每层只写自己关心的头」的直觉写配置时几乎必踩这个坑；下次要么在每个 location 里显式重复安全头，要么用 `include` 引入统一的头片段；本题要求直接在 location 内用 `add_header` 写出，同时保留 server 级原有配置。",
+    "explanation": "第 10 行在 `location /static/` 里写了 `add_header Cache-Control ...`，导致该 location 不再继承 server 级的两个 `add_header`，安全头丢失。修复是在 location 内把 `X-Content-Type-Options nosniff` 和 `X-Frame-Options DENY` 也显式写上（继续保留 Cache-Control），三个头都出现在 location 块里。"
+  },
+  "encouragement": "加了 add_header，别忘了同层补齐。"
+}

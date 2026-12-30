@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "反转字符串",
+  "concept": "双指针",
+  "difficulty": "basic",
+  "instruction": "编写一个函数，将其输入的字符数组原地反转。输入是一个字符串，请把它反转后输出。\n\n输入格式：一行字符串（不含空格）。\n输出格式：反转后的字符串。\n\n示例输入：\n```\nhello\n```\n示例输出：\n```\nolleh\n```\n\n提示：左右两个指针向中间靠拢，交换 `s[left]` 和 `s[right]`。",
+  "hint": "力扣题号：344。校验关键词：`left`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = list(lines[0].strip()) if lines else []\n\n    # TODO: 左右指针向中间交换字符\n    left, right = 0, len(s) - 1\n\n    print(\"\".join(s))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = list(lines[0].strip()) if lines else []\n\n    left, right = 0, len(s) - 1\n    while left < right:\n        s[left], s[right] = s[right], s[left]\n        left += 1\n        right -= 1\n\n    print(\"\".join(s))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "olleh",
+  "stdin": "hello\n",
+  "validation": {
+    "type": "contains",
+    "value": "left"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

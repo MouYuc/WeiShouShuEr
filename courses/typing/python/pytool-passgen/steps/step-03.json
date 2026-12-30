@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "强度规则:四类齐备",
+  "concept": "强度规则",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n随机出来的密码可能**缺某一类字符**(比如一个数字都没有)。强度规则:四类字符至少各一。\n\n要点:分四段各取一字符,剩余从全池取,最后 `list` + `rng.shuffle` 打乱顺序——**保证每一类都在场,又避免可预测位置**。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "每类先取一,余量填池子,shuffle 收尾。",
+  "targetCode": "import sys\nimport random\n\nLOWER = 'abcdefghijklmnopqrstuvwxyz'\nUPPER = LOWER.upper()\nDIGITS = '0123456789'\nSYMBOLS = '!@#$%'\n\nseed = int(sys.stdin.read().strip())\nrng = random.Random(seed)\nchars = [rng.choice(LOWER), rng.choice(UPPER), rng.choice(DIGITS), rng.choice(SYMBOLS)]\npool = LOWER + UPPER + DIGITS + SYMBOLS\nchars += [rng.choice(pool) for _ in range(8)]\nrng.shuffle(chars)\nprint(''.join(chars))",
+  "stdin": "42\n",
+  "expectedOutput": "0Cn2rdFule#D",
+  "encouragement": "四类齐备的密码!"
+}

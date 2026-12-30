@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.2 抽一张卡(random)",
+  "concept": "随机与索引",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 词库立起来了。**本步增量:** 随机抽一张卡——背诵机的核心动作。先预测输出。\n```\n输出:\nnight\ntime of darkness\n```\n\n**逐行解读:**\n- `import random` — 随机模块,真实工具都靠它做「不重复、不可预测」\n- `random.seed(7)` — 固定种子:同样的种子,同样的抽取序列,课程结果可复现(真实版删掉)\n- `card = random.choice(vocab)` — 从列表里抽一条记录,返回的是**整条元组**\n- `card[0]` / `card[1]` — 元组用下标取:0 号是单词,1 号是含义\n\n**逻辑点:** choice 抽的是记录不是字符串;拿整条记录后要用下标挑字段——这就是为什么 v0.1 把 word/meaning 打包在一起。",
+  "hint": "random.choice(列表) 抽一条记录;card[0] 是单词,card[1] 是含义。",
+  "targetCode": "import random\nrandom.seed(7)\n\nvocab = [\n    ('apple', 'a round fruit'),\n    ('river', 'flowing water'),\n    ('night', 'time of darkness'),\n    ('cloud', 'floats in the sky'),\n    ('train', 'runs on rails'),\n]\ncard = random.choice(vocab)\nprint(card[0])\nprint(card[1])",
+  "stdin": "",
+  "expectedOutput": "night\ntime of darkness",
+  "encouragement": "抽卡系统上线!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.6 聚合报告:按课程汇总",
+  "concept": "聚合报告",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n单课程校验聚合成**全库报告**:每门课的状态行 + 末尾总错误计数。\n\n要点:`errors_per_course` 字典聚合;`; '.join` 把多错误拼一行;总错误数决定报告基调。真实 csaudit 的 stderr 输出就是这个形状。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "字典聚合 + 总计数,报告的骨架。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\nerrors_per_course = {}\nseen_courses = set()\n\nfor line in lines:\n    course_id, _, err = line.partition('|')\n    err = err.strip()\n    seen_courses.add(course_id)\n    if err and err != 'ok':\n        errors_per_course.setdefault(course_id, []).append(err)\n\nfor course_id, errs in errors_per_course.items():\n    print(f\"FAIL {course_id}: {'; '.join(errs)}\")\n\nok_courses = len(seen_courses) - len(errors_per_course)\nprint(f\"scanned {len(seen_courses)} courses, {ok_courses} passed, {sum(len(v) for v in errors_per_course.values())} errors\")",
+  "stdin": "a|ok\nb|missing language\nb|bad difficulty\n",
+  "expectedOutput": "FAIL b: missing language; bad difficulty\nscanned 2 courses, 1 passed, 2 errors",
+  "encouragement": "聚合报告成型!"
+}

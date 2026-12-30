@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "带障碍的网格路径",
+  "concept": "二维 DP",
+  "difficulty": "intermediate",
+  "instruction": "**代码调优 · 05 记忆化与动态规划**\n\n**需求：** 第一行两个整数 m 和 n（1 ≤ m, n ≤ 14），接下来 m 行、每行是一个长度为 n 的字符串，由 '.'（可通行）和 '#'（障碍）组成。从左上角 (0, 0) 出发，每次只能向右或向下移动一格，求到达右下角 (m-1, n-1) 的不同路径数；起点或终点是障碍、或不存在可行路径时输出 0。\n\n**现状：** AI 给出了下面的实现——功能正确，但网格到 13×13 左右时就慢得难以接受。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，保持相同的输入输出格式，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "到达同一个格子的路径数，被上、左两侧反复递归求解",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 18 行）",
+    "code": "import sys\n\ndef walk(grid, r, c, m, n):\n    if r >= m or c >= n or grid[r][c] == '#':\n        return 0\n    if r == m - 1 and c == n - 1:\n        return 1\n    return walk(grid, r + 1, c, m, n) + walk(grid, r, c + 1, m, n)\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m, n = int(data[0]), int(data[1])\n    grid = data[2:2 + m]\n    print(walk(grid, 0, 0, m, n))\n\nmain()\n",
+    "referenceFix": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m, n = int(data[0]), int(data[1])\n    grid = data[2:2 + m]\n    dp = [0] * n\n    for r in range(m):\n        for c in range(n):\n            if grid[r][c] == '#':\n                dp[c] = 0\n            elif r == 0 and c == 0:\n                dp[c] = 1\n            else:\n                left = dp[c - 1] if c > 0 else 0\n                dp[c] = dp[c] + left\n    print(dp[n - 1])\n\nmain()\n",
+    "cases": [
+      {
+        "stdin": "3 3\n...\n.#.\n...\n",
+        "expectedOutput": "2",
+        "note": "中心有障碍"
+      },
+      {
+        "stdin": "1 1\n.\n",
+        "expectedOutput": "1",
+        "note": "边界：1×1 起点即终点"
+      },
+      {
+        "stdin": "1 1\n#\n",
+        "expectedOutput": "0",
+        "note": "边界：起点是障碍"
+      },
+      {
+        "stdin": "2 2\n.#\n#.\n",
+        "expectedOutput": "0",
+        "note": "完全走不通"
+      },
+      {
+        "stdin": "2 3\n...\n...\n",
+        "expectedOutput": "3",
+        "note": "无障碍小网格"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：原版让每个格子被上、左两侧反复递归进入，最坏情况下的时间复杂度是？",
+      "options": [
+        "O(m × n)",
+        "O(m + n)",
+        "O(2^(m + n))",
+        "O((m × n)²)"
+      ],
+      "answer": "O(2^(m + n))"
+    },
+    "complexity": {
+      "timeBefore": "O(2^(m + n))",
+      "timeAfter": "O(m × n)",
+      "spaceBefore": "O(m + n)",
+      "spaceAfter": "O(n)"
+    },
+    "lesson": "原版按“从当前格走一步”递归。同一个格子 (r, c) 有多少条来自上方的路线，就会被从上方递归进入多少次；当障碍较少时，路径数本身按组合数 C(m+n, m) 增长，调用次数更是指数级 O(2^(m+n))。\n\n关键观察：到达 (r, c) 的路径数只取决于它的上邻居 (r-1, c) 和左邻居 (r, c-1)，与更早的走法无关——总共只有 m × n 个不同的子问题。用 dp[r][c] = dp[r-1][c] + dp[r][c-1]（障碍格为 0，起点为 1）自底向上填表，时间 O(mn)。\n\n进一步压缩空间：按行扫描时，dp[c] 在更新前存的是“上一行同列”的值，而 dp[c-1] 已经是“本行左列”的新值，所以一个一维数组就够了：dp[c] = dp[c] + dp[c-1]。\n\n为什么 AI 常写原版：递归模拟“向右 / 向下走”最符合题目描述，几行就能写对。\n\n取舍：DP 用 O(n) 空间把指数时间压到 O(mn)。如果网格没有障碍，还可以直接用组合数 C(m+n-2, m-1)；一旦带障碍，组合数公式失效，DP 才是通用解法（也是很多“带禁区的路径计数”题的标准套路）。",
+    "explanation": "关键优化点：\n- `dp = [0] * n` 只保留一行状态；进入格子 (r, c) 之前，dp[c] 表示“从上方到达它的路径数”；\n- `grid[r][c] == '#'` 时把 dp[c] 置 0，相当于切断该格向上的来路（也自然覆盖了起点或终点是障碍的情况）；\n- `r == 0 and c == 0` 时置 1：起点本身算一条空路径，给第一行 / 第一列的递推提供正确基准；\n- 其余格子：`left = dp[c - 1] if c > 0 else 0` 是本行左侧已经更新好的值，`dp[c] = dp[c] + left` 就是“上方旧值 + 左侧新值”；\n- 两重循环结束后 `dp[n - 1]` 即到达右下角的路径数；时间 O(mn)，额外空间 O(n)。",
+    "benchmark": {
+      "stdin": "13 13\n.............\n.............\n...#.........\n.............\n.............\n.............\n........#....\n.............\n.............\n.............\n.............\n.............\n.............\n",
+      "note": "规模：13 × 13 网格，含 2 个障碍"
+    }
+  },
+  "encouragement": "一行数组滚动更新，把重复路径彻底合并了！"
+}

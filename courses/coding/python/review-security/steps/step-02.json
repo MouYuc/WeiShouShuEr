@@ -1,0 +1,53 @@
+{
+  "type": "review",
+  "title": "硬编码的密码",
+  "concept": "安全漏洞 · 密钥入码",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 写一个从环境变量 DB_PASSWORD 读取数据库密码的函数 get_password()；环境变量不存在时抛出异常（raise）。同时数据库地址 DB_HOST 也应来自环境变量，缺省用 127.0.0.1。不允许把密码和内网地址写死在代码里。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "第 3、4 行把什么写死了？第 7 行读不到环境变量时回退到了哪里？",
+  "review": {
+    "source": "AI 助手生成 · 7 行",
+    "code": "import os\n\nDB_PASSWORD = \"prod-password-123\"\nDB_HOST = \"10.0.0.5\"\n\ndef get_password():\n    return os.environ.get(\"DB_PASSWORD\", DB_PASSWORD)",
+    "verdict": "revise",
+    "defectLines": [
+      3,
+      4
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "需求误解",
+      "边界条件",
+      "逻辑错误",
+      "性能问题"
+    ],
+    "fixStarter": "import os\n\nDB_PASSWORD = \"prod-password-123\"\nDB_HOST = \"10.0.0.5\"\n\ndef get_password():\n    return os.environ.get(\"DB_PASSWORD\", DB_PASSWORD)",
+    "referenceFix": "import os\n\nDB_HOST = os.environ.get(\"DB_HOST\", \"127.0.0.1\")\n\ndef get_password():\n    password = os.environ.get(\"DB_PASSWORD\")\n    if not password:\n        raise RuntimeError(\"DB_PASSWORD is not set\")\n    return password",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "os\\.environ|os\\.getenv",
+        "message": "必须从环境变量读取配置"
+      },
+      {
+        "pattern": "\\braise\\b",
+        "message": "环境变量缺失时应该 raise 显式报错"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "prod-password-123",
+        "message": "不能保留硬编码的密码"
+      },
+      {
+        "pattern": "10\\.0\\.0\\.5",
+        "message": "不能保留硬编码的内网地址（同样应来自环境变量）"
+      }
+    ],
+    "lesson": "密钥、密码、内网地址永远不进代码仓库（写进代码 = 写进 Git 历史 = 永久泄露）。用环境变量注入；缺失时 fail fast 直接报错。",
+    "explanation": "第 3 行把生产密码硬编码进源码；第 4 行把内网主机写死；第 7 行找不到环境变量时偷偷回退到硬编码密码。应全部改为环境变量，缺失即 raise。"
+  },
+  "encouragement": "审查到位!"
+}

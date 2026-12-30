@@ -1,0 +1,55 @@
+{
+  "type": "review",
+  "title": "SPA 刷新页面直接 404",
+  "concept": "Nginx 审查 · SPA 回退",
+  "difficulty": "basic",
+  "instruction": "**需求：** 这是一个 React 单页应用的 nginx 静态托管配置：真实存在的静态文件（如 `/assets/app.js`、`/favicon.ico`）要正常返回；前端路由（如 `/dashboard`、`/settings/profile`）本身没有对应文件，直接访问或刷新时都要返回 `/index.html`，交给前端路由渲染；保留现有的 `server`、`root`、`index` 与 `location /` 结构。\n\n**现状：** AI 在 `location /` 里写的是 `try_files $uri $uri/ =404;`：文件不存在时直接以 404 结束，没有回退到 `/index.html`。结果是用户从首页点进 `/dashboard` 正常，但在 `/dashboard` 按 F5 刷新就返回 404。\n\n**你的任务：**\n1. 先读懂这段 nginx 配置，判断题中现象是否由配置缺陷导致；\n2. 回答审查四问：① 结论（可直接合并 merge / 需修改 revise / 必须重写 rewrite）② 缺陷行（只点选真正有缺陷的行）③ 缺陷类型 ④ 写修复；\n3. 按下面的「修复要求」直接在原配置上改写后提交：本题是配置审查，没有可运行用例，提交后按静态规则逐条校验修复代码。\n\n**修复要求：**\n- 在 `location /` 中保留 `try_files`，把未命中兜底改为回退到 `/index.html`：写成 `try_files $uri $uri/ /index.html;` 或 `try_files $uri /index.html =404;` 均可；\n- 不能再用 `=404` 直接作为未命中兜底（`try_files $uri $uri/ =404;` 不会通过）；\n- 保留 `root /usr/share/nginx/html;`、`index index.html;` 等其余配置不动。",
+  "hint": "try_files 最后一项：=404 还是 /index.html？",
+  "review": {
+    "source": "AI 助手生成 · 11 行（对照 awesome-compose 的 react-nginx 配置）",
+    "code": "server {\n    listen 80;\n    server_name app.example.com;\n\n    root /usr/share/nginx/html;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}",
+    "verdict": "revise",
+    "defectLines": [
+      9
+    ],
+    "defectTypes": [
+      "配置缺失"
+    ],
+    "typeOptions": [
+      "配置缺失",
+      "安全漏洞",
+      "性能问题",
+      "可维护性"
+    ],
+    "fixStarter": "server {\n    listen 80;\n    server_name app.example.com;\n\n    root /usr/share/nginx/html;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}",
+    "referenceFix": "server {\n    listen 80;\n    server_name app.example.com;\n\n    root /usr/share/nginx/html;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n}",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "location\\s+/\\s*\\{",
+        "message": "保留 location / 块（SPA 的所有前端路由都由它处理）"
+      },
+      {
+        "pattern": "^[ \\t]*try_files\\s+\\$uri(?:\\s+\\$uri/)?\\s+/index\\.html\\b",
+        "message": "SPA 回退缺失：try_files 末尾要回退到 /index.html（如 try_files $uri $uri/ /index.html;）"
+      },
+      {
+        "pattern": "^[ \\t]*root[ \\t]+/usr/share/nginx/html[ \\t]*;",
+        "message": "保留 root /usr/share/nginx/html; 指定静态文件根目录"
+      },
+      {
+        "pattern": "^[ \\t]*index[ \\t]+index\\.html[ \\t]*;",
+        "message": "保留 index index.html; 作为默认首页"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^[ \\t]*try_files(?![^\\n]*\\/index\\.html)[^\\n]*=\\s*404",
+        "message": "try_files 不能用 =404 直接结束：前端路由没有真实文件，刷新时会 404"
+      }
+    ],
+    "lesson": "单页应用只有一份 `index.html`，`/dashboard` 这类路径要靠前端路由渲染，磁盘上并没有对应文件。nginx 的 `try_files` 依次尝试文件，最后一项决定未命中后的去向：写成 `=404` 会把前端路由刷新打成 404，应回退到 `/index.html`。AI 按「静态文件服务器」的直觉套模板时最爱漏掉这行回退；下次向 AI 提要求时直接写明：SPA 的未知路径必须回退到 `/index.html`。",
+    "explanation": "第 9 行 `try_files $uri $uri/ =404;` 把未命中兜底设成了 404，缺少回退到 `/index.html` 的规则。修复只需把末尾的 `=404` 换成 `/index.html`（或改成 `try_files $uri /index.html =404;`），让前端路由接管刷新请求。"
+  },
+  "encouragement": "一行回退，前端路由刷新不再 404。"
+}

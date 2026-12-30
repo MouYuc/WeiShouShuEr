@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "轮转数组",
+  "concept": "数组",
+  "difficulty": "intermediate",
+  "instruction": "给定一个整数数组 `nums` 和一个非负整数 `k`，请将数组向右轮转 `k` 个位置。\n\n输入格式：第一行是 `n`，第二行是 `n` 个整数，第三行是 `k`。\n输出格式：轮转后的数组，用空格分隔。\n\n示例输入：\n```\n7\n1 2 3 4 5 6 7\n3\n```\n示例输出：\n```\n5 6 7 1 2 3 4\n```\n\n提示：轮转 `n` 次等于没动，所以先做 `k % n`。用辅助数组：新位置 `(i + k) % n`。",
+  "hint": "力扣题号：189。校验关键词：`%`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    nums = list(map(int, lines[1].split()))\n    k = int(lines[2].strip())\n\n    # TODO: 先对 n 取模，再把元素放到新位置\n    res = nums[:]\n    print(\" \".join(map(str, res)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    nums = list(map(int, lines[1].split()))\n    k = int(lines[2].strip())\n\n    k %= n\n    res = [0] * n\n    for i in range(n):\n        res[(i + k) % n] = nums[i]\n\n    print(\" \".join(map(str, res)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "5 6 7 1 2 3 4",
+  "stdin": "7\n1 2 3 4 5 6 7\n3\n",
+  "validation": {
+    "type": "contains",
+    "value": "%"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

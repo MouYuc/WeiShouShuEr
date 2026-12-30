@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "最长公共前缀",
+  "concept": "字符串",
+  "difficulty": "basic",
+  "instruction": "编写一个函数来查找字符串数组中的最长公共前缀。如果不存在公共前缀，返回空字符串（`\"\"`）。\n\n输入格式：一行包含若干个单词，用空格分隔。\n输出格式：最长公共前缀；没有公共前缀时输出空行。\n\n示例输入：\n```\nflower flow flight\n```\n示例输出：\n```\nfl\n```\n\n提示：以第一个单词为基准，逐列（第 `j` 个字符）检查后面的单词是否都有同样的字符。",
+  "hint": "力扣题号：14。校验关键词：`prefix`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String line = br.readLine();\n        String[] words = (line == null ? \"\" : line.trim()).split(\"\\\\s+\");\n        if (words.length == 1 && words[0].isEmpty()) {\n            System.out.println(\"\");\n            return;\n        }\n\n        StringBuilder prefix = new StringBuilder(words[0]);\n        // TODO: 逐列检查所有单词的共同前缀\n        System.out.println(prefix.toString());\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String line = br.readLine();\n        String[] words = (line == null ? \"\" : line.trim()).split(\"\\\\s+\");\n        if (words.length == 1 && words[0].isEmpty()) {\n            System.out.println(\"\");\n            return;\n        }\n\n        String prefix = words[0];\n        for (int j = 0; j < prefix.length(); j++) {\n            char c = prefix.charAt(j);\n            for (int i = 1; i < words.length; i++) {\n                if (j >= words[i].length() || words[i].charAt(j) != c) {\n                    System.out.println(prefix.substring(0, j));\n                    return;\n                }\n            }\n        }\n        System.out.println(prefix);\n    }\n}",
+  "expectedOutput": "fl",
+  "stdin": "flower flow flight\n",
+  "validation": {
+    "type": "contains",
+    "value": "prefix"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

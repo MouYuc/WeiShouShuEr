@@ -1,0 +1,68 @@
+{
+  "type": "review",
+  "title": "限流窗口边界:恰好到期被误拒",
+  "concept": "边界条件 · 固定窗口限流",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 实现一个按客户端 key 分桶的固定窗口限流中间件。stdin 每行是一条请求 `ts client METHOD /path`（`ts` 为整数秒，整体按时间非递减；忽略空行），按顺序处理并逐行输出 `ts client path <STATUS> <BODY>`。\n\n限流规则（每个客户端独立计数）：\n- 窗口长度 10 秒（左闭右开，覆盖 `[window_start, window_start + 10)`），每个窗口最多放行 2 次请求；\n- 窗口从该客户端本轮第一次请求的 `ts` 开始计时；当下一条请求距窗口起点已满 10 秒（含恰好满 10 秒）时，旧窗口视为过期，以当前 `ts` 开新窗口并把计数清零；\n- 计数已达 2 时返回 `429 too many requests`，且**不调用**下游处理器、不增加计数；否则放行并计数加 1；\n- 下游处理器：`/health` 返回 `200 ok`，其余路径返回 `200 hello`。\n\n**现状：** AI 的实现能处理普通拒绝（第 3 次请求 429），但窗口到期边界不对：请求恰好落在距窗口起点 10 秒的位置时，本应开新窗口却被当成旧窗口继续拒绝，导致后续请求的状态也跟着错位。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：修复代码会跑隐藏用例校验。\n\n**修复要求：** 窗口过期判断必须与上面的时间边界完全一致（距窗口起点满 10 秒即过期、重置窗口并清零计数），其余逻辑与输出格式保持不变。",
+  "hint": "把 `start` 与 `ts` 的差值代入：恰好满 10 秒为什么还被拒？",
+  "review": {
+    "source": "AI 生成 · 固定窗口限流中间件（约 45 行）",
+    "code": "import sys\nfrom collections import namedtuple\n\nWINDOW = 10\nLIMIT = 2\n\nRequest = namedtuple(\"Request\", \"ts client method path\")\n\n\ndef check_limit(buckets, client, ts):\n    bucket = buckets.get(client)\n    if bucket is None:\n        bucket = {\"start\": ts, \"count\": 0}\n        buckets[client] = bucket\n    if ts - bucket[\"start\"] > WINDOW:\n        bucket[\"start\"] = ts\n        bucket[\"count\"] = 0\n    if bucket[\"count\"] >= LIMIT:\n        return False\n    bucket[\"count\"] += 1\n    return True\n\n\ndef rate_limit_mw(next_handler):\n    buckets = {}\n\n    def handle(req):\n        if not check_limit(buckets, req.client, req.ts):\n            return 429, \"too many requests\"\n        return next_handler(req)\n    return handle\n\n\ndef app_handler(req):\n    if req.path == \"/health\":\n        return 200, \"ok\"\n    return 200, \"hello\"\n\n\ndef parse_requests(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    out = []\n    for line in text.splitlines():\n        parts = line.split()\n        if len(parts) < 4:\n            continue\n        out.append(Request(int(parts[0]), parts[1], parts[2], parts[3]))\n    return out\n\n\ndef main():\n    app = rate_limit_mw(app_handler)\n    for req in parse_requests(sys.stdin.read()):\n        status, body = app(req)\n        print(\"%d %s %s %d %s\" % (req.ts, req.client, req.path, status, body))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "verdict": "revise",
+    "defectLines": [
+      15
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "安全漏洞",
+      "资源管理",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\nfrom collections import namedtuple\n\nWINDOW = 10\nLIMIT = 2\n\nRequest = namedtuple(\"Request\", \"ts client method path\")\n\n\ndef check_limit(buckets, client, ts):\n    bucket = buckets.get(client)\n    if bucket is None:\n        bucket = {\"start\": ts, \"count\": 0}\n        buckets[client] = bucket\n    if ts - bucket[\"start\"] > WINDOW:\n        bucket[\"start\"] = ts\n        bucket[\"count\"] = 0\n    if bucket[\"count\"] >= LIMIT:\n        return False\n    bucket[\"count\"] += 1\n    return True\n\n\ndef rate_limit_mw(next_handler):\n    buckets = {}\n\n    def handle(req):\n        if not check_limit(buckets, req.client, req.ts):\n            return 429, \"too many requests\"\n        return next_handler(req)\n    return handle\n\n\ndef app_handler(req):\n    if req.path == \"/health\":\n        return 200, \"ok\"\n    return 200, \"hello\"\n\n\ndef parse_requests(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    out = []\n    for line in text.splitlines():\n        parts = line.split()\n        if len(parts) < 4:\n            continue\n        out.append(Request(int(parts[0]), parts[1], parts[2], parts[3]))\n    return out\n\n\ndef main():\n    app = rate_limit_mw(app_handler)\n    for req in parse_requests(sys.stdin.read()):\n        status, body = app(req)\n        print(\"%d %s %s %d %s\" % (req.ts, req.client, req.path, status, body))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "referenceFix": "import sys\nfrom collections import namedtuple\n\nWINDOW = 10\nLIMIT = 2\n\nRequest = namedtuple(\"Request\", \"ts client method path\")\n\n\ndef check_limit(buckets, client, ts):\n    bucket = buckets.get(client)\n    if bucket is None:\n        bucket = {\"start\": ts, \"count\": 0}\n        buckets[client] = bucket\n    if ts - bucket[\"start\"] >= WINDOW:\n        bucket[\"start\"] = ts\n        bucket[\"count\"] = 0\n    if bucket[\"count\"] >= LIMIT:\n        return False\n    bucket[\"count\"] += 1\n    return True\n\n\ndef rate_limit_mw(next_handler):\n    buckets = {}\n\n    def handle(req):\n        if not check_limit(buckets, req.client, req.ts):\n            return 429, \"too many requests\"\n        return next_handler(req)\n    return handle\n\n\ndef app_handler(req):\n    if req.path == \"/health\":\n        return 200, \"ok\"\n    return 200, \"hello\"\n\n\ndef parse_requests(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    out = []\n    for line in text.splitlines():\n        parts = line.split()\n        if len(parts) < 4:\n            continue\n        out.append(Request(int(parts[0]), parts[1], parts[2], parts[3]))\n    return out\n\n\ndef main():\n    app = rate_limit_mw(app_handler)\n    for req in parse_requests(sys.stdin.read()):\n        status, body = app(req)\n        print(\"%d %s %s %d %s\" % (req.ts, req.client, req.path, status, body))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "cases": [
+      {
+        "stdin": "0 alice GET /api\n1 alice GET /api\n2 alice GET /api\n",
+        "expectedOutput": "0 alice /api 200 hello\n1 alice /api 200 hello\n2 alice /api 429 too many requests",
+        "note": "同一客户端窗口内第 3 次请求被拒"
+      },
+      {
+        "stdin": "0 alice GET /api\n1 alice GET /api\n10 alice GET /api\n11 alice GET /api\n12 alice GET /api\n",
+        "expectedOutput": "0 alice /api 200 hello\n1 alice /api 200 hello\n10 alice /api 200 hello\n11 alice /api 200 hello\n12 alice /api 429 too many requests",
+        "note": "恰好满 10 秒：ts=10 应开新窗口放行"
+      },
+      {
+        "stdin": "0 alice GET /api\n0 bob GET /api\n1 alice GET /api\n1 bob GET /api\n2 alice GET /api\n2 bob GET /api\n",
+        "expectedOutput": "0 alice /api 200 hello\n0 bob /api 200 hello\n1 alice /api 200 hello\n1 bob /api 200 hello\n2 alice /api 429 too many requests\n2 bob /api 429 too many requests",
+        "note": "不同客户端独立分桶，互不影响"
+      },
+      {
+        "stdin": "0 alice GET /api\n5 alice GET /api\n11 alice GET /api\n11 alice GET /api\n12 alice GET /api\n",
+        "expectedOutput": "0 alice /api 200 hello\n5 alice /api 200 hello\n11 alice /api 200 hello\n11 alice /api 200 hello\n12 alice /api 429 too many requests",
+        "note": "超过 10 秒的过期恢复与新窗口计数"
+      },
+      {
+        "stdin": "0 alice GET /api\n0 bob GET /health\n5 alice GET /api\n5 bob GET /health\n10 alice GET /api\n10 bob GET /health\n20 bob GET /health\n",
+        "expectedOutput": "0 alice /api 200 hello\n0 bob /health 200 ok\n5 alice /api 200 hello\n5 bob /health 200 ok\n10 alice /api 200 hello\n10 bob /health 200 ok\n20 bob /health 200 ok",
+        "note": "多客户端在同一整点边界各自重置"
+      },
+      {
+        "stdin": "0 bob GET /api\n3 bob GET /api\n4 bob GET /api\n10 bob GET /api\n13 bob GET /api\n14 bob GET /api\n",
+        "expectedOutput": "0 bob /api 200 hello\n3 bob /api 200 hello\n4 bob /api 429 too many requests\n10 bob /api 200 hello\n13 bob /api 200 hello\n14 bob /api 429 too many requests",
+        "note": "被拒请求不计数；边界重置后重新放行 2 次"
+      }
+    ],
+    "lesson": "固定窗口限流的边界最容易 off-by-one：AI 把「窗口已过期」翻成 `ts - start > WINDOW`，恰好 `start + WINDOW` 的请求被算进旧窗口继续拒绝；再叠加「被拒请求是否计数」「窗口按首请求锚定还是对齐整点」等没写清的规则，行为就会漂移。下次让 AI 实现限流时，把窗口锚点、过期比较（`>=`）、拒绝是否计数三条写成契约，并要求覆盖恰好到期的用例。",
+    "explanation": "`if ts - bucket[\"start\"] > WINDOW:` 在差值正好等于 10 时不重置窗口：若本窗口已用满 2 次，`ts = start + 10` 的请求会被误判为 429，并连带让后续时间点的状态错位。改成 `>=` 后，满 10 秒即开新窗口并清零计数：`start=0` 时 `ts=10` 重新放行，`ts=12` 才触发本窗口第 3 次拒绝；不同客户端各自分桶互不影响。",
+    "repro": {
+      "stdin": "0 alice GET /api\n1 alice GET /api\n10 alice GET /api\n11 alice GET /api\n12 alice GET /api\n",
+      "expectedOutput": "0 alice /api 200 hello\n1 alice /api 200 hello\n10 alice /api 200 hello\n11 alice /api 200 hello\n12 alice /api 429 too many requests",
+      "note": "ts=10 时与窗口起点相差正好 10 秒，应该重置窗口放行"
+    }
+  },
+  "encouragement": "边界差一，行为差一。"
+}

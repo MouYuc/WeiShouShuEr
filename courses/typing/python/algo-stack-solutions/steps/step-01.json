@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "20 有效的括号 · 栈匹配",
+  "concept": "括号匹配",
+  "difficulty": "basic",
+  "instruction": "「有效的括号」（力扣 20）：括号串是否完全配对嵌套。\n\n跟敲后自动运行示例：\n```\n输入：\n()[]{}\n输出：\ntrue\n```\n\n**逐行解读：**\n- `pairs = {')': '(', ']': '[', '}': '{'}` — 字典字面量：右括号到左括号的映射\n- `if ch in '([{'` — 字符串 in 判断：ch 是左括号就入栈\n- `elif not stack or stack.pop() != pairs[ch]` — **两个失败源一行判完**：栈空（右括号没有伴）或栈顶对不上\n- `stack.pop()` — 弹出并返回栈顶（append/pop 就是栈）\n- `'true' if valid and not stack else 'false'` — 最后**栈必须空**（剩左括号也没配对完）",
+  "hint": "结尾 valid and not stack，漏掉栈空判断就错。",
+  "targetCode": "import sys\n\ns = sys.stdin.read().strip()\n\n# pairs: closing bracket -> opening bracket\npairs = {')': '(', ']': '[', '}': '{'}\nstack = []\nvalid = True\nfor ch in s:\n    if ch in '([{':\n        stack.append(ch)\n    elif not stack or stack.pop() != pairs[ch]:\n        # empty stack or mismatch: fail\n        valid = False\n        break\n# stack must be empty at end\nprint('true' if valid and not stack else 'false')",
+  "stdin": "()[]{}\n",
+  "expectedOutput": "true",
+  "encouragement": "栈的看家题！"
+}

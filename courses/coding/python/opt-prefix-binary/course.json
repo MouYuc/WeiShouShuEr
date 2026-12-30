@@ -1,0 +1,27 @@
+{
+  "id": "opt-prefix-binary",
+  "title": "代码调优 · 04 前缀和与二分",
+  "description": "本课练习两类高频加速技巧：用前缀和把区间求和、平衡点、子数组计数从 O(n²)/O(n·q) 降到 O(n)；用二分查找（含下界查找、旋转数组二分、整数二分答案）把线性扫描降到对数级。每题先跑基准定位瓶颈、选择复杂度，再提交优化版，通过等价用例后与参考解同机比时。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "代码调优",
+  "groupIndex": 3,
+  "concepts": [
+    "前缀和",
+    "前缀和+哈希",
+    "二分查找",
+    "边界二分",
+    "整数二分",
+    "空间换时间"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

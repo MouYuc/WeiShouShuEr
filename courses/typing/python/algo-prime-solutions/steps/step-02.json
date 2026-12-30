@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "平方根优化:只除到 sqrt",
+  "concept": "sqrt 优化",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n优化一:因子成对出现,**只需试除到 sqrt(n)**——复杂度 O(n) 降到 O(sqrt(n))。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "因子成对,试除到 sqrt 即可。",
+  "targetCode": "import sys\nimport math\n\nlimit = int(sys.stdin.read().strip())\n\nprimes = []\nfor n in range(2, limit + 1):\n    is_prime = True\n    for d in range(2, int(math.isqrt(n)) + 1):\n        if n % d == 0:\n            is_prime = False\n            break\n    if is_prime:\n        primes.append(n)\nprint(' '.join(map(str, primes)))",
+  "stdin": "30\n",
+  "expectedOutput": "2 3 5 7 11 13 17 19 23 29",
+  "encouragement": "sqrt 优化,快一个数量级!"
+}

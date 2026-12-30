@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "持久化收件箱:zod 投影 schema",
+  "concept": "Schema 校验",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/inbox.ts` 第 14–34 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nzod 定义收件箱的持久化形状:两条队列(next-turn / next-step)+ 未开启步骤的 claim(pending / interrupted)。`z.custom` 配运行时守卫,`.readonly()` 锁死形状。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "schema 即文档:队列与认领的契约一眼看穿。",
+  "targetCode": "  InboxTarget,\n  InboxWireState,\n} from '@deepseek-ai/dsh-agent'\nimport { z } from 'zod'\n\nconst messages = z.array(z.custom<UserMessage>(\n  value => typeof value === 'object' && value !== null && typeof Reflect.get(value, 'id') === 'string',\n)).readonly()\n\nconst inboxProjectionSchema = z.object({\n  'next-turn': messages,\n  'next-step': messages,\n}).readonly()\n\n/** Claims for an unopened step: the current batch, and the batch an interrupted turn left behind. */\nconst inboxClaimSchema = z.object({\n  pending: messages,\n  interrupted: messages,\n}).readonly()\n\n/** `queues` is the wire view; one object lets the view reuse its reference across claim-only changes. */",
+  "encouragement": "真实仓库的手感,拿下!"
+}

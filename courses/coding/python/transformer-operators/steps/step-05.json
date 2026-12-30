@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "RoPE 旋转位置编码",
+  "concept": "RoPE",
+  "difficulty": "intermediate",
+  "instruction": "**RoPE（旋转位置编码）**是 LLaMA 系模型的位置方案：把每相邻两个分量当作一个二维点，按位置 `pos` 旋转角度 `θ_i = 10000^(-i/d)`（`i` 为该对的起始下标）。旋转后 `q·k` 只取决于相对位置差——这是「免查表的位置编码」。\n\n输入格式：第一行是位置 `pos`（整数）；第二行是维度 `d`（偶数）；第三行是 `d` 个浮点数的向量。\n输出格式：旋转后的向量，每个分量保留 4 位小数，空格分隔。\n\n示例输入：\n```\n1\n4\n1 0 1 0\n```\n示例输出：\n```\n0.5403 0.8415 1.0000 0.0100\n```\n第一对 `(1,0)` 旋转 1 弧度，第二对 `(1,0)` 旋转 0.01 弧度。\n\n为了让答案在本机直接可运行，我们用纯标准库 Python（只用 `math`）实现算子的数学逻辑，不依赖 torch。\n\n提示：对每一对 `(x₁, x₂)`：`θ = pos * 10000^(-i/d)`，取 `cos`、`sin`，输出 `(x₁·cos − x₂·sin, x₁·sin + x₂·cos)`。变量命名 `cos`、`sin`。",
+  "hint": "对应 LLaMA 系的旋转位置编码。校验关键词：`cos`，代码里要出现它。",
+  "starter": "import sys\nimport math\n\n\ndef rope(vec, pos):\n    # TODO: 相邻两分量成对旋转\n    return [0.0] * len(vec)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    pos = int(lines[0])\n    vec = [float(v) for v in lines[2].split()]\n    out = rope(vec, pos)\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nimport math\n\n\ndef rope(vec, pos):\n    d = len(vec)\n    out = []\n    for i in range(0, d, 2):\n        theta = pos * (10000.0 ** (-i / d))\n        cos, sin = math.cos(theta), math.sin(theta)\n        x1, x2 = vec[i], vec[i + 1]\n        out.append(x1 * cos - x2 * sin)\n        out.append(x1 * sin + x2 * cos)\n    return out\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    pos = int(lines[0])\n    vec = [float(v) for v in lines[2].split()]\n    out = rope(vec, pos)\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0.5403 0.8415 1.0000 0.0100",
+  "stdin": "1\n4\n1 0 1 0\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "cos"
+    ]
+  },
+  "encouragement": "位置编码旋转起来！"
+}

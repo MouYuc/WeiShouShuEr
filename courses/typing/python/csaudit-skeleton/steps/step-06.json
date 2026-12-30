@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.5 分组排序:groupby 初登场",
+  "concept": "groupby",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n审计报告要按语言分组展示。`itertools.groupby` 要求**先按 key 排序**——sorted 排语言再分组,每组内列表推导收集 id。\n\n要点:groupby(key=...) 的前置排序约定;`for lang, group in ...` 的双变量解包。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "groupby 之前必须 sorted,这是铁律。",
+  "targetCode": "import sys\nfrom itertools import groupby\n\nrows = [line.split('|') for line in sys.stdin.read().splitlines() if line.strip()]\nrows.sort(key=lambda r: (r[0], r[1]))\n\nfor lang, group in groupby(rows, key=lambda r: r[0]):\n    ids = [r[1] for r in group]\n    print(f\"{lang}: {len(ids)} courses\")\n    for cid in ids:\n        print(f\"  - {cid}\")",
+  "stdin": "python|leetcode-array-hash|Array and Hash|6\njava|leetcode-array-hash|Array and Hash|6\ntypescript|dsh-agent-loop-heart|Agent Loop Heart|8\npython|python-list|Lists and Tuples|12\n",
+  "expectedOutput": "java: 1 courses\n  - leetcode-array-hash\npython: 2 courses\n  - leetcode-array-hash\n  - python-list\ntypescript: 1 courses\n  - dsh-agent-loop-heart",
+  "encouragement": "分组报表成型!"
+}

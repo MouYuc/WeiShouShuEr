@@ -1,0 +1,57 @@
+{
+  "type": "review",
+  "title": "只有一个数：次大值越界",
+  "concept": "边界条件 · 元素不足",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一列整数（至少 1 个），输出最大值和次大值（空格分隔）；只有 1 个数时次大值输出 none。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`nums[-2]` 在长度是 1 的时候指向哪里？",
+  "review": {
+    "source": "AI 助手生成 · 5 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nnums.sort()\nprint(nums[-1], nums[-2])",
+    "verdict": "revise",
+    "defectLines": [
+      5
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "边界条件",
+      "逻辑错误",
+      "性能问题",
+      "类型陷阱"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nnums.sort()\nprint(nums[-1], nums[-2])",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nnums.sort()\nif len(nums) < 2:\n    print(nums[-1], \"none\")\nelse:\n    print(nums[-1], nums[-2])",
+    "cases": [
+      {
+        "stdin": "3 1 2\n",
+        "expectedOutput": "3 2",
+        "note": "三个数"
+      },
+      {
+        "stdin": "5\n",
+        "expectedOutput": "5 none",
+        "note": "只有一个数"
+      },
+      {
+        "stdin": "4 4 1\n",
+        "expectedOutput": "4 4",
+        "note": "有重复值"
+      },
+      {
+        "stdin": "2 9\n",
+        "expectedOutput": "9 2",
+        "note": "两个数"
+      }
+    ],
+    "repro": {
+      "stdin": "5\n",
+      "expectedOutput": "5 none",
+      "note": "只有一个数"
+    },
+    "lesson": "下标 `-2` 在长度不足 2 时会越界。用到固定下标前，问自己：最短的合法输入有多短？",
+    "explanation": "排序后最大值 nums[-1]、次大值 nums[-2]；只有 1 个数时 nums[-2] 抛 IndexError。先判断长度。"
+  },
+  "encouragement": "审查到位!"
+}

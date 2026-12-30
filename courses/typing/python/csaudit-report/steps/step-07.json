@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.6 表格渲染:列对齐",
+  "concept": "文本表格",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n终端报表的仪式感:**列对齐**。ljust 左对齐文本、rjust 右对齐数字,表头加分隔线——纯 f-string 手搓表格。\n\n要点:`{:<24}` / `{:>5}` 就是 ljust/rjust;分隔线长度 `len(header)` 自动对齐表头。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "{:<24} 左对齐,{:>5} 右对齐,分隔线自动等宽。",
+  "targetCode": "import sys\n\nrows = [line.split('|') for line in sys.stdin.read().splitlines() if line.strip()]\n\nheader = f\"{'COURSE':<24} {'LANG':<10} {'STEPS':>5}\"\nprint(header)\nprint('-' * len(header))\nfor cid, lang, steps in rows:\n    print(f\"{cid:<24} {lang:<10} {int(steps):>5}\")",
+  "stdin": "a|python|6\nb|typescript|8\n",
+  "expectedOutput": "COURSE                   LANG       STEPS\n-----------------------------------------\na                        python         6\nb                        typescript     8",
+  "encouragement": "终端表格的仪式感!"
+}

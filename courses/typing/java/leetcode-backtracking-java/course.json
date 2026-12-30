@@ -1,0 +1,27 @@
+{
+  "id": "leetcode-backtracking-java",
+  "title": "力扣·回溯六连(Java 版)",
+  "description": "全排列、子集、组合、组合总和、括号生成、电话号码的 Java 版——回溯家族一次练全",
+  "language": "java",
+  "category": "algorithms",
+  "difficulty": "advanced",
+  "group": "算法训练",
+  "groupIndex": 1,
+  "concepts": [
+    "全排列",
+    "子集",
+    "组合",
+    "可重复选取",
+    "双约束",
+    "映射回溯"
+  ],
+  "estimatedMinutes": 32,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

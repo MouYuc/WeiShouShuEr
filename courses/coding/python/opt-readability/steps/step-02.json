@@ -1,0 +1,74 @@
+{
+  "type": "optimize",
+  "title": "贷款审批：拆掉嵌套金字塔",
+  "concept": "卫语句",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 07 可读性重构 · 拆掉嵌套金字塔**\n\n**需求：** 读入 n 位申请人的资料（每行 `age income credit has_job`，has_job 为 0 或 1），逐行输出审批结果。拒绝原因按以下优先级只报第一条：\n1. `age < 18` → `REJECT: age too low`\n2. `age > 60` → `REJECT: age too high`\n3. `income < 5000` → `REJECT: low income`\n4. `credit < 600` → `REJECT: low credit`\n5. `has_job == 0` → `REJECT: no job`\n6. 全部通过 → `APPROVED`\n\n**现状：** AI 给出的 `check_loan` 功能正确，但用 5 层 `if/else` 层层包裹，主流程被推到最深处；想确认「到底什么情况才会 APPROVED」得自己在脑子里做缩进减法。\n\n**你的任务：**\n1. 读懂原版的判断顺序与边界（等价用例会逐字符比对输出）；\n2. 回答下方问题，判断原版最难读的地方；\n3. 按下面的重构要求改写代码，提交后先跑等价用例，再检查静态规则。\n\n**重构要求：**\n- 用卫语句（提前 return）重写 `check_loan`：把不满足条件的情况逐个提前 `return` 对应的拒绝文案，最后才 `return \"APPROVED\"`；\n- 删除函数里所有 `else` 分支（不能出现 `else:`），每个 `if` 只拦住一种失败情况；\n- 拒绝原因的判断顺序与文案必须与需求完全一致（多个条件都不满足时只报优先级最高的那条）；\n- 整个文件中任意非空行的缩进最多 2 层（不超过 8 个空格）；\n- 阈值继续使用已有的 `MIN_AGE`、`MAX_AGE`、`MIN_INCOME`、`MIN_CREDIT` 常量，不要改回数字。",
+  "hint": "把失败情况一个个提前拦下，成功路径自然留在最后。",
+  "optimize": {
+    "source": "AI 生成 · 正确但嵌套 5 层（约 40 行）",
+    "code": "import sys\n\nMIN_AGE = 18\nMAX_AGE = 60\nMIN_INCOME = 5000\nMIN_CREDIT = 600\n\n\ndef check_loan(age, income, credit, has_job):\n    if age >= MIN_AGE:\n        if age <= MAX_AGE:\n            if income >= MIN_INCOME:\n                if credit >= MIN_CREDIT:\n                    if has_job:\n                        return \"APPROVED\"\n                    else:\n                        return \"REJECT: no job\"\n                else:\n                    return \"REJECT: low credit\"\n            else:\n                return \"REJECT: low income\"\n        else:\n            return \"REJECT: age too high\"\n    else:\n        return \"REJECT: age too low\"\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    for line in lines[1:1 + n]:\n        age, income, credit, has_job = map(int, line.split())\n        print(check_loan(age, income, credit, has_job))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "referenceFix": "import sys\n\nMIN_AGE = 18\nMAX_AGE = 60\nMIN_INCOME = 5000\nMIN_CREDIT = 600\n\n\ndef check_loan(age, income, credit, has_job):\n    if age < MIN_AGE:\n        return \"REJECT: age too low\"\n    if age > MAX_AGE:\n        return \"REJECT: age too high\"\n    if income < MIN_INCOME:\n        return \"REJECT: low income\"\n    if credit < MIN_CREDIT:\n        return \"REJECT: low credit\"\n    if not has_job:\n        return \"REJECT: no job\"\n    return \"APPROVED\"\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    for line in lines[1:1 + n]:\n        age, income, credit, has_job = map(int, line.split())\n        print(check_loan(age, income, credit, has_job))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "4\n25 8000 700 1\n17 9000 800 1\n65 9000 800 1\n30 4000 800 1\n",
+        "expectedOutput": "APPROVED\nREJECT: age too low\nREJECT: age too high\nREJECT: low income",
+        "note": "覆盖通过、年龄过小、年龄过大、收入不足四种结果"
+      },
+      {
+        "stdin": "4\n18 5000 600 1\n60 5000 600 1\n30 5000 599 1\n30 5000 600 0\n",
+        "expectedOutput": "APPROVED\nAPPROVED\nREJECT: low credit\nREJECT: no job",
+        "note": "边界：年龄 18/60、收入 5000、信用 600 都算通过；信用 599 与无工作被拒"
+      },
+      {
+        "stdin": "3\n17 1000 100 0\n30 4000 500 0\n30 6000 550 0\n",
+        "expectedOutput": "REJECT: age too low\nREJECT: low income\nREJECT: low credit",
+        "note": "多项不满足时只报优先级最高的那条"
+      },
+      {
+        "stdin": "2\n61 9999 900 1\n60 9999 900 0\n",
+        "expectedOutput": "REJECT: age too high\nREJECT: no job",
+        "note": "边界：61 岁超龄；60 岁但有工作缺失"
+      }
+    ],
+    "timeGate": false,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版最难读的地方主要是什么？",
+      "options": [
+        "多层 if/else 嵌套，主流程被推到最深处",
+        "变量名 age/income 太短",
+        "用 map(int, ...) 解析输入",
+        "常量定义太多"
+      ],
+      "answer": "多层 if/else 嵌套，主流程被推到最深处"
+    },
+    "complexity": {
+      "timeBefore": "O(n)",
+      "timeAfter": "O(n)"
+    },
+    "lesson": "深层嵌套把「组合条件」藏进了缩进里：读代码时要同时记住每一层的条件是否成立。卫语句把「失败就立刻离开」的规则提到最外层，函数体保持一条直线——读者从上往下读，每一行都在说「什么情况被拒绝」，最后剩下的自然就是成功路径。AI 常写嵌套 if/else，因为它按需求条目的 if-else 结构直译，很少主动做「反转条件 + 提前返回」的变换。代价：函数有了多个 return 出口，但每个出口都紧跟在拦截条件之后，反而更容易验证。",
+    "explanation": "1. 每个失败条件都写成独立的前置 `if ...: return`，不再往右缩进。\n2. 条件从「满足才继续」翻转为「不满足就返回」：`age >= MIN_AGE` 变成 `age < MIN_AGE`，`has_job` 变成 `not has_job`，两者逻辑等价。\n3. 顺序保持不变，因此多个条件同时失败时返回的仍是优先级最高的原因——这是等价性的关键。\n4. 所有拦截都不成立时直接 `return \"APPROVED\"`，不需要 else。\n5. 缩进最多 8 个空格（函数体 4 + 单层 if 内 4），一眼能看出函数平铺了几条规则。",
+    "staticChecks": [
+      {
+        "pattern": "^    if [^\\n]+:\\n        return ['\\\"]REJECT:",
+        "message": "check_loan 中应使用卫语句：先 if 判断失败条件，紧接着在下一行提前 return 拒绝文案"
+      },
+      {
+        "pattern": "^    return ['\\\"]APPROVED['\\\"]\\s*$",
+        "message": "所有失败情况拦下后，函数末尾应直接 return \"APPROVED\""
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^ {12,}\\S",
+        "message": "仍有超过 2 层缩进（12 个及以上空格）的代码：用提前 return 把嵌套拍平"
+      },
+      {
+        "pattern": "^[ \\t]*else\\s*:",
+        "message": "仍保留 else 分支：提前 return 之后不再需要 else"
+      }
+    ]
+  },
+  "encouragement": "条件反转、提前返回，金字塔就此消失。"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "判断子序列",
+  "concept": "双指针",
+  "difficulty": "basic",
+  "instruction": "给定字符串 `s` 和 `t`，判断 `s` 是否为 `t` 的子序列。子序列是指：通过删除 `t` 中某些字符（也可以不删除）且不改变剩余字符相对位置形成的新字符串。\n\n输入格式：第一行是 `s`，第二行是 `t`。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\nabc\nahbgdc\n```\n示例输出：\n```\ntrue\n```\n`abc` 的 `a`、`b`、`c` 在 `t` 中按顺序出现。\n\n提示：双指针。`i` 指向 `s`，`j` 扫描 `t`，字符相同时 `i` 前进；最后判断 `i` 是否走到了 `s` 的末尾（`len(s)`）。",
+  "hint": "力扣题号：392。校验关键词：`i = 0`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = lines[0].strip()\n    t = lines[1].strip() if len(lines) > 1 else \"\"\n\n    # TODO: 双指针在 t 中按顺序匹配 s\n    print(False)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = lines[0].strip()\n    t = lines[1].strip() if len(lines) > 1 else \"\"\n\n    i = 0\n    for ch in t:\n        if i < len(s) and ch == s[i]:\n            i += 1\n    print(i == len(s))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "True",
+  "stdin": "abc\nahbgdc\n",
+  "validation": {
+    "type": "contains",
+    "value": "i = 0"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

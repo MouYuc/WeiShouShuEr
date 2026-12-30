@@ -1,0 +1,57 @@
+{
+  "type": "review",
+  "title": "空列表：平均值会除零",
+  "concept": "边界条件 · 空输入",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一列整数，输出平均值；列表为空时输出 0。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`len(nums)` 等于 0 时，`sum(nums) / len(nums)` 会怎样？",
+  "review": {
+    "source": "AI 助手生成 · 4 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nprint(sum(nums) / len(nums))",
+    "verdict": "revise",
+    "defectLines": [
+      4
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "边界条件",
+      "逻辑错误",
+      "性能问题",
+      "类型陷阱"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nprint(sum(nums) / len(nums))",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nif not nums:\n    print(0)\nelse:\n    print(sum(nums) / len(nums))",
+    "cases": [
+      {
+        "stdin": "1 2 3\n",
+        "expectedOutput": "2.0",
+        "note": "普通输入"
+      },
+      {
+        "stdin": "\n",
+        "expectedOutput": "0",
+        "note": "空列表"
+      },
+      {
+        "stdin": "5\n",
+        "expectedOutput": "5.0",
+        "note": "单个元素"
+      },
+      {
+        "stdin": "1 2\n",
+        "expectedOutput": "1.5",
+        "note": "小数结果"
+      }
+    ],
+    "repro": {
+      "stdin": "",
+      "expectedOutput": "0",
+      "note": "空列表"
+    },
+    "lesson": "空输入是最常见的崩溃源。看到 `len()`、`[0]`、除法，先问一句：集合为空时怎么办？",
+    "explanation": "空列表时 len(nums) 是 0，`sum / 0` 抛 ZeroDivisionError。先判空，为空直接输出 0。"
+  },
+  "encouragement": "审查到位!"
+}

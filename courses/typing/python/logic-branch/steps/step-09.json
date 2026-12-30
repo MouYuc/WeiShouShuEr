@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "else 跟哪个 if 配对",
+  "concept": "悬挂 else",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【else 归谁】注意缩进:`else` 顶格写,看起来紧跟着内层 if。a 是 1、b 是 0,会打印什么?",
+  "hint": "else 只和同一缩进的那个 if 配对,不是离它最近的那一行。",
+  "targetCode": "a = 1\nb = 0\nif a:\n    if b:\n        print('A')\nelse:\n    print('B')\nprint('done')",
+  "stdin": "",
+  "expectedOutput": "done",
+  "predict": {
+    "answer": "done",
+    "reveal": "**逐行解读:**\n- Python 的 else 只跟**同一缩进**的 if 配对:`else:` 顶格,配的是外层的 `if a:`,不是内层 `if b:`\n- 外层 a=1 为真 → 进入外层\n- 内层 b=0 为假 → 内层没有 else,什么都不做\n- 外层 else 属于「a 为假」的情况,不执行 → 最后只打印 done\n- 想表达「a 为真时:b 为真打印 A,否则打印 B」,要把 else 缩进到内层 if 下面\n\n**状态推演:** a=1 真 → 进内层 → b=0 假 → 无输出 → done"
+  },
+  "encouragement": "else 只认同缩进的 if,不是离得最近的那一行!"
+}

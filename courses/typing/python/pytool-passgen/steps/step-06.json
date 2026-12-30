@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "密码短语:word-word-number",
+  "concept": "密码短语",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n高端玩法:**密码短语(passphrase)**——三个词 + 数字,好记又长。从词表里选词,首字母大写,`-` 连接。\n\n要点:词表 `split(',')` 加载;`word.capitalize()` 首字母大写;`rng.choice` 依 seed 可复现——**记忆性与强度兼得**。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "三词 + 数字,好记又安全。",
+  "targetCode": "import sys\nimport random\n\nWORDLIST = 'lion,tiger,eagle,falcon,dragon,phoenix'.split(',')\nseed = int(sys.stdin.read().strip())\nrng = random.Random(seed)\n\nwords = [rng.choice(WORDLIST).capitalize() for _ in range(3)]\ndigits = str(rng.randint(100, 999))\nprint('-'.join(words) + '-' + digits)",
+  "stdin": "42\n",
+  "expectedOutput": "Phoenix-Lion-Lion-859",
+  "encouragement": "好记的强密码!"
+}

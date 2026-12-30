@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "百分号编码:空格与特殊字符",
+  "concept": "URL 编码",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n参数里的空格、中文必须**百分号编码**才能上 URL。手写一个小型 quote:安全字符保留,其余转 `%XX`。\n\n要点:`ord(c) > 0x7f` 或非安全字符 → `f'%{ord(c):02X}'`(多字节字符逐字节编码);安全集用字符串常量声明。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "ord(c):02X 逐字节百分号编码。",
+  "targetCode": "import sys\n\nSAFE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~'\n\ntext = sys.stdin.read().strip()\nencoded = []\nfor ch in text:\n    if ch in SAFE:\n        encoded.append(ch)\n    else:\n        for byte in ch.encode('utf-8'):\n            encoded.append(f'%{byte:02X}')\nprint(''.join(encoded))",
+  "stdin": "hello world\n",
+  "expectedOutput": "hello%20world",
+  "encouragement": "编码原理看透了!"
+}

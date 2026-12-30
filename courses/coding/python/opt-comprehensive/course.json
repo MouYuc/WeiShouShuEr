@@ -1,0 +1,27 @@
+{
+  "id": "opt-comprehensive",
+  "title": "代码调优 · 08 综合调优实战",
+  "description": "综合运用排序、堆、哈希、滑动窗口、图遍历与差分等技巧，把六道「正确但慢」的 AI 代码逐一定位瓶颈并优化到线性或近线性。每道题都先做瓶颈判断，再在时间闸门内提交重写版本，并用多组等价用例（含边界）校验正确性。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "advanced",
+  "group": "代码调优",
+  "groupIndex": 7,
+  "concepts": [
+    "排序与区间合并",
+    "Top-K 与堆",
+    "哈希分组",
+    "滑动窗口",
+    "网格遍历",
+    "差分数组"
+  ],
+  "estimatedMinutes": 50,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

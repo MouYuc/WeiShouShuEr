@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "map 计数并升序输出",
+  "concept": "map/set 计数与自动排序",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定 n 个整数（可能重复），统计每个不同整数出现的次数。先输出不同整数的个数，再按数值从小到大的顺序输出每个整数及其出现次数。本题要求提交单文件 `main.cpp`，使用 C++17 标准，程序必须包含 `main` 函数并以 `return 0;` 正常结束。\n\n**输入格式：** 第一行一个整数 `n`（1 ≤ n ≤ 1000）。接下来是 n 个整数，用空白分隔；每个整数的范围是 -10^9 到 10^9，可能重复，也可能为负数或 0。\n\n**输出格式：** 第一行输出一个整数 `m`，表示不同整数的个数。接下来 m 行，每行输出 `value count`：`value` 是该整数，`count` 是它出现的次数，两者用恰好一个空格分隔；所有行按 `value` 从小到大排列，行尾不加空格。\n\n**示例输入：**\n```\n8\n5 1 5 -2 1 5 0 -2\n```\n\n**示例输出：**\n```\n4\n-2 2\n0 1\n1 2\n5 3\n```\n\n**注意：** 提交单文件 `main.cpp`，C++17 标准，包含 `main` 函数。不同整数按数值升序输出（负数在前），不是按首次出现顺序，也不是按出现次数排序。`std::map<int, int>` 的键会自动按升序排列，遍历它就能直接得到有序结果；`std::set<int>` 可用来统计不同整数的个数。输入数字可能跨行，用 `cin >>` 读取。n 至少为 1，因此至少会有一个不同整数。",
+  "hint": "用 set 统计不同个数，map 累加频次，遍历 map 即按键升序。",
+  "starter": "",
+  "answer": "#include <iostream>\n#include <map>\n#include <set>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    set<int> distinct;\n    map<int, int> freq;\n    for (int i = 0; i < n; ++i) {\n        int x;\n        cin >> x;\n        distinct.insert(x);\n        ++freq[x];\n    }\n\n    cout << distinct.size() << \"\\n\";\n    for (const auto &kv : freq) {\n        cout << kv.first << \" \" << kv.second << \"\\n\";\n    }\n    return 0;\n}\n",
+  "stdin": "8\n5 1 5 -2 1 5 0 -2\n",
+  "expectedOutput": "4\n-2 2\n0 1\n1 2\n5 3",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "5\n7 7 7 7 7\n",
+      "expectedOutput": "1\n7 5",
+      "note": "全部相同"
+    },
+    {
+      "stdin": "1\n42\n",
+      "expectedOutput": "1\n42 1",
+      "note": "仅一个元素"
+    },
+    {
+      "stdin": "4\n-1 -1000000000 1000000000 -1\n",
+      "expectedOutput": "3\n-1000000000 1\n-1 2\n1000000000 1",
+      "note": "含大数与负数"
+    },
+    {
+      "stdin": "5\n9 8 7 6 5\n",
+      "expectedOutput": "5\n5 1\n6 1\n7 1\n8 1\n9 1",
+      "note": "逆序输入"
+    },
+    {
+      "stdin": "6\n3 1 3 2 1 3\n",
+      "expectedOutput": "3\n1 2\n2 1\n3 3",
+      "note": "重复交错"
+    },
+    {
+      "stdin": "6\n0 -5 0 -5 0 1\n",
+      "expectedOutput": "3\n-5 2\n0 3\n1 1",
+      "note": "含零"
+    }
+  ],
+  "explanation": "**思路**：`map<int, int> freq` 记录每个整数出现的次数，`++freq[x]` 在键不存在时会自动插入并初始化为 0 再加一；`set<int> distinct` 用来去重并统计不同整数的个数。`map` 遍历时按键升序访问，所以直接输出 `kv.first` 和 `kv.second` 就满足升序要求。\n\n**边界**：全部相同的输入只输出一行 `value n`；负数、0、±10^9 都按键值升序排列；输出顺序与输入顺序、出现次数都无关；`distinct.size()` 返回不同整数的个数，不会受重复影响。",
+  "encouragement": "map 自动排序这个特性用得很妙，继续！"
+}

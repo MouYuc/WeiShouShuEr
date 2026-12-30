@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "有效的括号",
+  "concept": "栈",
+  "difficulty": "basic",
+  "instruction": "给定一个只包括 `(`、`)`、`{`、`}`、`[`、`]` 的字符串，判断字符串是否有效。有效字符串需满足：左括号必须用相同类型的右括号闭合，且必须以正确的顺序闭合。\n\n输入格式：一行括号字符串。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\n()[]{}\n```\n示例输出：\n```\ntrue\n```\n\n提示：用一个栈。遇到左括号就入栈；遇到右括号时检查栈顶是否为对应的左括号，匹配就弹出，否则直接失败。最后栈必须为空。",
+  "hint": "力扣题号：20。校验关键词：`stack`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        if (s == null) s = \"\";\n        s = s.trim();\n\n        Deque<Character> stack = new ArrayDeque<>();\n        // TODO: 用栈匹配左右括号\n        System.out.println(false);\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        if (s == null) s = \"\";\n        s = s.trim();\n\n        Deque<Character> stack = new ArrayDeque<>();\n        for (char ch : s.toCharArray()) {\n            if (ch == ')' || ch == ']' || ch == '}') {\n                if (stack.isEmpty()) {\n                    System.out.println(false);\n                    return;\n                }\n                char top = stack.pop();\n                if ((ch == ')' && top != '(') || (ch == ']' && top != '[') || (ch == '}' && top != '{')) {\n                    System.out.println(false);\n                    return;\n                }\n            } else {\n                stack.push(ch);\n            }\n        }\n        System.out.println(stack.isEmpty());\n    }\n}",
+  "expectedOutput": "true",
+  "stdin": "()[]{}\n",
+  "validation": {
+    "type": "contains",
+    "value": "stack"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

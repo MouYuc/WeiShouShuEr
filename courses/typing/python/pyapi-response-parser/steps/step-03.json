@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "分页信息:total/pages/has_next",
+  "concept": "分页信息",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n列表接口的标配:**分页元信息**。total、pages、has_next 一次算齐——前端翻页的依据。\n\n要点:`page * size` 与 total 比较算 has_next(与 csaudit 的分页公式呼应);pages 从响应直读。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "has_next = page*size < total,前端翻页的开关。",
+  "targetCode": "import sys\nimport json\n\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    if rec.get('code') != 0:\n        continue\n    data = rec['data']\n    has_next = data['page'] * 20 < data['total']\n    print(f\"page {data['page']}/{data['pages']}, total={data['total']}, has_next={'true' if has_next else 'false'}\")",
+  "stdin": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}], \"total\": 2, \"page\": 1, \"pages\": 1}}\n{\"code\": 401, \"message\": \"token expired\"}\n{\"code\": 0, \"data\": {\"items\": [], \"total\": 0, \"page\": 1, \"pages\": 1}}\n{\"code\": 0, \"data\": {\"items\": [{\"id\": 3, \"name\": \"gamma\"}], \"total\": 9, \"page\": 1, \"pages\": 9}}\n",
+  "expectedOutput": "page 1/1, total=2, has_next=false\npage 1/1, total=0, has_next=false\npage 1/9, total=9, has_next=false",
+  "encouragement": "分页元信息齐了!(空列表也有分页信息——真实接口就是这么诚实)"
+}

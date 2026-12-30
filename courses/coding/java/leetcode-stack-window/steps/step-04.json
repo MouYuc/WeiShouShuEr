@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "无重复字符的最长子串",
+  "concept": "滑动窗口",
+  "difficulty": "intermediate",
+  "instruction": "给定一个字符串 `s`，请你找出其中不含有重复字符的最长子串的长度。\n\n输入格式：一行字符串（不含空格）。\n输出格式：一个整数，表示最长不重复子串的长度。\n\n示例输入：\n```\nabcabcbb\n```\n示例输出：\n```\n3\n```\n最长子串是 `abc`，长度为 3。\n\n提示：滑动窗口。`left` 是窗口左边界，用字典记录每个字符「最近出现的下标」。遇到重复字符时，把 `left` 移到「上次出现位置 + 1」和当前 `left` 中较大的那个。窗口长度是 `i - left + 1`。",
+  "hint": "力扣题号：3。校验关键词：`left`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        if (s == null) s = \"\";\n        s = s.trim();\n\n        int left = 0;\n        int best = 0;\n        int[] last = new int[128];\n        java.util.Arrays.fill(last, -1);\n        // TODO: 滑动窗口，遇到重复字符时移动左边界\n\n        System.out.println(best);\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        if (s == null) s = \"\";\n        s = s.trim();\n\n        int left = 0;\n        int best = 0;\n        int[] last = new int[128];\n        java.util.Arrays.fill(last, -1);\n        for (int i = 0; i < s.length(); i++) {\n            char ch = s.charAt(i);\n            if (last[ch] >= left) {\n                left = last[ch] + 1;\n            }\n            last[ch] = i;\n            best = Math.max(best, i - left + 1);\n        }\n\n        System.out.println(best);\n    }\n}",
+  "expectedOutput": "3",
+  "stdin": "abcabcbb\n",
+  "validation": {
+    "type": "contains",
+    "value": "left"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

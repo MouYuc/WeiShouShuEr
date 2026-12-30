@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "done 标记:完成集合",
+  "concept": "状态标记",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`done N` 标记完成:用**下标集合**记录完成状态,列表输出时 `[x]`。\n\n要点:`int(arg) - 1` 转下标;越界检查 `0 <= idx < len` 是 CLI 的礼貌——崩溃就是差评。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "下标集合记完成态,越界要检查。",
+  "targetCode": "import sys\n\ntodos = []\ndone = set()\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add':\n        todos.append(arg)\n        print(f\"added: {arg}\")\n    elif cmd == 'done':\n        idx = int(arg) - 1\n        if 0 <= idx < len(todos):\n            done.add(idx)\n            print(f\"done: {todos[idx]}\")\n    elif cmd == 'list':\n        for i, t in enumerate(todos, 1):\n            mark = 'x' if i - 1 in done else ' '\n            print(f\"{i}. [{mark}] {t}\")",
+  "stdin": "add milk\nadd eggs\ndone 1\nlist\n",
+  "expectedOutput": "added: milk\nadded: eggs\ndone: milk\n1. [x] milk\n2. [ ] eggs",
+  "encouragement": "打勾的感觉真好!"
+}

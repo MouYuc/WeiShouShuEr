@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.5 正确率(f-string 格式化)",
+  "concept": "数值与格式化",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** score 有了。**本步增量:** 把 2/3 变成 67%——正确率。先预测最后一行。\n```\n输出(末两行):\nscore: 2 / 3\naccuracy: 67%\n```\n\n**逐行解读:**\n- `total = 3` — 题目总数提成变量:以后题数变了这行不用改\n- `accuracy = score / total * 100` — python 除法得小数:2/3=0.667,乘 100=66.67\n- `f'{accuracy:.0f}%'` — `.0f` 四舍五入到 0 位小数:66.67 → **67**(不是截断成 66)\n- 呼应逻辑重建 01:执行到 print 那一刻才取 accuracy 的值填进模板\n\n**逻辑点:** 展示层的格式化是**纯函数**:只管把数字变成人话,不改任何状态。",
+  "hint": "除法得小数;:.0f 四舍五入到整数再补 %。",
+  "targetCode": "import random\nrandom.seed(7)\n\nvocab = [\n    ('apple', 'a round fruit'),\n    ('river', 'flowing water'),\n    ('night', 'time of darkness'),\n    ('cloud', 'floats in the sky'),\n    ('train', 'runs on rails'),\n]\nscore = 0\ntotal = 3\nfor i in range(total):\n    card = random.choice(vocab)\n    print('Q:', card[1])\n    ans = input()\n    if ans == card[0]:\n        score += 1\n        print('correct!')\n    else:\n        print('wrong, it is', card[0])\nprint('score:', score, '/', total)\naccuracy = score / total * 100\nprint(f'accuracy: {accuracy:.0f}%')",
+  "stdin": "night\napple\ncloud\n",
+  "expectedOutput": "Q: time of darkness\ncorrect!\nQ: flowing water\nwrong, it is river\nQ: floats in the sky\ncorrect!\nscore: 2 / 3\naccuracy: 67%",
+  "encouragement": "会算正确率了!"
+}

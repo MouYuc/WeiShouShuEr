@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "各位数字之和",
+  "concept": "字符串遍历与类型转换",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定一个整数，求它各位十进制数字之和。负号不参与计算；输入为 0 时结果为 0。\n\n**输入格式：** 只有一行，包含一个整数 N（可能为负，绝对值不超过 10^18），负数以 `-` 开头；输入中可能包含前导零。\n\n**输出格式：** 输出一个非负整数，即各位数字之和。\n\n**示例输入：**\n```\n12345\n```\n\n**示例输出：**\n```\n15\n```\n\n**注意：** 负号要忽略，例如 `-507` 的数字之和是 5 + 0 + 7 = 12；前导零不影响结果（如 `007` 输出 7）；只输出一个整数，不要输出提示文字。",
+  "hint": "把输入当作字符串读入，跳过负号，把每个数字字符转成整数累加。",
+  "starter": "",
+  "answer": "import sys\n\n\ndef main():\n    text = sys.stdin.readline().strip()\n    total = 0\n    for ch in text:\n        if \"0\" <= ch <= \"9\":\n            total += int(ch)\n    print(total)\n\n\nmain()\n",
+  "stdin": "12345\n",
+  "expectedOutput": "15",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "0",
+      "note": "数字 0"
+    },
+    {
+      "stdin": "-507\n",
+      "expectedOutput": "12",
+      "note": "负数忽略负号"
+    },
+    {
+      "stdin": "007\n",
+      "expectedOutput": "7",
+      "note": "前导零"
+    },
+    {
+      "stdin": "999999999999999999\n",
+      "expectedOutput": "162",
+      "note": "18 位大数"
+    },
+    {
+      "stdin": "1000000\n",
+      "expectedOutput": "1",
+      "note": "多个零"
+    }
+  ],
+  "explanation": "**思路**：把输入当成字符串，逐个字符判断是否在 `'0'` 到 `'9'` 之间，是就转成整数累加。这样既不用先转 `int`，也能自然地跳过负号、保留前导零。\n\n**边界**：输入 `0` 输出 0；`-507` 跳过 `-` 得 5 + 0 + 7 = 12；`007` 中的前导零贡献为 0；18 位大数按字符处理也不会出问题。",
+  "encouragement": "字符串和数字自由切换，很扎实！"
+}

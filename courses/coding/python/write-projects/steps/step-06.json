@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "简单记账汇总",
+  "concept": "综合 / 分组汇总与排序",
+  "difficulty": "advanced",
+  "instruction": "**需求：** 读取若干条收入与支出记录，计算总收入、总支出和结余，并按类别汇总支出、从高到低输出分类明细。\n\n**输入格式：**\n- 第一行是一个整数 `N`（0 ≤ N ≤ 1000），表示记录条数。\n- 接下来 `N` 行，每行 3 个部分，用空白分隔：`type amount category`。\n  - `type` 只能是 `income`（收入）或 `expense`（支出），全小写；\n  - `amount` 是正整数（十进制数字，不带符号和小数点）；\n  - `category` 是类别名，只含 ASCII 字母、数字或下划线，不含空格。\n- 所有记录保证格式合法。\n\n**输出格式：**\n- 固定先输出 4 行，顺序与格式如下（冒号后恰好一个空格）：\n  - `income: <所有 income 的 amount 之和>`\n  - `expense: <所有 expense 的 amount 之和>`\n  - `balance: <income - expense>`\n  - `expense by category:`\n- 第 4 行之后输出按类别汇总的支出明细（每个有支出记录的类别一行）：\n  - 每行格式为 `<category>: <该类别支出合计>`；\n  - 按支出合计从高到低排序；合计相同的类别按类别名的 ASCII 字典序升序排列。\n- 如果没有任何支出记录，在 `expense by category:` 的下一行输出 `NONE`。\n- 当 `N = 0` 时：前三行都是 0，标题行后输出 `NONE`。\n\n**示例输入：**\n```\n6\nincome 5000 salary\nexpense 1200 rent\nexpense 150 food\nexpense 400 food\nincome 100 gift\nexpense 200 transport\n```\n\n**示例输出：**\n```\nincome: 5100\nexpense: 1950\nbalance: 3150\nexpense by category:\nrent: 1200\nfood: 550\ntransport: 200\n```\n\n**注意/约束：**\n- 分类明细只汇总 `expense` 记录；同一类别下的 `income` 只计入总收入，不进入该类别明细。\n- `balance` 可以是负数（支出大于收入），也可以是 0。\n- 并列排序必须按类别名字典序升序，保证结果唯一。\n- 只输出上述内容，不要输出逐条记录或总条数。",
+  "hint": "分别累加收入与支出，用字典按类别累加支出后排序输出。",
+  "starter": "",
+  "answer": "import sys\n\ndata = sys.stdin.read().splitlines()\nn = int(data[0].strip()) if data and data[0].strip() else 0\n\nincome = 0\nexpense = 0\nby_category = {}\n\nfor i in range(1, n + 1):\n    parts = data[i].split()\n    kind, amount, category = parts[0], int(parts[1]), parts[2]\n    if kind == \"income\":\n        income += amount\n    else:\n        expense += amount\n        by_category[category] = by_category.get(category, 0) + amount\n\nprint(f\"income: {income}\")\nprint(f\"expense: {expense}\")\nprint(f\"balance: {income - expense}\")\nprint(\"expense by category:\")\nif not by_category:\n    print(\"NONE\")\nelse:\n    ranked = sorted(by_category.items(), key=lambda item: (-item[1], item[0]))\n    for category, amount in ranked:\n        print(f\"{category}: {amount}\")\n",
+  "stdin": "6\nincome 5000 salary\nexpense 1200 rent\nexpense 150 food\nexpense 400 food\nincome 100 gift\nexpense 200 transport",
+  "expectedOutput": "income: 5100\nexpense: 1950\nbalance: 3150\nexpense by category:\nrent: 1200\nfood: 550\ntransport: 200",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "income: 0\nexpense: 0\nbalance: 0\nexpense by category:\nNONE",
+      "note": "零条记录"
+    },
+    {
+      "stdin": "3\nincome 300 bonus\nincome 200 bonus\nincome 50 gift",
+      "expectedOutput": "income: 550\nexpense: 0\nbalance: 550\nexpense by category:\nNONE",
+      "note": "只有收入无支出"
+    },
+    {
+      "stdin": "5\nexpense 100 books\nexpense 100 games\nexpense 50 books\nexpense 100 art\nincome 20 refund",
+      "expectedOutput": "income: 20\nexpense: 350\nbalance: -330\nexpense by category:\nbooks: 150\nart: 100\ngames: 100",
+      "note": "类别并列负结余"
+    },
+    {
+      "stdin": "6\nincome 1000 refund\nexpense 300 refund\nexpense 200 travel\nincome 500 travel\nexpense 300 misc\nexpense 150 misc",
+      "expectedOutput": "income: 1500\nexpense: 950\nbalance: 550\nexpense by category:\nmisc: 450\nrefund: 300\ntravel: 200",
+      "note": "同类目收入不计"
+    },
+    {
+      "stdin": "4\nincome 1000000 salary\nincome 250000 bonus\nexpense 1000000 rent\nexpense 250000 tax",
+      "expectedOutput": "income: 1250000\nexpense: 1250000\nbalance: 0\nexpense by category:\nrent: 1000000\ntax: 250000",
+      "note": "结余为零与大数"
+    }
+  ],
+  "explanation": "**思路**：遍历每条记录，`type == \"income\"` 时累加到 `income`；否则累加到 `expense`，同时把 `amount` 累加到 `by_category[category]` 中（字典 `get` 默认 0）。输出总收入、总支出和差值后，把字典按 `(-金额, 类别名)` 排序输出；字典为空时输出 `NONE`。\n\n**边界**：`N = 0` 与「只有收入」都要输出 `NONE`；同一类别既有收入又有支出时，分类明细只显示支出；金额相同的类别按字典序打破并列；结余可以为负或恰好为 0；金额可达较大整数，直接用 Python 整数相加即可。",
+  "encouragement": "从零写完一个记账汇总器，文本与数据小项目全部通关！"
+}

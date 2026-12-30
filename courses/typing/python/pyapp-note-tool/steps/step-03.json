@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "search 多词 AND 搜索",
+  "concept": "AND 搜索",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`search word1 word2`:**所有关键词都命中**才算匹配(AND 语义)——全文搜索的精确定义。\n\n要点:搜索词列表 + `all(word in body for word in words)`——all() 短路实现 AND;大小写统一 lower 后比较。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "all(...) 一行实现 AND 语义。",
+  "targetCode": "import sys\nimport re\n\nnotes = []\nfor line in sys.stdin.read().splitlines():\n    if line.startswith('add '):\n        notes.append(line[4:].lower())\n    elif line.startswith('search '):\n        words = line[7:].split()\n        for body in notes:\n            if all(w in body for w in words):\n                print(f\"hit: {body}\")",
+  "stdin": "add deploy notes for server #ops\nadd shopping list #home\nsearch server deploy\n",
+  "expectedOutput": "hit: deploy notes for server #ops",
+  "encouragement": "AND 搜索精准!"
+}

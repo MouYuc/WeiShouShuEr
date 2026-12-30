@@ -1,0 +1,26 @@
+{
+  "id": "algo-binary-search-solutions",
+  "title": "力扣·二分查找·多解法",
+  "description": "同一道二分题的多种经典写法逐个跟敲：闭区间、左闭右开、左边界、上下界",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 0,
+  "concepts": [
+    "闭区间写法",
+    "左闭右开",
+    "左边界",
+    "上下界",
+    "旋转数组"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

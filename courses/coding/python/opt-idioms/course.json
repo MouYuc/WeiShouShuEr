@@ -1,0 +1,27 @@
+{
+  "id": "opt-idioms",
+  "title": "代码调优 · 06 惯用法与惰性",
+  "description": "本课聚焦 Python 惯用法与惰性求值：用 str.join 代替循环拼接、用 zip 替代下标循环、用 any 与生成器表达式提前短路、用列表推导、reversed、str.count 和切片把循环交给 C 层。每题先跑基准定位瓶颈、判断复杂度，再动手重写；提交后先跑等价用例，再与原版和参考解同机比时。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "basic",
+  "group": "代码调优",
+  "groupIndex": 5,
+  "concepts": [
+    "字符串拼接",
+    "zip 配对",
+    "惰性短路",
+    "列表推导",
+    "内置方法",
+    "切片反转"
+  ],
+  "estimatedMinutes": 30,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

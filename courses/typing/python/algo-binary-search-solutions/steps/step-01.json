@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "704 二分查找 · 解法一：闭区间写法",
+  "concept": "闭区间二分",
+  "difficulty": "basic",
+  "instruction": "「二分查找」（力扣 704）：升序数组里找 `target`，找到输出下标，找不到输出 `-1`。\n\n跟敲后自动运行示例：\n```\n输入：\n6\n-5 -2 0 3 7 9\n7\n输出：\n4\n```\n\n**逐行解读：**\n- `import sys` — 导入标准库 sys；`sys.stdin` 就是标准输入流\n- `sys.stdin.read().split()` — `read()` 读入全部输入文本，`split()` 按空白切成单词列表\n- `list(map(int, data[1:-1]))` — `map(int, …)` 把每个单词转成整数，`list(…)` 收成数组；`[1:-1]` 跳过开头（n）和结尾（target）\n- `int(data[-1])` — 取最后一个单词，即 `target`\n- `left, right = 0, len(nums) - 1` — **闭区间写法**：两端都包含\n- `while left <= right` — 闭区间用 `<=`；区间为空即查找结束\n- `mid = (left + right) // 2` — `//` 是整除，取区间中点\n- while-else — 只有循环**没被 break**（没找到）才会执行 else，输出 `-1`",
+  "hint": "闭区间三要素：`right=n-1`、`<=`、`±1`。敲完自动运行，看它真的找到下标 4。",
+  "targetCode": "import sys\n\n# read all input text and split by whitespace\ndata = sys.stdin.read().split()\n# data[0] = n, middle = array, last = target\nnums = list(map(int, data[1:-1]))\ntarget = int(data[-1])\n\n# closed interval: both ends included\nleft, right = 0, len(nums) - 1\nwhile left <= right:\n    mid = (left + right) // 2\n    if nums[mid] == target:\n        print(mid)\n        break\n    elif nums[mid] < target:\n        left = mid + 1\n    else:\n        right = mid - 1\nelse:\n    # no break: not found\n    print(-1)",
+  "stdin": "6\n-5 -2 0 3 7 9\n7\n",
+  "expectedOutput": "4",
+  "encouragement": "闭区间的肌肉记忆一次成型！"
+}

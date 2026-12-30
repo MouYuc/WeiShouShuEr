@@ -1,0 +1,25 @@
+{
+  "id": "pydata-log-parser",
+  "title": "日志解析器",
+  "description": "真实小工具 ⑥:日志解析——字段提取、级别统计、用户聚合、错误定位与汇总报告",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "文件与数据脚本",
+  "groupIndex": 0,
+  "concepts": [
+    "字段解析",
+    "级别统计",
+    "用户聚合",
+    "错误定位"
+  ],
+  "estimatedMinutes": 22,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

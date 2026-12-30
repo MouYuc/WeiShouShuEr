@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "字符串不是数字",
+  "concept": "类型陷阱",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【字符串不是数字】price 是字符串 '20'。`price * qty` 会得到什么?打印什么?",
+  "hint": "字符串 * 整数 = 重复拼接,不是乘法。",
+  "targetCode": "price = '20'\nqty = 3\nprint(price * qty)",
+  "stdin": "",
+  "expectedOutput": "202020",
+  "predict": {
+    "answer": "202020",
+    "reveal": "**逐行解读:**\n- '20' 带引号 → 是字符串;`'20' * 3` 表示把字符串重复 3 次\n- 得到 '202020'\n- **修复:** `int(price) * qty` → 60\n\n**状态推演:** '20' * 3 → '202020'"
+  },
+  "encouragement": "引号一加,乘法变重复!"
+}

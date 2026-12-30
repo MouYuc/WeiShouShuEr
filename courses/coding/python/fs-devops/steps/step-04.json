@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "部署步骤:compose 构建 → 迁移 → 启动",
+  "concept": "GitHub Actions · 部署命令",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`.github/workflows/deploy-docker-compose.yml` 第 36–41 行（6 行）\n\n部署命令同时叠加两个 compose 文件：`-f compose.yml -f compose.deploy.yml`（基础编排 + 生产覆盖）。先 build，再用 `run --rm backend` 执行一次性的数据库迁移，最后 `up -d` 后台启动全部服务。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`run --rm` 跑完就删容器，适合迁移这类一次性任务。",
+  "targetCode": "      - name: Build\n        run: docker compose -f compose.yml -f compose.deploy.yml build\n      - name: Prepare database\n        run: docker compose -f compose.yml -f compose.deploy.yml run --rm backend bash scripts/prestart.sh\n      - name: Start application\n        run: docker compose -f compose.yml -f compose.deploy.yml up -d",
+  "encouragement": "构建、迁移、启动——部署三拍。"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "elif 从上往下,命中即停",
+  "concept": "分支顺序",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【从上往下】三个条件,85 分会命中哪一个?命中后还会继续往后判断吗?",
+  "hint": "从上往下,第一个为真的分支执行后,后面全部跳过。",
+  "targetCode": "score = 85\nif score >= 60:\n    print('C')\nelif score >= 80:\n    print('B')\nelif score >= 90:\n    print('A')",
+  "stdin": "",
+  "expectedOutput": "C",
+  "predict": {
+    "answer": "C",
+    "reveal": "**逐行解读:**\n- 第一个条件 `score >= 60` → 85 >= 60 为真,立刻执行 `print('C')`\n- 一旦命中,**后面所有 elif 全部跳过**——不会再去看 >= 80、>= 90\n- 想让 85 分输出 B,必须把最严格的条件放最前面\n\n**状态推演:** score=85 → 60 档为真 → 打印 C → 结束"
+  },
+  "encouragement": "顺序写错,后面的分支永远轮不到!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "质数试除法",
+  "concept": "试除法",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n数论第一课:**判断质数**。试除 2 到 n-1 之间的所有数——最直白的定义实现。\n\n运行样例:列出 30 以内的全部质数。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "定义即实现:除得尽就不是质数。",
+  "targetCode": "import sys\n\nlimit = int(sys.stdin.read().strip())\n\nprimes = []\nfor n in range(2, limit + 1):\n    is_prime = True\n    for d in range(2, n):\n        if n % d == 0:\n            is_prime = False\n            break\n    if is_prime:\n        primes.append(n)\nprint(' '.join(map(str, primes)))",
+  "stdin": "30\n",
+  "expectedOutput": "2 3 5 7 11 13 17 19 23 29",
+  "encouragement": "最朴素的质数判断!"
+}

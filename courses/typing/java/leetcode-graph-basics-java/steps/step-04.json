@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "腐烂橘子(多源 BFS)",
+  "concept": "多源 BFS",
+  "difficulty": "intermediate",
+  "instruction": "**腐烂橘子**(多源 BFS)：网格里 `2` 是烂橘、`1` 是鲜橘、`0` 是空。每分钟烂橘四向扩散,**求全部腐烂的分钟数**;有鲜橘永远烂不到输出 `-1`。\n\n输入格式：若干行 0/1/2 字符网格。\n输出格式：全部腐烂的分钟数(或 -1)。\n\n示例输入：\n```\n200\n012\n111\n```\n示例输出：\n```\n2\n```\n\n提示：**多源 BFS**——所有烂橘同时入队做起点,逐层扩散,层数即分钟数。",
+  "hint": "力扣题号：994。校验关键词：`queue`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        List<String> lines = new ArrayList<>();\n        String line;\n        while ((line = br.readLine()) != null) lines.add(line);\n        int rows = lines.size(), cols = lines.get(0).length();\n        char[][] grid = new char[rows][cols];\n        for (int r = 0; r < rows; r++) grid[r] = lines.get(r).toCharArray();\n        Deque<int[]> queue = new ArrayDeque<>();\n        int fresh = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] == '2') queue.offer(new int[]{r, c, 0});\n                else if (grid[r][c] == '1') fresh++;\n            }\n        int last = 0;\n        while (!queue.isEmpty()) {\n            int[] cur = queue.poll();\n            last = cur[2];\n            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n            for (int[] d : dirs) {\n                int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;\n                if (grid[nr][nc] != '1') continue;\n                grid[nr][nc] = '2';\n                fresh--;\n                queue.offer(new int[]{nr, nc, cur[2] + 1});\n            }\n        }\n        System.out.println(fresh > 0 ? -1 : last);\n    }\n}",
+  "stdin": "200\n012\n111\n",
+  "expectedOutput": "3",
+  "encouragement": "多源 BFS 扩散!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "range 左闭右开",
+  "concept": "range 边界",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【range 的边界】range(1, 5) 会生成哪些数?程序打印几行?",
+  "hint": "range 含起点,不含终点。",
+  "targetCode": "for i in range(1, 5):\n    print(i)",
+  "stdin": "",
+  "expectedOutput": "1\n2\n3\n4",
+  "predict": {
+    "answer": "1\n2\n3\n4",
+    "reveal": "**逐行解读:**\n- `range(1, 5)` 生成 1, 2, 3, 4 ——**含头不含尾**\n- 终点 5 不会出现;想包含 5 要写 `range(1, 6)`\n- 想循环 n 次,写 `range(n)`\n\n**状态推演:** i=1 → 2 → 3 → 4"
+  },
+  "encouragement": "含头不含尾,终点不出现!"
+}

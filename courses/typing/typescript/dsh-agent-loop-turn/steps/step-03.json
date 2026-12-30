@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "ReactLoopAgent:字段声明区",
+  "concept": "类设计",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/agent.ts` 第 111–133 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n类的全部状态一屏看完:模型、收件箱、阶段机、scope、融合 dispatcher、流式修订号、frozenMessages 弱集合。每个字段一行 JSDoc——字段即文档。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "读类先读字段声明区,这是阅读工业类的钥匙。",
+  "targetCode": "export class ReactLoopAgent implements Agent {\n  readonly model: AgentModel\n  readonly inbox: ReactLoopInbox\n  private phase: Phase\n  private activityDone: Promise<void> = Promise.resolve()\n\n  /** The agent-scoped registration boundary; the lifecycle owner unwinds it after the driver exits. */\n  readonly scope: Scope\n  readonly ctx: Context\n\n  /** Fused dispatcher, built once in the constructor so hot-path dispatches never allocate. */\n  private readonly dispatch: AgentEventDispatch\n\n  /** Whether this loop instance has appended its initial/resume request anchor. */\n  private requestHeaderLogged = false\n  /** Surface generation at attachment or the preceding built request. */\n  private requestSurfaceGeneration: number\n  private readonly runtimeContext: RuntimeContextProjection\n  /** Process-local revision of assistant frames for this attached Session. */\n  private assistantStreamRevision = 0\n  private assistantAttemptCounter = 0\n  /** Identities fully frozen by this loop; weak references do not retain replaced history. */\n  private readonly frozenMessages = new WeakSet<Message>()",
+  "encouragement": "真实仓库的手感,拿下!"
+}

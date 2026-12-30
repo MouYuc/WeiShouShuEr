@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "栈 → list 的 append / pop",
+  "concept": "栈",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:后进先出】把 a、b、c 依次压栈,再弹出一个。打印什么?",
+  "hint": "append 从尾部放,pop() 从尾部取——最后进去的最先出来。",
+  "targetCode": "stack = []\nfor ch in 'abc':\n    stack.append(ch)\nprint(stack.pop(), stack)",
+  "stdin": "",
+  "expectedOutput": "c ['a', 'b']",
+  "predict": {
+    "answer": "c ['a', 'b']",
+    "reveal": "**逐行解读:**\n- 'abc' 逐字符遍历:a、b、c 依次 append → ['a', 'b', 'c']\n- pop() 取出并移除**最后一个** → 'c'\n- 栈里剩下 ['a', 'b']\n\n**状态推演:** [] → ['a'] → ['a','b'] → ['a','b','c'] → pop 'c' → ['a','b']"
+  },
+  "encouragement": "后进先出:append 进,pop 出!"
+}

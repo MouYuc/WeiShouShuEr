@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "executeToolBatch:计划与派发准备",
+  "concept": "调度准备",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/tools/src/batch.ts` 第 53–70 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nBatchSettlement 包装结算,planned 数组把原始调用解析成 PlannedCall——`parseArguments` 解析参数、agent/toolStep 按条件注入。`...undefined ? {} : {...}` 的条件展开写法。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "BatchSettlement 包装结算,planned 数组把原始调用解析成 PlannedCall——`parseA",
+  "targetCode": " */\nexport async function executeToolBatch(input: ToolBatchInput, pipeline: ToolExecutionPipeline): Promise<ToolBatchResult> {\n  const { calls: toolCalls, signal, agent, toolStep, maxParallelToolCalls } = input\n  if (maxParallelToolCalls !== undefined && (!Number.isInteger(maxParallelToolCalls) || maxParallelToolCalls < 1)) {\n    throw new RangeError('maxParallelToolCalls must be a positive integer')\n  }\n  const settlement = new BatchSettlement(input)\n  try {\n    // Inputs are distinct because tools/execute wrappers may replace `exec.signal`.\n    const planned: PlannedCall[] = toolCalls.map(block => ({\n      block,\n      exec: {\n        callId: block.id,\n        name: block.name,\n        arguments: parseArguments(block.arguments),\n        ...agent === undefined ? {} : { agent },\n        ...toolStep === undefined ? {} : { toolStep },\n        signal,",
+  "encouragement": "真实仓库的手感,拿下!"
+}

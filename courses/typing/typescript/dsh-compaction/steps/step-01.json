@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "checkpoint:模块定位",
+  "concept": "模块定位",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/compaction/compaction/src/checkpoint.ts` 第 1–30 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\ncompaction checkpoint 是**压缩事务的锚点**:注释里先声明『seam 在 dsh-compaction,本模块是纯类型/值/谓词出口』——**不引 cordis**,让客户端与线上程序都能引用它。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "compaction checkpoint 是**压缩事务的锚点**:注释里先声明『seam 在 dsh-compact",
+  "targetCode": "/**\n * Compaction checkpoint source: the correlated constructor and type\n * every backend uses for its replacement user message, plus the predicate that\n * recognizes persisted checkpoints.\n *\n * The seam itself lives in `@deepseek-ai/dsh-compaction`, which re-exports these\n * contracts; this module is a pure type/value/predicate outlet (no cordis\n * imports, no module augmentation) so client and wire programs can name the\n * checkpoint source without loading the host plugin's Context merges.\n *\n * @module @deepseek-ai/dsh-compaction/checkpoint\n */\n\nimport type { MessageSource } from '@deepseek-ai/dsh-llm/message'\nimport type { CommandId } from '@deepseek-ai/dsh-commands/types'\nimport type { CompactionId } from './brand.ts'\n\nconst COMPACT_CHECKPOINT_MARKER = Object.freeze({ kind: 'compact-checkpoint' } as const)\n\n/** Message source carried by a concrete compaction checkpoint. */\nexport type CompactionCheckpointSource = typeof COMPACT_CHECKPOINT_MARKER & {\n  readonly compactionId: CompactionId\n  readonly sourceCommandId?: CommandId\n}\n\n/**\n * Create a checkpoint source correlated with one compaction transaction.\n * @param compactionId - owning compaction identity.\n * @param sourceCommandId - initiating manual command, when present.\n * @returns immutable checkpoint source.",
+  "encouragement": "真实仓库的手感,拿下!"
+}

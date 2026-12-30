@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "未知命令兜底",
+  "concept": "错误处理",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n未知命令:UNKNOWN + 可用命令提示——todo CLI 练过的 UX 再复用。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "UNKNOWN + 可用命令提示。",
+  "targetCode": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    cmd = line.split()[0] if line.split() else ''\n    if cmd not in ('search', 'index', 'stats', 'help'):\n        print(f\"UNKNOWN: {cmd} (try: search/index/stats/help)\")",
+  "stdin": "find fox\nsearch fox\n",
+  "expectedOutput": "UNKNOWN: find (try: search/index/stats/help)",
+  "encouragement": "兜底也到位!"
+}

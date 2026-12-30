@@ -1,0 +1,94 @@
+{
+  "type": "review",
+  "title": "as 断言跳过运行时校验",
+  "concept": "运行时校验",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一行 JSON，表示创建用户的请求体。合法输入必须同时满足：`name` 是非空字符串（`trim()` 后不为空）；`email` 是字符串且形如 `local@domain.tld`（含 `@`，`@` 后有点号，不含空白）；`age` 是 18–120 之间的整数（JSON number，不能是字符串或小数）；多余字段忽略。合法时输出 `CREATED name=<name> email=<email> age=<age>`；任何非法输入（JSON 解析失败、`null`、数组、缺字段、类型或范围不符）统一输出 `INVALID_INPUT`。\n\n**现状：** AI 给出了一个「类型签名看起来没问题」的实现，但它在 `email` 不是邮箱格式、`age` 写成字符串 `\"30\"` 或小数、输入整体是 `null` 时会放行或直接崩溃。\n\n**你的任务：**\n1. 点「复现问题」先确认缺陷（隐藏用例会在提交后逐一运行）；\n2. 回答审查四问：① 结论：可直接合并 / 需修改 / 必须重写；② 缺陷行：点选有问题的代码行；③ 缺陷类型：选标签；④ 修复：在原代码上改成正确版本；\n3. 写完修复后提交审查：同时通过全部隐藏用例与类型规则才算完成。\n\n**修复要求：**\n1. 用 `unknown` 接收 `JSON.parse` 的返回值，定义类型守卫 `isCreateUserInput(v: unknown): v is CreateUserInput` 逐字段做运行时校验；守卫返回 true 前不要读取字段。\n2. 禁止把 `JSON.parse` 的结果直接断言成 `CreateUserInput`（不得出现 `as CreateUserInput`）。\n3. 禁止使用 `any` 类型（`: any` / `as any`）。\n4. 用 `try`/`catch` 包住 `JSON.parse`，解析失败同样输出 `INVALID_INPUT`。",
+  "hint": "断言只骗过编译器；试试 age 是字符串或整个输入是 null。",
+  "review": {
+    "source": "AI 生成 · 类型看着对但绕过了运行时校验（约 16 行）",
+    "code": "interface CreateUserInput {\n  name: string\n  email: string\n  age: number\n}\n\nfunction createUser(raw: string): void {\n  const input = JSON.parse(raw) as CreateUserInput\n  if (!input.name || !input.email || input.age < 18 || input.age > 120) {\n    console.log('INVALID_INPUT')\n    return\n  }\n  console.log(`CREATED name=${input.name} email=${input.email} age=${input.age}`)\n}\n\ncreateUser(require('fs').readFileSync(0, 'utf8').trim())",
+    "verdict": "revise",
+    "defectLines": [
+      8,
+      9
+    ],
+    "defectTypes": [
+      "类型安全",
+      "边界条件"
+    ],
+    "typeOptions": [
+      "类型安全",
+      "边界条件",
+      "契约不一致",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "interface CreateUserInput {\n  name: string\n  email: string\n  age: number\n}\n\nfunction createUser(raw: string): void {\n  const input = JSON.parse(raw) as CreateUserInput\n  if (!input.name || !input.email || input.age < 18 || input.age > 120) {\n    console.log('INVALID_INPUT')\n    return\n  }\n  console.log(`CREATED name=${input.name} email=${input.email} age=${input.age}`)\n}\n\ncreateUser(require('fs').readFileSync(0, 'utf8').trim())",
+    "referenceFix": "interface CreateUserInput {\n  name: string\n  email: string\n  age: number\n}\n\nfunction isCreateUserInput(v: unknown): v is CreateUserInput {\n  if (typeof v !== 'object' || v === null || Array.isArray(v)) {\n    return false\n  }\n  const rec = v as Record<string, unknown>\n  if (typeof rec.name !== 'string' || rec.name.trim() === '') {\n    return false\n  }\n  if (typeof rec.email !== 'string' || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(rec.email)) {\n    return false\n  }\n  return typeof rec.age === 'number' && Number.isInteger(rec.age) && rec.age >= 18 && rec.age <= 120\n}\n\nfunction createUser(raw: string): void {\n  let parsed: unknown\n  try {\n    parsed = JSON.parse(raw)\n  } catch {\n    console.log('INVALID_INPUT')\n    return\n  }\n  if (!isCreateUserInput(parsed)) {\n    console.log('INVALID_INPUT')\n    return\n  }\n  console.log(`CREATED name=${parsed.name} email=${parsed.email} age=${parsed.age}`)\n}\n\ncreateUser(require('fs').readFileSync(0, 'utf8').trim())",
+    "cases": [
+      {
+        "stdin": "{not json\n",
+        "expectedOutput": "INVALID_INPUT",
+        "note": "JSON 解析失败"
+      },
+      {
+        "stdin": "{\"name\":\"Bob\",\"email\":\"bob@example.org\",\"age\":18,\"role\":\"admin\"}\n",
+        "expectedOutput": "CREATED name=Bob email=bob@example.org age=18",
+        "note": "边界 age=18，多余字段忽略"
+      },
+      {
+        "stdin": "{\"name\":\"Cara\",\"email\":\"cara.example.com\",\"age\":25}\n",
+        "expectedOutput": "INVALID_INPUT",
+        "note": "email 缺少 @ 与域名"
+      },
+      {
+        "stdin": "{\"name\":\"Dan\",\"email\":\"dan@example.com\",\"age\":\"30\"}\n",
+        "expectedOutput": "INVALID_INPUT",
+        "note": "age 是字符串"
+      },
+      {
+        "stdin": "{\"name\":\"Eve\",\"email\":\"eve@example.com\",\"age\":121}\n",
+        "expectedOutput": "INVALID_INPUT",
+        "note": "age 超出 120 上限"
+      },
+      {
+        "stdin": "null\n",
+        "expectedOutput": "INVALID_INPUT",
+        "note": "JSON 是 null"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "\\bunknown\\b",
+        "message": "用 unknown 接收 JSON.parse 的结果，不要依赖类型断言"
+      },
+      {
+        "pattern": "\\bisCreateUserInput\\b",
+        "message": "定义类型守卫 isCreateUserInput"
+      },
+      {
+        "pattern": "\\bis\\s+CreateUserInput\\b",
+        "message": "类型守卫要返回类型谓词 v is CreateUserInput"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "\\bas\\s+CreateUserInput\\b",
+        "message": "禁止把 JSON.parse 的结果直接断言成 as CreateUserInput"
+      },
+      {
+        "pattern": "(?::\\s*any\\b|\\bas\\s+any\\b)",
+        "message": "禁止使用 any 类型（: any / as any）"
+      }
+    ],
+    "repro": {
+      "stdin": "{\"name\":\"Dan\",\"email\":\"dan@example.com\",\"age\":\"30\"}\n",
+      "expectedOutput": "INVALID_INPUT",
+      "note": "age 是字符串"
+    },
+    "lesson": "根因：`JSON.parse` 返回 `any`，`as CreateUserInput` 只是让编译器闭嘴，运行时一个字段都没校验；真值判断还会把 `\"30\"` 这样的字符串年龄放进来。AI 常这么写是因为接口类型写得很完整，它就默认“JSON 一定是按这个类型来的”，把边界校验交给了类型系统。下次直接要求：用 `unknown` 接外部输入，写 `isCreateUserInput(v: unknown): v is CreateUserInput` 守卫，校验通过后再使用字段。\n\n真实项目对照：`colinhacks/zod (MIT)` · `packages/zod/src/v4/classic/parse.ts` 第 8–13 行（6 行）\n```ts\nexport const parse: <T extends core.$ZodType>(\n  schema: T,\n  value: unknown,\n  _ctx?: core.ParseContext<core.$ZodIssue>,\n  _params?: { callee?: core.util.AnyFunc; Err?: core.$ZodErrorClass }\n) => core.output<T> = /* @__PURE__ */ core._parse(ZodRealError);\n```",
+    "explanation": "第 8 行 `JSON.parse(raw) as CreateUserInput` 没有任何运行时检查；第 9 行只做了真值判断和大小比较，`\"30\" < 18` 为 false、`30.5` 也在区间内，输入为 `null` 时还会抛异常。修复先用 `try/catch` 把解析失败变成 `INVALID_INPUT`，再用 `isCreateUserInput` 在 `unknown` 上逐字段校验：对象形态、`name` 非空、`email` 格式、`age` 是 18–120 的整数；守卫返回 true 后 `parsed` 才被收窄成 `CreateUserInput`。"
+  },
+  "encouragement": "守住接口边界，类型才可信。"
+}

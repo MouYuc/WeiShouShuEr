@@ -1,0 +1,31 @@
+{
+  "id": "fs-middleware",
+  "title": "全栈实战 · 06 中间件与 HTTP 层",
+  "description": "跟敲 Starlette 与 FastAPI 的真实中间件源码（AsyncExitStack、BaseHTTPMiddleware、请求体缓存、CORS 预检与 add_middleware 洋葱模型），再审查 4 个纯 Python 迷你 HTTP 中间件管线：执行顺序、CORS 与短路响应、请求 ID 传播清理、固定窗口限流。跟敲校验 ASCII 原文切片，审查用隐藏用例实跑判定。素材来自 encode/starlette (BSD-3-Clause) 与 fastapi/fastapi (MIT)。",
+  "language": "python",
+  "category": "backend",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · 中间件与 HTTP",
+  "groupIndex": 0,
+  "concepts": [
+    "ASGI 中间件",
+    "洋葱模型",
+    "CORS 预检",
+    "请求 ID 上下文",
+    "固定窗口限流",
+    "代码审查"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json"
+  ]
+}

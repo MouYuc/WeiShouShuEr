@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "规范化:空格与大小写",
+  "concept": "字符串规范化",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n文件名规范化的两条铁律:**空格换下划线**、**主干统一小写**——跨平台脚本不再被 `report Q4.docx` 之类坑到。\n\n要点:`replace(' ', '_')` + `lower()` 链式调用;扩展名保留原样(只规范化主干)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "replace + lower 链式一步到位。",
+  "targetCode": "import sys\nimport os.path\n\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    stem, ext = os.path.splitext(name)\n    clean = stem.replace(' ', '_').lower()\n    print(f\"{clean}{ext}\")",
+  "stdin": "report Q4.docx\nIMG 2026.JPG\nnotes.txt\nIMG 2027.JPG\n",
+  "expectedOutput": "report_q4.docx\nimg_2026.JPG\nnotes.txt\nimg_2027.JPG",
+  "encouragement": "文件名清爽了!"
+}

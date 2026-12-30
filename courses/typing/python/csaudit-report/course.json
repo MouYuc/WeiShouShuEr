@@ -1,0 +1,29 @@
+{
+  "id": "csaudit-report",
+  "title": "csaudit ③ 统计报表",
+  "description": "连载项目第 3 阶段:Counter 分布、占比、白名单顺序、Top-N 排行、文本表格与 Markdown 报表",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "真实项目连载",
+  "groupIndex": 2,
+  "concepts": [
+    "Counter",
+    "占比",
+    "白名单顺序",
+    "Top-N",
+    "文本表格",
+    "Markdown"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json"
+  ]
+}

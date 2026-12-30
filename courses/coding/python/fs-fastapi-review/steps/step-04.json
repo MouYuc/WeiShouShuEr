@@ -1,0 +1,43 @@
+{
+  "type": "review",
+  "title": "SECRET_KEY 的硬编码默认值",
+  "concept": "安全漏洞 · 默认密钥",
+  "difficulty": "basic",
+  "instruction": "**需求：** 生产配置的 SECRET_KEY 必须来自环境变量（或 .env），不能有写死的默认值；缺少时启动就应报错（pydantic 必填字段即可）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "`SECRET_KEY: str = \"changethis\"`——没配环境变量时，系统用哪个密钥签发 JWT？",
+  "review": {
+    "source": "AI 助手生成 · 4 行（对照 full-stack-fastapi-template 的 core/config.py）",
+    "code": "class Settings(BaseSettings):\n    API_V1_STR: str = \"/api/v1\"\n    SECRET_KEY: str = \"changethis\"\n    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8",
+    "verdict": "revise",
+    "defectLines": [
+      3
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "class Settings(BaseSettings):\n    API_V1_STR: str = \"/api/v1\"\n    SECRET_KEY: str = \"changethis\"\n    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8",
+    "referenceFix": "class Settings(BaseSettings):\n    API_V1_STR: str = \"/api/v1\"\n    SECRET_KEY: str\n    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "SECRET_KEY[ \\t]*:[ \\t]*str[ \\t]*$",
+        "message": "把 SECRET_KEY 改成必填字段：SECRET_KEY: str（去掉默认值）"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "changethis",
+        "message": "不能保留硬编码的默认密钥"
+      }
+    ],
+    "lesson": "带默认值的密钥 = 所有部署共用同一个公开密钥。必填字段（`SECRET_KEY: str` 无默认值）会让服务在缺少环境变量时启动失败，这是好事：fail fast。",
+    "explanation": "第 3 行给了默认值 \"changethis\"，没配置环境变量时系统就用这个公开密钥签发 JWT。去掉默认值即可。"
+  },
+  "encouragement": "审查到位!"
+}

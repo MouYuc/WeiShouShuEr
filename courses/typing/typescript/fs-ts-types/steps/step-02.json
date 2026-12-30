@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "泛型解析函数：约束与 unknown",
+  "concept": "泛型约束",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · colinhacks/zod (MIT) · 以类型推断为核心的 schema 校验库**\n源文件：`packages/zod/src/v4/classic/parse.ts` 第 8–13 行（6 行）\n\n这是 `z.parse` 的公开签名：`export const parse` 后面跟的不是普通函数声明，而是一段「函数类型注解」。泛型参数 `<T extends core.$ZodType>` 把传入的 schema 约束为 Zod 类型，返回值写成 `core.output<T>`，于是输入 schema 是什么，解析结果就被推断成什么。外部值统一用 `value: unknown` 接收，强制调用方先经校验再使用；`_ctx` 与 `_params` 是可选的内部配置，实现体用 `/* @__PURE__ */` 标注便于打包器摇树。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "注意它是函数类型注解：泛型写在冒号后，返回随 T 推导。",
+  "targetCode": "export const parse: <T extends core.$ZodType>(\n  schema: T,\n  value: unknown,\n  _ctx?: core.ParseContext<core.$ZodIssue>,\n  _params?: { callee?: core.util.AnyFunc; Err?: core.$ZodErrorClass }\n) => core.output<T> = /* @__PURE__ */ core._parse(ZodRealError);",
+  "encouragement": "签名看懂，调用不慌。"
+}

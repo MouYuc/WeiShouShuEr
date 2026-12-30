@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "reminder:组装与截断",
+  "concept": "文本处理",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/reminder.ts` 第 41–62 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nREMINDER_PREFIX/SUFFIX/TRUNCATION_NOTICE 三个零件,MIN_REMINDER_CHARS 保证固定文案放得下——超短上限会被拒之门外。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "上限再小也要装得下固定文案,边界思维。",
+  "targetCode": "\n/** Minimum character cap required to retain fixed guidance and truncation marker. */\nexport const MIN_REMINDER_CHARS = [\n  REMINDER_PREFIX,\n  TRUNCATION_NOTICE,\n  REMINDER_SUFFIX,\n].join('\\n').length\n\n/** Runtime zod schema for one {@link TodoItem} projection entry. */\nexport const todoItemSchema = zod.object({\n  content: zod.string(),\n  status: zod.union([zod.literal('pending'), zod.literal('in_progress'), zod.literal('completed')]),\n})\n\nconst todoReminderStateSchema = zod.object({\n  unfinishedTodos: zod.array(todoItemSchema).nullable(),\n  assistantMessagesSinceAnchor: zod.number(),\n})\n\n/** Resolved reminder configuration consumed when reminders are enabled. */\nexport interface ResolvedReminderConfig {\n  intervalSteps: number",
+  "encouragement": "真实仓库的手感,拿下!"
+}

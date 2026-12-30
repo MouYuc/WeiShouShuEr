@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "0 也是假值",
+  "concept": "真值陷阱",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【真值陷阱】count 是 0。`if count:` 会走哪个分支?打印什么?",
+  "hint": "数字 0 在 if 里代表真还是假?",
+  "targetCode": "count = 0\nif count:\n    print('has items')\nelse:\n    print('empty')",
+  "stdin": "",
+  "expectedOutput": "empty",
+  "predict": {
+    "answer": "empty",
+    "reveal": "**逐行解读:**\n- `if count:` 等价于判断 count 是不是「真值」\n- 0 是**假值** → 走 else → 打印 empty\n- 要判断「有没有东西」用 0 做真假没问题;要区分「没有」和「是 0」就得写 `count is not None`\n\n**状态推演:** count=0 (假) → else → empty"
+  },
+  "encouragement": "0、''、[]、None 全是假值!"
+}

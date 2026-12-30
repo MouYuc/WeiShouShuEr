@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "HMAC 签名:防伪造",
+  "concept": "HMAC 签名",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\nWebhook 安全的核心:**HMAC 签名**——接收方用同样的 secret 重算比对,伪造的请求直接拒收。\n\n要点:`hmac.new(secret, body, sha256)` 三件套;`hexdigest()` 输出十六进制;签名对**原始字节**计算——顺序错一位全盘皆输。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "hmac.new(secret, body, sha256),顺序不能错。",
+  "targetCode": "import sys\nimport hashlib\nimport hmac\n\nSECRET = b'webhook-secret-key'\n\nfor line in sys.stdin.read().splitlines():\n    body = line.encode('utf-8')\n    sig = hmac.new(SECRET, body, hashlib.sha256).hexdigest()\n    print(f\"{line} => sha256={sig[:16]}...\")",
+  "stdin": "event:push\nactor:alice\n",
+  "expectedOutput": "event:push => sha256=9924a285b4687c65...\nactor:alice => sha256=22c800fc89703a90...",
+  "encouragement": "签名防线!(哈希值无法心算——这正是它安全的原因)"
+}

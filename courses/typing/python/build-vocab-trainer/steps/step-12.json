@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "番外:判分的三种写法",
+  "concept": "多解法对比",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**番外篇:** v0.3 的 `ans == card[0]` 太严格。同一个判分需求,三种写法:输入是 `' Apple '`(带空格、大写)时各自输出什么?先预测三行。\n```\n输出:\nFalse\nTrue\nTrue\n```\n\n**逐行解读:**\n- 写法一 `raw == 'apple'` — 全等:带空格、大写就判错——机器没错,是判分太苛刻\n- 写法二 `raw.strip().lower()` — **链式调用从左往右**:先去两端空格,再转小写,' Apple ' → 'apple'\n- 写法三 `ans in accepted` — 同义词宽容判分:'apple' 在候选元组里就算对\n- 用进项目:把 v1.1 的判分支改成 `if ans.strip().lower() == card[0]:`,用户手滑也能判对——这就是真实工具和玩具的差距\n\n**逻辑点:** 同一需求多解法的取舍:严格(防作弊)vs 宽容(防手滑)。选哪种取决于**你要防谁**——产品思维也是逻辑的一部分。",
+  "hint": "strip() 去两端空格,lower() 转小写;in 判断是否在候选里。",
+  "targetCode": "raw = ' Apple '\n\n# way 1: strict compare\nprint(raw == 'apple')\n\n# way 2: strip then lower\nans = raw.strip().lower()\nprint(ans == 'apple')\n\n# way 3: accept several answers\naccepted = ('apple', 'apples', 'an apple')\nprint(ans in accepted)",
+  "stdin": "",
+  "expectedOutput": "False\nTrue\nTrue",
+  "encouragement": "同一需求,三种取舍!"
+}

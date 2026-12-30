@@ -1,0 +1,20 @@
+{
+  "type": "coding",
+  "title": "二维网格坐标与边界检查",
+  "concept": "边界检查",
+  "difficulty": "basic",
+  "instruction": "处理矩阵/图像时 grid 与 block 都是二维的：`row = blockIdx.y * blockDim.y + threadIdx.y`，`col = blockIdx.x * blockDim.x + threadIdx.x`，并且**必须越界检查**（网格会向上取整多铺一层）。给你矩阵的行数 `R` 和列数 `C`，模拟固定 `2 × 2` 的 block 铺满整个矩阵，输出每个线程负责的坐标或越界标记。\n\n输入格式：一行两个整数 `R C`。\n输出格式：按 block 行、block 列、线程行、线程列的顺序枚举，共 `grid_r × grid_c × 4` 行；坐标合法输出 `row col`（空格分隔），越界输出 `skip`。其中 `grid_r = ceil(R / 2)`，`grid_c = ceil(C / 2)`。\n\n示例输入：\n```\n3 3\n```\n示例输出：\n```\n0 0\n0 1\n1 0\n1 1\n0 2\nskip\n1 2\nskip\n2 0\n2 1\nskip\nskip\n2 2\nskip\nskip\nskip\n```\n`2×2` 的 block 铺 `3×3` 的矩阵会多出一层，越界线程用 `skip` 表示「什么也不做」——这就是 kernel 开头的 `if (row < R && col < C)`。\n\n为了让答案在本机直接可运行，这里用纯标准库 Python 模拟 kernel 的**索引与调度数学**；真实 GPU 运行需要 nvcc 或 PyTorch + CUDA 环境，但索引公式与本题完全一致。\n\n提示：`grid_r = (rows + 1) // 2`、`grid_c = (cols + 1) // 2`，四层循环枚举，把合法坐标放进 `row`、`col` 两个变量再判断边界。",
+  "hint": "对应二维 grid 的 row/col 映射与越界保护。校验关键词：`row` 与 `col`，代码里都要出现。",
+  "starter": "import sys\n\n\nBLOCK = 2\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    rows, cols = map(int, lines[0].split())\n    grid_r = (rows + BLOCK - 1) // BLOCK\n    grid_c = (cols + BLOCK - 1) // BLOCK\n    out = []\n    for b_row in range(grid_r):\n        for b_col in range(grid_c):\n            for t_row in range(BLOCK):\n                for t_col in range(BLOCK):\n                    # TODO: 算出 row / col 并做越界检查\n                    out.append(\"skip\")\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nBLOCK = 2\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    rows, cols = map(int, lines[0].split())\n    grid_r = (rows + BLOCK - 1) // BLOCK\n    grid_c = (cols + BLOCK - 1) // BLOCK\n    out = []\n    for b_row in range(grid_r):\n        for b_col in range(grid_c):\n            for t_row in range(BLOCK):\n                for t_col in range(BLOCK):\n                    row = b_row * BLOCK + t_row\n                    col = b_col * BLOCK + t_col\n                    if row < rows and col < cols:\n                        out.append(f\"{row} {col}\")\n                    else:\n                        out.append(\"skip\")\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0 0\n0 1\n1 0\n1 1\n0 2\nskip\n1 2\nskip\n2 0\n2 1\nskip\nskip\n2 2\nskip\nskip\nskip",
+  "stdin": "3 3\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "row",
+      "col"
+    ]
+  },
+  "encouragement": "越界保护是本能了！"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "多词查询:分数求和",
+  "concept": "多词查询",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n查 `quick fox`:每个词的分数**求和**——两词都出现的文档排前。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "多词分数求和,AND 文档天然靠前。",
+  "targetCode": "import sys\nimport math\nfrom collections import Counter, defaultdict\n\nSTOPWORDS = frozenset({'the', 'a', 'an', 'is', 'over'})\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\ntokens_of = {d: [w for w in b.split() if w not in STOPWORDS] for d, b in docs}\ndf = Counter(w for toks in tokens_of.values() for w in set(toks))\n\nwords = ['quick', 'fox']\nscores = defaultdict(float)\nfor w in words:\n    idf = math.log(len(docs) / df[w])\n    for doc_id, toks in tokens_of.items():\n        c = Counter(toks)\n        if w in c:\n            scores[doc_id] += c[w] / len(toks) * idf\n\nfor doc_id, s in sorted(scores.items(), key=lambda t: -t[1]):\n    print(f\"{doc_id}: {s:.3f}\")",
+  "stdin": "",
+  "expectedOutput": "doc1: 0.270\ndoc3: 0.162",
+  "encouragement": "多词求和排序!"
+}

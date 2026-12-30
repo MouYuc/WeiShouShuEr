@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "单文档入索引",
+  "concept": "入索引",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n把单文档的词全部挂到索引上:`index[w].add(doc_id)`——集合天然去重,一词多现不重复记录。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "add() 天然去重。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndoc_id, body = 'doc1', 'the quick brown fox'\n\nfor w in body.lower().split():\n    index[w].add(doc_id)\n\nfor w in sorted(index):\n    print(f\"{w}: {sorted(index[w])}\")",
+  "stdin": "",
+  "expectedOutput": "brown: ['doc1']\nfox: ['doc1']\nquick: ['doc1']\nthe: ['doc1']",
+  "encouragement": "单文档入册!"
+}

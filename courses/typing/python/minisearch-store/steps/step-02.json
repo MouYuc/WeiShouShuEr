@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "索引读盘:反序列化还原",
+  "concept": "反序列化",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n读盘还原:list 转回 set(`set(v) for v in d.values()`)——还原后索引功能完好如初。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "list → set 还原,功能如初。",
+  "targetCode": "import sys\nimport json\n\ndumped = '{\"brown\": [\"doc1\"], \"fox\": [\"doc1\", \"doc2\"]}'\nloaded = json.loads(dumped)\nindex = {w: set(v) for w, v in loaded.items()}\n\nprint(f\"restored: {len(index)} terms\")\nprint(f\"fox: {sorted(index['fox'])}\")",
+  "stdin": "",
+  "expectedOutput": "restored: 2 terms\nfox: ['doc1', 'doc2']",
+  "encouragement": "读盘还原成功!"
+}

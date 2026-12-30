@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "client.ts:纯投影出口",
+  "concept": "包边界",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/client.ts` 第 1–10 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n全仓库最短的文件:客户端只允许 import client 命名空间,client 就是 types 的纯 re-export——零重复的出口纪律。10 行读完插件包边界设计的最后一块拼图。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "repo discipline:客户端只走 client 出口。",
+  "targetCode": "/**\n * Client-namespace projection of the todo domain: a pure re-export of the package's\n * types outlet. Client code imports ONLY the client namespace (repo\n * discipline), so `./client` projects the same single-source content\n *\n * @module @deepseek-ai/dsh-tool-todo/client\n */\n\nexport type * from './types.ts'",
+  "encouragement": "真实仓库的手感,拿下!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "useState 函数式更新",
+  "concept": "useState",
+  "difficulty": "intermediate",
+  "instruction": "输入最常见的状态递增模板，重点练 setter 与回调括号。",
+  "hint": "函数式更新能避免闭包里的旧值。",
+  "targetCode": "const [count, setCount] = useState(0);\nsetCount((value) => value + 1);",
+  "encouragement": "状态更新节奏很稳。"
+}

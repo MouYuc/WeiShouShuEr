@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "批处理的三个内部类型",
+  "concept": "类型设计",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/tools/src/batch.ts` 第 19–31 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nPlannedCall(解析完参数待调度)、Slot(已调度待定序)、GroupOutcome(一组调度结果)——三个内部类型把批处理的状态机拆得清清楚楚。读类先读类型。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "PlannedCall(解析完参数待调度)、Slot(已调度待定序)、GroupOutcome(一组调度结果)——三个内",
+  "targetCode": "import type { ToolExecutionInput, ToolExecutionMode, ToolExecutionResult, ToolRunContext } from './contracts.ts'\nimport type { ScheduledToolDispatch, ToolExecutionPipeline } from './pipeline.ts'\nimport { assertNever } from '@deepseek-ai/dsh-util-values'\n\n/** Concurrency-safe calls of one batch that run at once when the batch sets no `maxParallelToolCalls`. */\nexport const DEFAULT_MAX_PARALLEL_TOOL_CALLS = 10\n\n/** One tool call after argument parsing, ready to schedule. */\ninterface PlannedCall {\n  block: ToolCallBlock\n  exec: ToolExecutionInput\n}",
+  "encouragement": "真实仓库的手感,拿下!"
+}

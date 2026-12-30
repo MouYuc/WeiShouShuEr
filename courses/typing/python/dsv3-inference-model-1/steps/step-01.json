@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "model.py:全局配置区",
+  "concept": "全局配置",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 1–16 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\n推理引擎的四个全局开关:world_size/rank(张量并行坐标)、block_size(fp8 量化块)、gemm_impl/attn_impl(实现切换)。Literal 类型把取值锁死。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "全局开关集中在文件头,这是研究型代码的直率。",
+  "targetCode": "import math\nfrom dataclasses import dataclass\nfrom typing import Tuple, Optional, Literal\n\nimport torch\nfrom torch import nn\nimport torch.nn.functional as F\nimport torch.distributed as dist\n\nfrom kernel import act_quant, weight_dequant, fp8_gemm\n\n\nworld_size = 1\nrank = 0\nblock_size = 128\ngemm_impl: Literal[\"bf16\", \"fp8\"] = \"bf16\"",
+  "encouragement": "真实仓库的手感,拿下!"
+}

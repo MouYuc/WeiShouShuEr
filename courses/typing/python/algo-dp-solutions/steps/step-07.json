@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "64 最小路径和 · 原地累加",
+  "concept": "原地累加",
+  "difficulty": "intermediate",
+  "instruction": "最小路径和（力扣 64）：网格从左上到右下，只能右/下，最小数字总和。\n\n跟敲后自动运行示例：\n```\n输入：\n3 3\n1 3 1\n1 5 1\n4 2 1\n输出：\n7\n```\n\n**逐行解读：**\n- `grid = [list(map(int, line.split())) for line in lines[1:]]` — **列表推导式**：对每行按空白切分并转 int\n- `if i == 0 and j == 0: continue` — 起点不用算（continue 跳过本轮）\n- `elif i == 0 / j == 0` — 第一行只能从左来、第一列只能从上来\n- `grid[i][j] += min(grid[i-1][j], grid[i][j-1])` — 不开新数组，**原地累加**：每格 += 上方或左方的较小值\n- `grid[-1][-1]` — python 负下标：最后一行最后一格",
+  "hint": "三个分支：起点跳过、第一行、第一列、其余取 min。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\n# grid rows start from line 1\ngrid = [list(map(int, line.split())) for line in lines[1:]]\n\n# in-place: each cell += min(top, left)\nfor i in range(len(grid)):\n    for j in range(len(grid[0])):\n        if i == 0 and j == 0:\n            continue\n        elif i == 0:\n            grid[i][j] += grid[i][j - 1]\n        elif j == 0:\n            grid[i][j] += grid[i - 1][j]\n        else:\n            grid[i][j] += min(grid[i - 1][j], grid[i][j - 1])\nprint(grid[-1][-1])",
+  "stdin": "3 3\n1 3 1\n1 5 1\n4 2 1\n",
+  "expectedOutput": "7",
+  "encouragement": "原地 DP，空间优化毕业！"
+}

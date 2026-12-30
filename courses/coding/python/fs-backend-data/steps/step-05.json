@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "用户列表：分页与总数",
+  "concept": "分页查询",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT) · 带 FastAPI + SQLModel + React 的全栈项目模板**\n源文件：`backend/app/api/routes/users.py` 第 37–51 行（15 行）\n\n列表接口做了两次查询：先用 `select(func.count()).select_from(User)` 数出总数，再用 `select(User).order_by(col(User.created_at).desc()).offset(skip).limit(limit)` 取当前页；`skip` 与 `limit` 作为默认参数（0 / 100）由调用方覆盖。\n最后把每个 ORM 用户经 `UserPublic.model_validate(user)` 转成公开视图，与总数一起装进 `UsersPublic(data=..., count=...)` 返回——一次请求同时告诉前端总数与当前页数据，且只暴露安全字段。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "分页用 `offset`/`limit`，总数单独用 `count` 查询。",
+  "targetCode": "def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:\n    \"\"\"\n    Retrieve users.\n    \"\"\"\n\n    count_statement = select(func.count()).select_from(User)\n    count = session.exec(count_statement).one()\n\n    statement = (\n        select(User).order_by(col(User.created_at).desc()).offset(skip).limit(limit)\n    )\n    users = session.exec(statement).all()\n\n    users_public = [UserPublic.model_validate(user) for user in users]\n    return UsersPublic(data=users_public, count=count)",
+  "encouragement": "分页响应 = 当前页数据 + 总数。"
+}

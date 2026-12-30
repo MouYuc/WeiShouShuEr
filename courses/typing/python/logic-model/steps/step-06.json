@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "分组 → dict of lists",
+  "concept": "setdefault 分组",
+  "difficulty": "intermediate",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:按首字母分组】setdefault(k, []) 在没有该键时先放一个空列表。打印的字典是什么?",
+  "hint": "每个词先按首字母找分组,再把词追加进去。",
+  "targetCode": "words = ['ant', 'bee', 'ape', 'bat']\ngroups = {}\nfor w in words:\n    groups.setdefault(w[0], []).append(w)\nprint(groups)",
+  "stdin": "",
+  "expectedOutput": "{'a': ['ant', 'ape'], 'b': ['bee', 'bat']}",
+  "predict": {
+    "answer": "{'a': ['ant', 'ape'], 'b': ['bee', 'bat']}",
+    "reveal": "**逐行解读:**\n- ant:没有键 'a' → 新建 [] 并返回 → 追加 'ant' → {'a': ['ant']}\n- bee:新建 'b' → ['bee']\n- ape:'a' 已存在 → setdefault 返回已有列表 → 追加 'ape'\n- bat:追加到 'b'\n\n**状态推演:** {'a':['ant']} → +{'b':['bee']} → {'a':['ant','ape']} → {'b':['bee','bat']}"
+  },
+  "encouragement": "setdefault:没有就先建一个空列表!"
+}

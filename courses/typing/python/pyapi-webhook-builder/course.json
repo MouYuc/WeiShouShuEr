@@ -1,0 +1,26 @@
+{
+  "id": "pyapi-webhook-builder",
+  "title": "Webhook 通知构造器",
+  "description": "真实小工具 ⑨:Webhook 通知——payload 构造、HMAC 签名、header 组装、事件去重与退避重试计划",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "advanced",
+  "group": "接口与 API",
+  "groupIndex": 2,
+  "concepts": [
+    "payload 构造",
+    "HMAC 签名",
+    "header 组装",
+    "事件去重",
+    "退避重试"
+  ],
+  "estimatedMinutes": 22,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

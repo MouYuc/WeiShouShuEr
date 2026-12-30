@@ -1,0 +1,57 @@
+{
+  "type": "review",
+  "title": "闰年规则：漏掉世纪年例外",
+  "concept": "边界条件 · 规则例外",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一个年份，闰年输出 leap，否则输出 common。规则：能被 4 整除且不能被 100 整除；或者能被 400 整除。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "1900 能被 4 整除，但它不是闰年——需求里的例外条款进代码了吗？",
+  "review": {
+    "source": "AI 助手生成 · 5 行",
+    "code": "year = int(input())\nif year % 4 == 0:\n    print(\"leap\")\nelse:\n    print(\"common\")",
+    "verdict": "revise",
+    "defectLines": [
+      2
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "边界条件",
+      "逻辑错误",
+      "性能问题",
+      "类型陷阱"
+    ],
+    "fixStarter": "year = int(input())\nif year % 4 == 0:\n    print(\"leap\")\nelse:\n    print(\"common\")",
+    "referenceFix": "year = int(input())\nif (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:\n    print(\"leap\")\nelse:\n    print(\"common\")",
+    "cases": [
+      {
+        "stdin": "2024\n",
+        "expectedOutput": "leap",
+        "note": "普通闰年"
+      },
+      {
+        "stdin": "1900\n",
+        "expectedOutput": "common",
+        "note": "世纪年不闰"
+      },
+      {
+        "stdin": "2000\n",
+        "expectedOutput": "leap",
+        "note": "四百年再闰"
+      },
+      {
+        "stdin": "2023\n",
+        "expectedOutput": "common",
+        "note": "普通平年"
+      }
+    ],
+    "repro": {
+      "stdin": "1900\n",
+      "expectedOutput": "common",
+      "note": "世纪年 1900"
+    },
+    "lesson": "AI 常常只实现规则的『常见情况』，漏掉例外条款。审查需求时把每条例外逐条对到代码里：百年不闰、四百年再闰。",
+    "explanation": "只判断 `% 4 == 0` 会把 1900 判成闰年。补全条件：`(year % 4 == 0 and year % 100 != 0) or year % 400 == 0`。"
+  },
+  "encouragement": "审查到位!"
+}

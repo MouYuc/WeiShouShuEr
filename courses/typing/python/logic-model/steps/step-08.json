@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "队列 → deque",
+  "concept": "队列",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:先进先出】deque(['a','b']) 尾部加 'c',再从头部取出一个。打印什么?",
+  "hint": "popleft() 从头部取;list(q) 把 deque 转回列表显示。",
+  "targetCode": "from collections import deque\nq = deque(['a', 'b'])\nq.append('c')\nprint(q.popleft(), list(q))",
+  "stdin": "",
+  "expectedOutput": "a ['b', 'c']",
+  "predict": {
+    "answer": "a ['b', 'c']",
+    "reveal": "**逐行解读:**\n- deque(['a', 'b']) → 尾部 append('c') → deque(['a', 'b', 'c'])\n- popleft() 取出**最左边**的 'a'\n- 剩 ['b', 'c'];转成 list 打印\n- 选型:先进先出用 deque(从 list 头部 pop(0) 是 O(n),慢)\n\n**状态推演:** [a,b] → [a,b,c] → popleft 'a' → ['b','c']"
+  },
+  "encouragement": "先进先出用 deque!"
+}

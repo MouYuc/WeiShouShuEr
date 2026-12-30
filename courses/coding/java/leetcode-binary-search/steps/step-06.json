@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "搜索二维矩阵",
+  "concept": "二维二分",
+  "difficulty": "intermediate",
+  "instruction": "给你一个 `m x n` 的矩阵，满足：每行从左到右升序，且每行第一个数大于上一行最后一个数。判断 `target` 是否在矩阵中。\n\n输入格式：第一行是 `m` 和 `n`；接下来 `m` 行，每行 `n` 个整数；最后一行是 `target`。\n输出格式：存在输出 `true`，否则输出 `false`。\n\n示例输入：\n```\n3 4\n1 3 5 7\n9 11 13 15\n17 19 21 23\n13\n```\n示例输出：\n```\ntrue\n```\n\n提示：因为「行尾接行首」仍有序，可以把二维矩阵拉平成一维升序数组来做一次二分：一维下标 `idx` 对应 `matrix[idx / n][idx % n]`，无需真的展开。",
+  "hint": "力扣题号：74。校验关键词：`mid`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String[] head = br.readLine().trim().split(\"\\\\s+\");\n        int m = Integer.parseInt(head[0]);\n        int cols = Integer.parseInt(head[1]);\n        int[][] matrix = new int[m][cols];\n        for (int i = 0; i < m; i++) matrix[i] = parseInts(br.readLine().trim());\n        int target = Integer.parseInt(br.readLine().trim());\n\n        // TODO: 把矩阵当作一维有序数组做二分：matrix[idx / cols][idx % cols]\n        System.out.println(\"false\");\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String[] head = br.readLine().trim().split(\"\\\\s+\");\n        int m = Integer.parseInt(head[0]);\n        int cols = Integer.parseInt(head[1]);\n        int[][] matrix = new int[m][cols];\n        for (int i = 0; i < m; i++) matrix[i] = parseInts(br.readLine().trim());\n        int target = Integer.parseInt(br.readLine().trim());\n\n        int lo = 0, hi = m * cols - 1;\n        while (lo <= hi) {\n            int mid = (lo + hi) / 2;\n            int val = matrix[mid / cols][mid % cols];\n            if (val == target) {\n                System.out.println(\"true\");\n                return;\n            } else if (val < target) {\n                lo = mid + 1;\n            } else {\n                hi = mid - 1;\n            }\n        }\n        System.out.println(\"false\");\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "expectedOutput": "true",
+  "stdin": "3 4\n1 3 5 7\n9 11 13 15\n17 19 21 23\n13\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "mid"
+    ]
+  },
+  "encouragement": "二维也能一维做！"
+}

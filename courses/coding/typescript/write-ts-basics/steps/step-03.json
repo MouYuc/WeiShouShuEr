@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "联合类型规范化",
+  "concept": "联合类型 string | number 与 typeof 收窄",
+  "difficulty": "basic",
+  "instruction": "**需求：** 把每行输入按规则解析为字符串或数字（联合类型 `string | number`），再用类型收窄把每个值规范化成统一的文本格式。\n\n**输入格式：** 第一行是整数 n（0 ≤ n ≤ 100）；接下来 n 行，每行是一个原始值。若该行（去掉行首、行尾空白后）以 `#` 开头，则为字符串值：取 `#` 之后的整行内容（去掉首尾空白，中间空格保留），字符只包含英文字母、数字和空格；否则为数字值：可带负号，最多 2 位小数。行首、行尾可能有多余空格。\n\n**输出格式：** 按输入顺序每个值输出一行：字符串值输出 `str:<转成小写后的内容>`；数字值解析后如果是整数（例如 `7.0`、`0`），输出 `int:<整数值>`，否则输出 `float:<保留 2 位小数的值>`。若 n = 0，只输出一行 `NONE`。\n\n**示例输入：**\n```\n5\n42\n#  Hello\n3.5\n-7\n#TS 2026\n```\n\n**示例输出：**\n```\nint:42\nstr:hello\nfloat:3.50\nint:-7\nstr:ts 2026\n```\n\n**注意：** 字符串内容只转小写并去掉首尾空白，中间的空格保留；`#` 本身不算内容，`#` 后没有内容时输出 `str:`；数字可带负号，范围 -1000000 到 1000000，小数不足 2 位时补 0（如 `3.5` 输出 `3.50`、`0.10` 输出 `0.10`）；`-0`、`-0.0` 这类输入按 0 处理，整数输出不带负号；整数不带小数点；每行只输出一个值，不要输出原始输入。\n\n本题按 TypeScript 判题：文件为 `main.ts`，采用 CommonJS 脚本风格（不要写 `import`/`export`）；`require`、`console`、`process` 以及 `fs` 模块由执行器全局提供，可以用 `const fs = require(\"fs\");` 与 `const input: string = fs.readFileSync(0, \"utf8\");` 读取标准输入；提交后先执行 `tsc --noEmit --strict` 严格类型检查，通过后再用 `node main.ts` 运行。请为所有函数参数与返回值显式标注类型，不要用 `any`、`@ts-ignore` 或类型断言绕过检查；输出只使用 ASCII 字符，不要输出多余提示语。",
+  "hint": "用 `typeof` 区分字符串和数字，整数与小数分别格式化。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\ntype RawValue = string | number;\n\nfunction normalize(value: RawValue): string {\n  if (typeof value === \"string\") return `str:${value.trim().toLowerCase()}`;\n  return Number.isInteger(value) ? `int:${String(value)}` : `float:${value.toFixed(2)}`;\n}\n\nfunction parseLine(line: string): RawValue {\n  return line.startsWith(\"#\") ? line.slice(1) : Number(line);\n}\n\nconst lines: string[] = String(fs.readFileSync(0, \"utf8\")).split(/\\r?\\n/).map((l: string): string => l.trim()).filter((l: string): boolean => l.length > 0);\nconst n: number = Number(lines[0]);\nif (n === 0) {\n  console.log(\"NONE\");\n}\nfor (let i = 1; i <= n; i++) {\n  console.log(normalize(parseLine(lines[i])));\n}\n",
+  "stdin": "5\n42\n#  Hello\n3.5\n-7\n#TS 2026\n",
+  "expectedOutput": "int:42\nstr:hello\nfloat:3.50\nint:-7\nstr:ts 2026",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "NONE",
+      "note": "空输入"
+    },
+    {
+      "stdin": "4\n7.0\n0\n-3.25\n#  Mixed CASE  \n",
+      "expectedOutput": "int:7\nint:0\nfloat:-3.25\nstr:mixed case",
+      "note": "整数零负小数"
+    },
+    {
+      "stdin": "3\n#\n#  ABC\n100\n",
+      "expectedOutput": "str:\nstr:abc\nint:100",
+      "note": "空字符串"
+    },
+    {
+      "stdin": "5\n-0.5\n0.10\n123\n999.99\n#  lower\n",
+      "expectedOutput": "float:-0.50\nfloat:0.10\nint:123\nfloat:999.99\nstr:lower",
+      "note": "小数补零"
+    },
+    {
+      "stdin": "2\n#  1 2 3 \n10.5\n",
+      "expectedOutput": "str:1 2 3\nfloat:10.50",
+      "note": "字符串含数字"
+    }
+  ],
+  "explanation": "**思路**：把输入值抽象成联合类型 `type RawValue = string | number`，`parseLine` 根据是否以 `#` 开头返回字符串或数字；`normalize` 先用 `typeof value === \"string\"` 把联合类型收窄成 `string`，剩下的分支里 TypeScript 自动知道它是 `number`，再用 `Number.isInteger` 区分整数与小数，分别用 `String(value)` 和 `value.toFixed(2)` 格式化。\n\n**边界**：`#` 后为空时输出 `str:`；字符串只去首尾空白并转小写，中间连续空格保留；`7.0` 经 `Number` 解析后等于 7，属于整数；`0.10` 解析为 0.1，`toFixed(2)` 仍输出 `0.10`；负数小数同样补位；n = 0 输出 `NONE`。",
+  "encouragement": "把 string | number 收窄好，类型就替你兜底！"
+}

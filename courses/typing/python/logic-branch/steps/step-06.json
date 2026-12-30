@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "or 给默认值",
+  "concept": "真值与 or",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【默认值】name 是空字符串。`name or 'guest'` 的结果是什么?打印什么?",
+  "hint": "空字符串 '' 在条件里算真还是假?",
+  "targetCode": "name = ''\ndisplay = name or 'guest'\nprint(display)",
+  "stdin": "",
+  "expectedOutput": "guest",
+  "predict": {
+    "answer": "guest",
+    "reveal": "**逐行解读:**\n- 空字符串 `''` 是**假值**(和 0、[]、None 一样)\n- `or` 的规则:左边为假,就取右边的值\n- 所以 display = 'guest'\n\n**状态推演:** name='' (假) → 取右边 → guest"
+  },
+  "encouragement": "空字符串也是假值!"
+}

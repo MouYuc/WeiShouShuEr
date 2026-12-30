@@ -1,0 +1,32 @@
+{
+  "id": "fs-backend-data",
+  "title": "全栈实战 · 07 后端与数据层",
+  "description": "本课聚焦后端的数据层：跟敲 full-stack-fastapi-template（tiangolo，MIT）中的模型分层、密码哈希函数、CRUD 写入、分页查询与 Alembic 迁移，再审查四段基于 sqlite3 的 Python 代码（SQL 注入、事务回滚、批量更新白名单与分页、密码哈希存储），最后完成一次批量入库调优。跟敲按源码行号逐行比对，审查题用隐藏用例与静态规则判定，调优题按等价用例与时间闸门判定。",
+  "language": "python",
+  "category": "backend",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · 后端与数据层",
+  "groupIndex": 0,
+  "concepts": [
+    "DTO 分层",
+    "表模型与关系",
+    "密码哈希",
+    "参数化查询",
+    "事务原子性",
+    "批量写入"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json",
+    "steps/step-11.json"
+  ]
+}

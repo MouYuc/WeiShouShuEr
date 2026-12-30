@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "汇总报告:一次说清",
+  "concept": "汇总报告",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**汇总报告**——级别分布、用户聚合、ERROR 定位一次说清。真实排障的第一屏就长这样。\n\n要点:多处统计复用同一遍解析(单循环多产出);输出顺序固定,报告可 diff。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "一遍解析多处产出,报告一次说清。",
+  "targetCode": "import sys\nfrom collections import Counter, defaultdict\n\nlines = sys.stdin.read().splitlines()\nlevels = Counter()\nops = defaultdict(int)\nerrors = []\n\nfor line in lines:\n    parts = line.split()\n    levels[parts[2]] += 1\n    user = parts[3].partition('=')[2]\n    ops[user] += 1\n    if parts[2] == 'ERROR':\n        errors.append(line)\n\nprint(f\"lines: {len(lines)}\")\nprint(f\"levels: {dict(levels)}\")\nprint(f\"top user: {max(ops, key=ops.get)} ({max(ops.values())})\")\nprint(f\"errors: {len(errors)}\")",
+  "stdin": "2026-12-12 09:00:01 INFO user=alice action=login\n2026-12-12 09:05:14 WARN user=bob action=upload\n2026-12-12 09:12:33 ERROR user=alice action=query\n2026-12-12 10:20:00 INFO user=carol action=login\n",
+  "expectedOutput": "lines: 4\nlevels: {'INFO': 2, 'WARN': 1, 'ERROR': 1}\ntop user: alice (2)\nerrors: 1",
+  "encouragement": "排障第一屏成型!"
+}

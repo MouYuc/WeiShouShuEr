@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "739 每日温度 · 解法二：单调栈 O(n)",
+  "concept": "单调栈",
+  "difficulty": "intermediate",
+  "instruction": "同一道题的**单调栈版**：维护「还没等到更热天」的下标栈，新温度到来时把所有更冷的天弹出并记录距离。\n\n跟敲后自动运行示例：\n```\n输入：\n8\n73 74 75 71 69 72 76 73\n输出：\n1 1 4 2 1 1 0 0\n```\n\n**逐行解读：**\n- `answer = [0] * len(temps)` — 预填 0（一直没等到更热天就是 0）\n- `while stack and temps[stack[-1]] < t` — 栈顶的温度**小于**今天：今天更热，给栈顶结算\n- `day = stack.pop(); answer[day] = i - day` — 弹出下标，距离 = 今天下标 - 弹出下标\n- `stack.append(i)` — 今天自己进栈等待\n- 每个下标最多进出栈一次，整体 O(n)。与暴力版输出完全一致——**单调栈适用于全部「下一个更大元素」家族**。",
+  "hint": "while stack and 更冷就弹——栈顶到栈底永远严格递减。",
+  "targetCode": "import sys\n\ntemps = list(map(int, sys.stdin.read().split()[1:]))\n\n# monotonic stack: indices waiting for a warmer day\nanswer = [0] * len(temps)\nstack = []\nfor i, t in enumerate(temps):\n    while stack and temps[stack[-1]] < t:\n        # today is warmer: settle the stack top\n        day = stack.pop()\n        answer[day] = i - day\n    stack.append(i)\nprint(' '.join(map(str, answer)))",
+  "stdin": "8\n73 74 75 71 69 72 76 73\n",
+  "expectedOutput": "1 1 4 2 1 1 0 0",
+  "encouragement": "O(n²) 到 O(n) 的飞跃！"
+}

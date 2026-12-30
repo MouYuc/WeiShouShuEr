@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "KV-Cache 推理一步",
+  "concept": "KV-Cache",
+  "difficulty": "intermediate",
+  "instruction": "自回归生成的每一步都要「带着历史注意力」——这就是 **KV-Cache**：把每个 token 的 key/value 存进缓存；新 token 只带来自己的 `k_new`、`v_new` **追加**进缓存，然后对整个缓存做一次注意力。结果与「全量重算所有历史」完全一致，但省掉重复计算——这就是解码快的原因。\n\n输入格式：\n第一行是维度 `d`；\n第二行是新 token 的 query `q`（`d` 个浮点数）；\n第三行是缓存里已有的组数 `n`；\n接下来 `n` 行是缓存中的 `k v`（每行 `2d` 个浮点数）；\n最后一行是新 token 的 `k_new v_new`（`2d` 个浮点数）。\n\n输出格式：新 token 的注意力输出向量，每个分量保留 4 位小数，空格分隔。\n\n示例输入：\n```\n2\n1 0\n1\n1 0 1 2\n0 1 3 4\n```\n示例输出：\n```\n1.6605 2.6605\n```\n把新 `k/v` 追加进缓存后，对 2 组 kv 做注意力，结果与上一题「全量注意力」完全一致。\n\n为了让答案在本机直接可运行，我们用纯标准库 Python（只用 `math`）实现算子的数学逻辑，不依赖 torch。\n\n提示：把缓存放进变量 `cache`（列表，元素为 `[k, v]`），先 `append` 新 token 的 kv，再对整个 `cache` 走一遍缩放点积注意力：分数 → 稳定 softmax → 加权求和。",
+  "hint": "对应自回归解码的 KV 缓存。校验关键词：`cache`，代码里要出现它。",
+  "starter": "import sys\nimport math\n\n\ndef attention(q, keys, values):\n    # TODO: 同注意力算子：缩放 -> softmax -> 加权\n    return [0.0] * len(q)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    d = int(lines[0])\n    q = [float(v) for v in lines[1].split()]\n    n = int(lines[2])\n    cache = []\n    for j in range(n):\n        parts = [float(v) for v in lines[3 + j].split()]\n        cache.append([parts[:d], parts[d:]])\n    parts = [float(v) for v in lines[3 + n].split()]\n    # TODO: 把新 token 的 k/v 追加进 cache，再对整个 cache 做注意力\n    out = attention(q, [kv[0] for kv in cache], [kv[1] for kv in cache])\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nimport math\n\n\ndef attention(q, keys, values):\n    d = len(q)\n    scale = 1.0 / math.sqrt(d)\n    scores = [scale * sum(q[i] * k[i] for i in range(d)) for k in keys]\n    m = max(scores)\n    exps = [math.exp(s - m) for s in scores]\n    total = sum(exps)\n    weights = [e / total for e in exps]\n    out = [sum(weights[j] * values[j][i] for j in range(len(keys))) for i in range(d)]\n    return out\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    d = int(lines[0])\n    q = [float(v) for v in lines[1].split()]\n    n = int(lines[2])\n    cache = []\n    for j in range(n):\n        parts = [float(v) for v in lines[3 + j].split()]\n        cache.append([parts[:d], parts[d:]])\n    parts = [float(v) for v in lines[3 + n].split()]\n    cache.append([parts[:d], parts[d:]])\n    out = attention(q, [kv[0] for kv in cache], [kv[1] for kv in cache])\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "1.6605 2.6605",
+  "stdin": "2\n1 0\n1\n1 0 1 2\n0 1 3 4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "cache"
+    ]
+  },
+  "encouragement": "解码快的秘密到手！"
+}

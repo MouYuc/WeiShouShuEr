@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "聚合统计",
+  "concept": "聚合统计",
+  "difficulty": "intermediate",
+  "instruction": "后台报表接口的核心是**分组聚合**（SQL 里的 `GROUP BY category`）。给你一批销售记录，按类目统计笔数与总额，按总额降序输出（总额相同按类目名字典序升序）。\n\n输入格式：第一行是记录数 `n`；接下来 `n` 行，每行 `category amount`（金额整数）。\n输出格式：每个类目一行，格式 `category count sum`，按 `sum` 降序排列。\n\n示例输入：\n```\n6\nfood 100\ntech 250\nfood 150\ntech 50\nbook 80\nfood 30\n```\n示例输出：\n```\ntech 2 300\nfood 3 280\nbook 1 80\n```\n\n为了让答案在本机直接可运行，这里抽取业务**核心逻辑**（`fastapi` 包不参与运行）；它们正是 handler、`Query()` / `Depends` / `Body` 背后真正跑的代码，语义一一对应。\n\n提示：用变量 `stats` 存 `{category: (count, total)}`，遍历时 `stats.get(cat, (0, 0))` 累加；输出前按 `(-total, category)` 排序。一个 key 排序两个维度是 Python 的经典技巧。",
+  "hint": "对应报表接口的 GROUP BY 聚合。校验关键词：`stats`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    records = []\n    for i in range(n):\n        cat, amount = lines[1 + i].split()\n        records.append((cat, int(amount)))\n    stats = {}\n    # TODO: 累加每个类目的 (count, total)，按 (-total, category) 排序输出\n    print(\"\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    records = []\n    for i in range(n):\n        cat, amount = lines[1 + i].split()\n        records.append((cat, int(amount)))\n    stats = {}\n    for cat, amount in records:\n        cnt, total = stats.get(cat, (0, 0))\n        stats[cat] = (cnt + 1, total + amount)\n    rows = sorted(stats.items(), key=lambda kv: (-kv[1][1], kv[0]))\n    print(\"\\n\".join(f\"{cat} {cnt} {total}\" for cat, (cnt, total) in rows))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "tech 2 300\nfood 3 280\nbook 1 80",
+  "stdin": "6\nfood 100\ntech 250\nfood 150\ntech 50\nbook 80\nfood 30\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "stats"
+    ]
+  },
+  "encouragement": "报表统计不出错！"
+}

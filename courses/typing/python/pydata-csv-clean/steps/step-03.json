@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "字段校验:age 必须是数字",
+  "concept": "字段校验",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n清洗的核心:**坏数据识别**。age 字段必须能转成整数——校验失败打上 INVALID 标记。\n\n要点:`int()` 包 try/except 转数字;标记而不是丢弃(先分类,后面统一处理)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "int() 试转换,失败即 INVALID。",
+  "targetCode": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        continue\n    row_id, name, age, city = line.split(',')\n    try:\n        int(age)\n        print(f\"VALID: {line}\")\n    except ValueError:\n        print(f\"INVALID: {line} (age={age})\")",
+  "stdin": "1,Alice,30,Shanghai\n2,Bob,25,\n3,Carol,28,Beijing\n4,Dave,notanumber,Xian\n",
+  "expectedOutput": "VALID: 1,Alice,30,Shanghai\nVALID: 2,Bob,25,\nVALID: 3,Carol,28,Beijing\nINVALID: 4,Dave,notanumber,Xian (age=notanumber)",
+  "encouragement": "坏数据现形!"
+}

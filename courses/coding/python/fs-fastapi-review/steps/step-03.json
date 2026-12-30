@@ -1,0 +1,55 @@
+{
+  "type": "review",
+  "title": "JWT 校验被一键关掉",
+  "concept": "安全漏洞 · 跳过签名验证",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 验证访问令牌：必须校验签名和过期时间，签名密钥来自 settings.SECRET_KEY，算法只允许 HS256；校验失败抛 HTTPException(403)。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "`options={\"verify_signature\": False}` 做了什么？没有密钥，jwt.decode 凭什么相信这个令牌？",
+  "review": {
+    "source": "AI 助手生成 · 3 行（对照 full-stack-fastapi-template 的 deps.py）",
+    "code": "def get_current_user(token: TokenDep) -> dict:\n    payload = jwt.decode(token, options={\"verify_signature\": False})\n    return payload",
+    "verdict": "revise",
+    "defectLines": [
+      2
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "def get_current_user(token: TokenDep) -> dict:\n    payload = jwt.decode(token, options={\"verify_signature\": False})\n    return payload",
+    "referenceFix": "def get_current_user(token: TokenDep) -> dict:\n    try:\n        payload = jwt.decode(\n            token, settings.SECRET_KEY, algorithms=[\"HS256\"]\n        )\n    except InvalidTokenError:\n        raise HTTPException(status_code=403, detail=\"Could not validate credentials\")\n    return payload",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "jwt\\.decode\\(",
+        "message": "仍然要调用 jwt.decode 解码"
+      },
+      {
+        "pattern": "settings\\.SECRET_KEY",
+        "message": "必须传入 SECRET_KEY 验签"
+      },
+      {
+        "pattern": "algorithms\\s*=",
+        "message": "必须显式指定 algorithms=[...] 白名单"
+      },
+      {
+        "pattern": "HTTPException",
+        "message": "校验失败要抛 HTTPException(403)"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "verify_signature[\\\"']?\\s*:\\s*False",
+        "message": "不能关闭签名校验"
+      }
+    ],
+    "lesson": "`verify_signature: False` 意味着任何人伪造的 token 都会被接受——等于没有鉴权。审查 jwt.decode 时盯死两件事：密钥传了吗？algorithms 写死白名单了吗？",
+    "explanation": "第 2 行关闭了签名校验，也没有指定算法和异常处理。补上 SECRET_KEY、algorithms 白名单，失败转 403。"
+  },
+  "encouragement": "审查到位!"
+}

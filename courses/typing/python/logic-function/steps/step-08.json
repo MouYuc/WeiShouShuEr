@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "小函数被大函数复用",
+  "concept": "分解与复用",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【小函数被大函数复用】count_even 内部调用 is_even。数组 [1, 2, 4, 7] 里有几个偶数?",
+  "hint": "is_even(1) 是假,is_even(2) 是真……逐个过一遍。",
+  "targetCode": "def is_even(n):\n    return n % 2 == 0\n\ndef count_even(nums):\n    c = 0\n    for n in nums:\n        if is_even(n):\n            c += 1\n    return c\n\nprint(count_even([1, 2, 4, 7]))",
+  "stdin": "",
+  "expectedOutput": "2",
+  "predict": {
+    "answer": "2",
+    "reveal": "**逐行解读:**\n- `is_even(n)` 是独立的小函数:偶数返回 True,奇数返回 False\n- `count_even` 每轮调用它一次:1→假,2→真(c=1),4→真(c=2),7→假\n- 返回 c=2 → 打印 2\n- 把判断拆成小函数,主函数读起来像一句自然语言\n\n**状态推演:** c: 0 → 0 → 1 → 2 → 2 → 打印 2"
+  },
+  "encouragement": "拆成小函数,大函数就清爽了!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "类型工具：条件类型与 infer",
+  "concept": "类型工具",
+  "difficulty": "advanced",
+  "instruction": "**真实开源项目跟敲 · honojs/hono (MIT) · 面向边缘运行时的轻量 Web 框架**\n源文件：`src/utils/types.ts` 第 12–21 行（10 行）\n\n三个高频类型工具：`UnionToIntersection` 先利用条件类型对裸类型参数 `U` 的分配性，把联合成员变成函数参数，再在逆变位置用 `infer I` 推断出交叉类型；`RemoveBlankRecord` 通过 `Record<infer K, unknown>` 推断键类型，只保留 K 为 string 的记录；`IfAnyThenEmptyObject` 用 `0 extends 1 & T` 检测 `any`（`1 & any` 仍是 any），命中时收敛为空对象。这里的 `any` 是有意为之，用于触发分配与 `any` 检测。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "先说清 infer 在逆变位置如何收集联合成员，再看两个过滤工具。",
+  "targetCode": "export type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (\n  k: infer I\n) => void\n  ? I\n  : never\n\nexport type RemoveBlankRecord<T> =\n  T extends Record<infer K, unknown> ? (K extends string ? T : never) : never\n\nexport type IfAnyThenEmptyObject<T> = 0 extends 1 & T ? {} : T",
+  "encouragement": "类型工具是 TS 的魔法，拆开就没有秘密。"
+}

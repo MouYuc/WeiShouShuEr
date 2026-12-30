@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "字符串同理:抄走的是结果",
+  "concept": "值语义",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 01 变量与状态** — 跟手感课不同:每步都要求**先预测输出 → 再跟敲 → 运行验证**。猜对了,逻辑在线;猜错了,那个瞬间就是你的逻辑断点,答完后盯着「逐行解读」把它补上。\n\n【换个类型考你】数字的规律,字符串是否一样?先预测 greet 会打印 Hi Tom 还是 Hi Bob,再预测第二行。",
+  "hint": "拼接在赋值那一行就完成了。",
+  "targetCode": "name = 'Tom'\ngreet = 'Hi ' + name\nname = 'Bob'\nprint(greet)\nprint(name)",
+  "stdin": "",
+  "expectedOutput": "Hi Tom\nBob",
+  "predict": {
+    "answer": "Hi Tom\nBob",
+    "reveal": "**逐行解读:**\n- `greet = 'Hi ' + name` — 拼接**当场完成**:greet 存的是结果字符串 'Hi Tom',不是「和 name 的关系」\n- `name = 'Bob'` — name 自己换值,牵连不到 greet\n- **一切赋值都是抄值**——数字、字符串、以后学的列表,第一步都一样\n\n**状态推演:** name='Tom' → greet='Hi Tom' → name='Bob'(greet 不变)"
+  },
+  "encouragement": "字符串和数字,同一套规则!"
+}

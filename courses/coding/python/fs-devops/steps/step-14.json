@@ -1,0 +1,53 @@
+{
+  "type": "review",
+  "title": "生产 Dockerfile:latest 标签 + root 运行",
+  "concept": "容器审查 · 镜像可复现与最小权限",
+  "difficulty": "basic",
+  "instruction": "**需求：** 生产镜像要求：基础镜像固定为 python:3.12-slim；安装依赖用 pip install --no-cache-dir；创建并使用非 root 用户 appuser 运行。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "`:latest` 每次构建都是同一个版本吗？容器里默认以哪个用户运行？",
+  "review": {
+    "source": "AI 助手生成 · 5 行（对照 full-stack-fastapi-template 的 Dockerfile）",
+    "code": "FROM python:latest\nCOPY . /app\nWORKDIR /app\nRUN pip install -r requirements.txt\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\"]",
+    "verdict": "revise",
+    "defectLines": [
+      1,
+      4,
+      5
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "性能问题",
+      "逻辑错误",
+      "需求误解"
+    ],
+    "fixStarter": "FROM python:latest\nCOPY . /app\nWORKDIR /app\nRUN pip install -r requirements.txt\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\"]",
+    "referenceFix": "FROM python:3.12-slim\nCOPY requirements.txt /app/\nWORKDIR /app\nRUN pip install --no-cache-dir -r requirements.txt\nRUN useradd --create-home appuser\nCOPY . /app\nUSER appuser\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\"]",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "FROM\\s+python:3\\.12-slim",
+        "message": "基础镜像固定版本：FROM python:3.12-slim"
+      },
+      {
+        "pattern": "pip install\\s+--no-cache-dir",
+        "message": "pip 安装加 --no-cache-dir，减小镜像体积"
+      },
+      {
+        "pattern": "USER\\s+appuser",
+        "message": "创建并切换到非 root 用户：USER appuser"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "FROM\\s+python:latest",
+        "message": "不能使用 :latest 标签"
+      }
+    ],
+    "lesson": "`:latest` 每次构建都可能换版本，不可复现；以 root 运行的容器一旦被攻破，逃逸面更大；`--no-cache-dir` 则避免把 pip 缓存打包进镜像。",
+    "explanation": "第 1 行用 latest 不可复现；第 4 行没清缓存；第 5 行之前没有切换用户，容器默认以 root 启动。"
+  },
+  "encouragement": "审查到位!"
+}

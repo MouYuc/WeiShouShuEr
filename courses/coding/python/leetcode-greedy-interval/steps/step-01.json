@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "跳跃游戏",
+  "concept": "可达性贪心",
+  "difficulty": "basic",
+  "instruction": "给你一个非负整数数组 `nums`，你最初位于数组的**第一个下标**。数组中的每个元素代表你在该位置可以**跳跃的最大长度**。判断你能否到达最后一个下标。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个非负整数。\n输出格式：能到达输出 `true`，否则输出 `false`。\n\n示例输入：\n```\n5\n2 3 1 1 4\n```\n示例输出：\n```\ntrue\n```\n先跳 1 步到下标 1，再跳 3 步到达末尾。\n\n提示：贪心维护「当前能到达的最远位置」`reach`：从左往右走，若当前位置 `i` 已经超过 `reach`，说明被卡住了，输出 `false`；否则用 `i + nums[i]` 扩大 `reach`。能一路走到底就是 `true`。",
+  "hint": "力扣题号：55。校验关键词：`reach`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    # TODO: 贪心维护 reach = 当前能到达的最远位置\n    print(\"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    reach = 0\n    for i in range(n):\n        if i > reach:\n            print(\"false\")\n            return\n        reach = max(reach, i + nums[i])\n    print(\"true\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "true",
+  "stdin": "5\n2 3 1 1 4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "reach"
+    ]
+  },
+  "encouragement": "贪心起步稳！"
+}

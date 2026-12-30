@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "占比与预算预警",
+  "concept": "预算预警",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n记账的警示功能:**预算预警**——单类目超过预算线就报警。\n\n要点:BUDGET 字典声明每类目预算线;`>=` 触发 WARN——预警线是预算管理的核心机制。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "BUDGET 字典 + >= 阈值,超支即警。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nBUDGET = {'food': 20.0, 'transport': 10.0, 'shopping': 50.0}\nby_cat = defaultdict(float)\nfor line in sys.stdin.read().splitlines():\n    cat, amount = line.split()\n    by_cat[cat] += float(amount)\n\nfor cat, amount in by_cat.items():\n    budget = BUDGET.get(cat, 0.0)\n    status = 'WARN: over budget!' if amount >= budget else 'ok'\n    print(f\"{cat}: {amount:.2f} / {budget:.2f} {status}\")",
+  "stdin": "food 12.5\ntransport 3.0\nfood 8.0\nshopping 45.9\n",
+  "expectedOutput": "food: 20.50 / 20.00 WARN: over budget!\ntransport: 3.00 / 10.00 ok\nshopping: 45.90 / 50.00 ok",
+  "encouragement": "超支预警响起!"
+}

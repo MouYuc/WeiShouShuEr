@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "写后校验:防御到底",
+  "concept": "防御式编程",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 149–185 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n归一化后再验一次 schema:修不好的输入就地报错,绝不落库。两层校验(进来一次、归一后一次)的纵深防御。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "trust nothing, even your own normalizer.",
+  "targetCode": " * Register the `todo_write` tool on `ctx.tools` and the `todos` unit on\n * `ctx.sessionProjections`.\n * @param ctx - registrant context carrying the tool and session-projection registries.\n * @param config - deployment's explicit todo policy.\n * @returns when the plugin is ready.\n */\nexport async function apply(ctx: Context, config: Config): Promise<void> {\n  const allowParallel = config.allowParallelInProgress\n  // Standing-plan fold: latest whole todo/write list, cleared by the next\n  // turn/start (turn/end keeps the finished checklist visible); null before the\n  // first write or after a later turn begins; every other event returns the\n  // same state reference.\n  await ctx.sessionProjections.register<'todos', TodoItem[] | null>({\n    key: 'todos',\n    stateSchema: todosProjectionSchema,\n    init: () => null,\n    apply: (state, event) => {\n      if (event.type === 'todo/write') return event.data.todos\n      if (event.type === 'turn/start') return null\n      return state\n    },\n    wire: { viewSchema: todosProjectionSchema, view: state => state, summary: false },\n    stateVersion: 2,\n  })\n  ctx.tools.register(defineTool({\n    name: TODO_WRITE_TOOL_NAME,\n    host: 'independent',\n    description: describe(allowParallel),\n    parameters: {\n      todos: {\n        type: 'array',\n        required: true,\n        description: 'The COMPLETE task list, replacing any previous list.',\n        items: {\n          type: 'object',\n          additionalProperties: false,\n          properties: {",
+  "encouragement": "真实仓库的手感,拿下!"
+}

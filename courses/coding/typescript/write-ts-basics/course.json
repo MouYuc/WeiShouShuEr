@@ -1,0 +1,27 @@
+{
+  "id": "write-ts-basics",
+  "title": "从零手写 · TS 01 类型与函数",
+  "description": "从空白文件写出严格通过 tsc --strict 类型检查的 TypeScript 程序：用函数类型标注、interface、联合类型收窄、泛型与 Record 统计完成 6 道手写小题，难度递进；提交后先做严格类型检查，再逐条运行公开样例与隐藏边界用例判定，全部通过才算过关，并记录一次通过率。",
+  "language": "typescript",
+  "category": "fundamentals",
+  "difficulty": "basic",
+  "group": "从零手写",
+  "groupIndex": 0,
+  "concepts": [
+    "类型标注",
+    "函数签名",
+    "interface",
+    "联合类型收窄",
+    "泛型",
+    "Record 统计"
+  ],
+  "estimatedMinutes": 40,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

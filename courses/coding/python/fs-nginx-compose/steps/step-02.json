@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Nginx 日志格式:main_ext",
+  "concept": "Nginx · log_format",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0) · 官方维护的 Docker Compose 示例合集**\n源文件：`nginx-wsgi-flask/nginx/nginx.conf` 第 13–20 行（8 行）\n\n自定义访问日志格式 `main_ext`：在 nginx 内置变量基础上补充 `$request_time`（请求总耗时，秒），以及 upstream 相关的 `$upstream_addr`、`$upstream_status`、`$upstream_response_time`、`$upstream_response_length`，最后用 `$upstream_cache_status` 记录代理缓存命中状态（HIT / MISS / EXPIRED 等）。nginx 的 `log_format` 由多段相邻字符串拼接成一条完整模板，最后以分号结束；这些字段是排查代理与缓存问题的第一手数据。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "多段字符串拼成日志模板，关注 `$upstream_cache_status`。",
+  "targetCode": "    log_format  main_ext  '$remote_addr - $remote_user [$time_local] \"$request\" '\n                      '$status $body_bytes_sent \"$http_referer\" '\n                      '\"$http_user_agent\" \"$http_x_forwarded_for\" '\n                      '\"$host\" sn=\"$server_name\" '\n                      'rt=$request_time '\n                      'ua=\"$upstream_addr\" us=\"$upstream_status\" '\n                      'ut=\"$upstream_response_time\" ul=\"$upstream_response_length\" '\n                      'cs=$upstream_cache_status' ;",
+  "encouragement": "日志字段选得准，排障少走弯路。"
+}

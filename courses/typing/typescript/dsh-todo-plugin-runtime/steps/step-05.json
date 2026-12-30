@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "工具返回值:面向模型的报告",
+  "concept": "返回设计",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 187–222 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n写完返回结构化 status:列表多大、提醒何时触发。返回值是模型下一个动作的输入——工具协议的往返闭环。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "工具返回值是 agent 的传感器读数。",
+  "targetCode": "            status: {\n              type: 'string',\n              required: true,\n              enum: [...STATUSES],\n              description: 'pending (not started) | in_progress (now) | completed (done).',\n            },\n          },\n        },\n      },\n    },\n    output: {\n      schema: {\n        type: 'object',\n        additionalProperties: false,\n        properties: {\n          todos: {\n            type: 'array',\n            required: true,\n            items: {\n              type: 'object',\n              additionalProperties: false,\n              properties: {\n                content: { type: 'string', required: true },\n                status: { type: 'string', required: true, enum: [...STATUSES] },\n              },\n            },\n          },\n          counts: {\n            type: 'object',\n            additionalProperties: false,\n            required: true,\n            properties: {\n              pending: { type: 'integer', required: true },\n              inProgress: { type: 'integer', required: true },\n              completed: { type: 'integer', required: true },\n            },",
+  "encouragement": "真实仓库的手感,拿下!"
+}

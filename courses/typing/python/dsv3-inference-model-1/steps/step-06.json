@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "linear():量化感知的线性变换",
+  "concept": "量化计算",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 131–165 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\n一个函数分流三种实现:权重未量化走普通 F.linear;bf16 模式先反量化再 GEMM;否则对 x 做 fp8 量化后进 fp8_gemm。element_size()==1 即 1 字节 = fp8 的判定。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "三分支读懂量化线性层的全部分岔。",
+  "targetCode": "def linear(x: torch.Tensor, weight: torch.Tensor, bias: Optional[torch.Tensor] = None, scale_fmt: Optional[str] = None) -> torch.Tensor:\n    \"\"\"\n    Applies a linear transformation to the incoming data: y = xA^T + b.\n    This function supports specialized implementations based on quantization\n    and tensor formats.\n\n    Args:\n        x (torch.Tensor): The input tensor.\n        weight (torch.Tensor): The weight tensor. It may be quantized and \n            requires dequantization for certain cases.\n        bias (Optional[torch.Tensor]): The bias tensor to be added. Default is None.\n\n    Returns:\n        torch.Tensor: The result of the linear transformation, which may involve \n        quantization-aware computations depending on the input parameters.\n\n    Notes:\n        - If `weight` is quantized (e.g., `element_size() == 1`), a dequantized version \n          is used for computation.\n        - If `gemm_impl == \"bf16\"`, dequantization and a `bf16` GEMM operation are applied.\n        - For other cases, the function applies quantization to `x` and uses `fp8_gemm` for computation.\n    \"\"\"\n    if weight.element_size() > 1:\n        return F.linear(x, weight, bias)\n    elif gemm_impl == \"bf16\":\n        weight = weight_dequant(weight, weight.scale)\n        return F.linear(x, weight, bias)\n    else:\n        x, scale = act_quant(x, block_size, scale_fmt)\n        y = fp8_gemm(x, scale, weight, weight.scale)\n        if bias is not None:\n            y += bias\n        return y",
+  "encouragement": "真实仓库的手感,拿下!"
+}

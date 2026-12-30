@@ -1,0 +1,27 @@
+{
+  "id": "algo-prime-solutions",
+  "title": "质数与 GCD·六连",
+  "description": "同一批数论问题各敲一遍:质数试除、平方根优化、埃氏筛、线性筛、辗转相除与质因数分解",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 5,
+  "concepts": [
+    "试除法",
+    "sqrt 优化",
+    "埃氏筛",
+    "线性筛",
+    "辗转相除",
+    "质因数分解"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

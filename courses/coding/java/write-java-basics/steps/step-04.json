@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "合并两个有序 ArrayList",
+  "concept": "ArrayList 与双指针归并",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入两个各自升序排列的整数序列 A、B，用 ArrayList 双指针把它们合并成一个新的升序序列（重复值保留）。\n\n**输入格式：** 第一行一个整数 n（0 <= n <= 100000），表示序列 A 的长度；接下来是 n 个整数（相邻整数用空格或换行分隔）；然后是一个整数 m（0 <= m <= 100000），表示序列 B 的长度；接下来是 m 个整数。两个序列各自保证非递减（升序），数值范围 -10^9 到 10^9。当 n 或 m 为 0 时，对应序列没有元素。\n\n**输出格式：** 输出一行：合并后的升序序列，相邻整数之间恰好用一个空格分隔，行首行尾不要有空格。若两个序列都为空（合并结果为空），输出一行 `EMPTY`。\n\n**示例输入：**\n```\n3\n1 4 7\n4\n2 4 6 8\n```\n\n**示例输出：**\n```\n1 2 4 4 6 7 8\n```\n\n**注意：** 文件为 Main.java，主类名必须写 `Main`，入口写 `main` 方法，不要写 `package`。相同数值要保留（如两个 4 都输出）；结果必须升序；一个序列为空时直接输出另一个；两个都为空时输出 EMPTY；数值可能为负数或达到 ±10^9，用 long 读取更稳妥。",
+  "hint": "双指针比较 A、B 当前元素，较小者先放进新 ArrayList，再用循环收尾。",
+  "starter": "",
+  "answer": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        List<Long> a = readList(sc);\n        List<Long> b = readList(sc);\n        List<Long> merged = new ArrayList<>();\n        int i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a.get(i) <= b.get(j)) merged.add(a.get(i++));\n            else merged.add(b.get(j++));\n        }\n        while (i < a.size()) merged.add(a.get(i++));\n        while (j < b.size()) merged.add(b.get(j++));\n        if (merged.isEmpty()) {\n            System.out.println(\"EMPTY\");\n        } else {\n            StringBuilder sb = new StringBuilder();\n            for (int k = 0; k < merged.size(); k++) {\n                if (k > 0) sb.append(' ');\n                sb.append(merged.get(k));\n            }\n            System.out.println(sb);\n        }\n        sc.close();\n    }\n\n    static List<Long> readList(Scanner sc) {\n        int n = sc.nextInt();\n        List<Long> list = new ArrayList<>();\n        for (int i = 0; i < n; i++) list.add(sc.nextLong());\n        return list;\n    }\n}\n",
+  "stdin": "3\n1 4 7\n4\n2 4 6 8\n",
+  "expectedOutput": "1 2 4 4 6 7 8",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n\n3\n1 2 3\n",
+      "expectedOutput": "1 2 3",
+      "note": "A为空"
+    },
+    {
+      "stdin": "3\n1 2 3\n0\n\n",
+      "expectedOutput": "1 2 3",
+      "note": "B为空"
+    },
+    {
+      "stdin": "0\n\n0\n\n",
+      "expectedOutput": "EMPTY",
+      "note": "都为空"
+    },
+    {
+      "stdin": "5\n-5 -1 -1 4 9\n4\n-1 0 4 10\n",
+      "expectedOutput": "-5 -1 -1 -1 0 4 4 9 10",
+      "note": "重复与负数"
+    },
+    {
+      "stdin": "3\n-1000000000 0 1000000000\n2\n-500000000 500000000\n",
+      "expectedOutput": "-1000000000 -500000000 0 500000000 1000000000",
+      "note": "大数边界"
+    }
+  ],
+  "explanation": "**思路**：用 `readList(Scanner)` 把两个序列分别读进 `ArrayList<Long>`，再用双指针归并：`i`、`j` 分别指向 A、B 的开头，比较 `a.get(i)` 与 `b.get(j)`，把较小（相等时取 A，保证稳定）的那个加入 `merged` 并移动对应下标；当一边走完后，用两个 `while` 把另一边剩余元素原样追加。最后空结果输出 `EMPTY`，否则用 `StringBuilder` 以单个空格连接输出。\n\n**边界**：`<=` 让相等的元素按 A 在前、B 在后的顺序保留，不会漏值；任一序列为空时主循环不执行，剩余序列会通过后面的 `while` 完整加入；两个都为空时 `merged.isEmpty()` 为真，输出 `EMPTY`；用 `long` 避免 -10^9 取负等极端值带来的溢出问题。",
+  "encouragement": "双指针归并是排序与合并的地基，写完这题 ArrayList 就熟了！"
+}

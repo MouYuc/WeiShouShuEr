@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "切片:左闭右开",
+  "concept": "切片",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 05 读代码 · 预测输出** — 先预测输出 → 再跟敲 → 运行验证。这一课把学过的规则放进真实代码里,靠纸上运行得出结果。\n\n【切片】s[1:4]、s[:2]、s[3:] 三个切片分别是什么?打印一行什么?",
+  "hint": "切片含起点、不含终点;省略起点从 0 开始,省略终点到末尾。",
+  "targetCode": "s = 'abcdef'\nprint(s[1:4], s[:2], s[3:])",
+  "stdin": "",
+  "expectedOutput": "bcd ab def",
+  "predict": {
+    "answer": "bcd ab def",
+    "reveal": "**逐行解读:**\n- 索引:0=a 1=b 2=c 3=d 4=e 5=f\n- `s[1:4]` → 索引 1、2、3 → **bcd**(不含 4)\n- `s[:2]` → 索引 0、1 → ab\n- `s[3:]` → 索引 3 到末尾 → def\n\n**状态推演:** bcd / ab / def → 打印 bcd ab def"
+  },
+  "encouragement": "切片含头不含尾!"
+}

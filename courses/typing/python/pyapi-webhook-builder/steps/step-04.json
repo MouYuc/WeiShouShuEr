@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "事件去重:幂等投递",
+  "concept": "事件去重",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\nWebhook 至少会投一次,可能**重复投递**——接收方按事件 id 去重(幂等)。\n\n要点:seen 集合 + `processed/duplicate` 双态输出;幂等是分布式投递的第一课。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "seen 集合,幂等的第一课。",
+  "targetCode": "import sys\n\nseen = set()\n\nfor event_id in sys.stdin.read().splitlines():\n    if event_id in seen:\n        print(f\"duplicate: {event_id} (skipped)\")\n    else:\n        seen.add(event_id)\n        print(f\"processed: {event_id}\")",
+  "stdin": "evt-001\nevt-002\nevt-001\nevt-003\n",
+  "expectedOutput": "processed: evt-001\nprocessed: evt-002\nduplicate: evt-001 (skipped)\nprocessed: evt-003",
+  "encouragement": "幂等投递!"
+}

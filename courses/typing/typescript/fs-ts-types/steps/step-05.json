@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "上下文变量：声明合并注册类型",
+  "concept": "声明合并",
+  "difficulty": "advanced",
+  "instruction": "**真实开源项目跟敲 · honojs/hono (MIT) · 面向边缘运行时的轻量 Web 框架**\n源文件：`src/middleware/request-id/index.ts` 第 1–7 行（7 行）\n\n这是 request-id 中间件的入口文件：它从同目录 `request-id.ts` 引入并再导出 `RequestIdVariables`（该类型定义在 `request-id.ts` 第 9–11 行，就是 `{ requestId: string }`），同时用 `declare module '../../context'` 对 Hono 的 Context 模块做模块增强。`interface ContextVariableMap extends RequestIdVariables {}` 通过接口声明合并把 `requestId: string` 注册进上下文变量表，于是 `c.set('requestId', ...)` 与 `c.get('requestId')` 都有类型；空接口体不是偷懒，`extends` 一个类型别名正是标准写法。前两行 `import type` / `export type` 只在类型层存在，运行时会被完全擦除。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "declare module 增强已有接口，空接口体也是在声明合并。",
+  "targetCode": "import type { RequestIdVariables } from './request-id'\nexport type { RequestIdVariables }\nexport { requestId } from './request-id'\n\ndeclare module '../../context' {\n  interface ContextVariableMap extends RequestIdVariables {}\n}",
+  "encouragement": "声明合并：模块扩展的官方姿势。"
+}

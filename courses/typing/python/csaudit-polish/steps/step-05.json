@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.4 命令行开关:verbose 与 quiet",
+  "concept": "命令行开关",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n真实 CLI 都有**输出级别**开关:--verbose 全量明细,--quiet 只要汇总。\n\n要点:第一行输入模拟开关参数,其余行是数据;开关分支只改**输出粒度**,不改计算——开关与逻辑分离。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "开关只改输出粒度,不改计算。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\nflag = lines[0] if lines else '--verbose'\ndata = lines[1:]\n\nif flag == '--quiet':\n    print(f\"scanned {len(data)} courses\")\nelse:\n    for i, row in enumerate(data, start=1):\n        print(f\"{i}: {row}\")\n    print(f\"scanned {len(data)} courses\")",
+  "stdin": "--quiet\na|python\nb|java\n",
+  "expectedOutput": "scanned 2 courses",
+  "encouragement": "开关的分寸感!"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "dsh-todo-plugin-data",
+  "title": "DeepSeek Harness·todo 插件(上):数据与提醒",
+  "description": "『一切皆插件』的最小完整样本:数据契约 types、提醒生成器 reminder 的前半",
+  "language": "typescript",
+  "category": "algorithms",
+  "difficulty": "advanced",
+  "group": "真实项目切片",
+  "groupIndex": 4,
+  "concepts": [
+    "数据契约",
+    "提醒文案",
+    "schema",
+    "常量设计"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

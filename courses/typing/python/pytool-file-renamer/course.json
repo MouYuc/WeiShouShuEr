@@ -1,0 +1,26 @@
+{
+  "id": "pytool-file-renamer",
+  "title": "批量重命名器",
+  "description": "真实小工具 ①:文件批量重命名——扩展名识别、规范化、序号前缀、模式替换与重命名计划",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "文件与数据脚本",
+  "groupIndex": 3,
+  "concepts": [
+    "splitext",
+    "字符串规范化",
+    "zfill 序号",
+    "模式替换",
+    "重命名计划"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

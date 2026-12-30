@@ -1,0 +1,29 @@
+{
+  "id": "fs-ts-types",
+  "title": "全栈实战 · 04 TypeScript 接口层（跟敲）",
+  "description": "跟敲 zod、Hono 与 Fastify 三个真实开源 TypeScript 项目的接口层类型：判别联合、泛型签名、递归 JSON 类型、条件类型与 infer、声明合并、可选配置、请求泛型与类型提供者。纯跟敲课程：逐字符敲出源码原文片段，完成与否由编辑器逐字符校验判定，并记录击键准确度与回退次数。素材来自 colinhacks/zod、honojs/hono、fastify/fastify（均为 MIT 许可证）。",
+  "language": "typescript",
+  "category": "backend",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · TypeScript 接口",
+  "groupIndex": 0,
+  "concepts": [
+    "type 别名",
+    "判别联合",
+    "泛型约束",
+    "声明合并",
+    "接口契约",
+    "类型工具"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "扩展名到目录的映射",
+  "concept": "映射表",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n归档的核心规则:**扩展名进哪个目录**。用映射表声明(images / docs / code),未声明的走 others。\n\n要点:`dict.get(ext, 'others')` 的默认值兜底——新扩展名不用改代码也不丢文件。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "get(ext, 'others') 默认值兜底。",
+  "targetCode": "import sys\nimport os.path\n\nMAPPING = {'.jpg': 'images', '.png': 'images', '.pdf': 'docs', '.docx': 'docs', '.py': 'code'}\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    ext = os.path.splitext(name)[1].lower()\n    print(f\"{name} -> {MAPPING.get(ext, 'others')}/\")",
+  "stdin": "photo.jpg\nreport.pdf\nmain.py\nlogo.png\nnotes.pdf\n",
+  "expectedOutput": "photo.jpg -> images/\nreport.pdf -> docs/\nmain.py -> code/\nlogo.png -> images/\nnotes.pdf -> docs/",
+  "encouragement": "映射规则立住了!"
+}

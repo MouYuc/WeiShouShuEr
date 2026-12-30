@@ -1,0 +1,26 @@
+{
+  "id": "opt-two-pointers",
+  "title": "代码调优 · 03 双指针与滑动窗口",
+  "description": "本课聚焦「让指针只朝一个方向走」带来的性能飞跃：从 O(n²) 的双层枚举，优化到两端夹逼、快慢指针、滑动窗口与归并双指针。每题先读原版代码判断瓶颈复杂度，再动手重写并通过等价用例与大规模计时闸门，最后通过取舍卡理解时间与空间的交换。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "代码调优",
+  "groupIndex": 2,
+  "concepts": [
+    "双指针",
+    "滑动窗口",
+    "快慢指针",
+    "原地操作",
+    "归并"
+  ],
+  "estimatedMinutes": 40,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

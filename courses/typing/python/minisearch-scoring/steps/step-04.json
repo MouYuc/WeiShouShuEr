@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "单词查询:按分数排序",
+  "concept": "打分排序",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n查 `fox`:给每篇含 fox 的文档算 TF-IDF,**按分数降序**输出——搜索引擎第一次「给出排名」。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "分数降序就是搜索结果。",
+  "targetCode": "import sys\nimport math\nfrom collections import Counter, defaultdict\n\nSTOPWORDS = frozenset({'the', 'a', 'an', 'is', 'over'})\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\ntokens_of = {d: [w for w in b.split() if w not in STOPWORDS] for d, b in docs}\ndf = Counter(w for toks in tokens_of.values() for w in set(toks))\nquery = 'fox'\n\nscores = {}\nfor doc_id, toks in tokens_of.items():\n    tf = Counter(toks)\n    if query in tf:\n        scores[doc_id] = tf[query] / len(toks) * math.log(len(docs) / df[query])\n\nfor doc_id, s in sorted(scores.items(), key=lambda t: -t[1]):\n    print(f\"{doc_id}: {s:.3f}\")",
+  "stdin": "",
+  "expectedOutput": "doc1: 0.135\ndoc3: 0.081",
+  "encouragement": "第一次有排名的搜索!"
+}

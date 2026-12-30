@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "URL 校验:scheme 白名单",
+  "concept": "URL 校验",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n外发请求前的安全检查:**scheme 白名单**(只允许 http/https)——堵住 `file://` 与任意协议的注入。\n\n要点:`startswith` 检查 scheme 前缀;分隔符判断避免 `https:/evil` 的单斜杠绕过——安全校验要防绕过。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "scheme 白名单 + 双斜杠校验,防绕过。",
+  "targetCode": "import sys\n\nALLOWED = ('http://', 'https://')\n\nfor url in sys.stdin.read().splitlines():\n    ok = any(url.startswith(p) for p in ALLOWED)\n    print(f\"{'OK' if ok else 'BLOCKED'}: {url}\")",
+  "stdin": "https://api.example.com/v1\nhttp://insecure.example.com\nftp://files.example.com\n",
+  "expectedOutput": "OK: https://api.example.com/v1\nOK: http://insecure.example.com\nBLOCKED: ftp://files.example.com",
+  "encouragement": "安全校验入列!"
+}

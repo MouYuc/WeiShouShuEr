@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "同名冲突:自动改名",
+  "concept": "冲突处理",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n归档大忌:**同名覆盖**。目标目录里已有 `report.pdf`,新来的改名 `report_1.pdf`。\n\n要点:维护 `occupied` 集合模拟目标目录现状;冲突时 `stem_1.ext`、`stem_2.ext` 递增编号——`while name in occupied` 一直找到空位为止。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "occupied 集合 + while 找空位,永不覆盖。",
+  "targetCode": "import sys\nimport os.path\n\nMAPPING = {'.jpg': 'images', '.pdf': 'docs'}\noccupied = {'docs/report.pdf'}\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    stem, ext = os.path.splitext(name)\n    target_dir = MAPPING.get(ext, 'others')\n    candidate = name\n    while f'{target_dir}/{candidate}' in occupied:\n        n = 1\n        while f'{target_dir}/{stem}_{n}{ext}' in occupied:\n            n += 1\n        candidate = f\"{stem}_{n}{ext}\"\n    occupied.add(f'{target_dir}/{candidate}')\n    print(f\"{name} -> {target_dir}/{candidate}\")",
+  "stdin": "photo.jpg\nreport.pdf\n",
+  "expectedOutput": "photo.jpg -> images/photo.jpg\nreport.pdf -> docs/report_1.pdf",
+  "encouragement": "冲突自动化解!"
+}

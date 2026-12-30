@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "可复现随机:seeded",
+  "concept": "seeded random",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n普通 random 每次结果都不同——**测试与演示需要可复现**。给随机数生成器喂种子,同样输入永远同样输出。\n\n要点:`random.Random(seed)` 实例化独立生成器(不污染全局);`rng.choice(pool)` 逐字符选取。真实产品里 seed 来自系统熵,这里来自输入——**可测试性设计的经典手法**。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "random.Random(seed) 独立实例,可复现。",
+  "targetCode": "import sys\nimport random\n\nLOWER = 'abcdefghijklmnopqrstuvwxyz'\nUPPER = LOWER.upper()\nDIGITS = '0123456789'\nSYMBOLS = '!@#$%'\npool = LOWER + UPPER + DIGITS + SYMBOLS\n\nseed = int(sys.stdin.read().strip())\nrng = random.Random(seed)\npassword = ''.join(rng.choice(pool) for _ in range(12))\nprint(password)",
+  "stdin": "42\n",
+  "expectedOutput": "odJFCrnl2edl",
+  "encouragement": "随机也可复现!(同样输入永远同样输出——再跑一遍试试)"
+}

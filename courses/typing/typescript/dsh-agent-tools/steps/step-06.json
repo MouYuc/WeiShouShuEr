@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "工具策略:注册表查证与拒绝",
+  "concept": "工具策略",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/tools/src/batch.ts` 第 91–110 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\npipeline.ts 的 ToolExecutionSource 契约:registry 负责解析定义,未定义即 UNKNOWN_TOOL;抛错只失败**那一个调用**——错误隔离的粒度写进了契约注释。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "pipeline.ts 的 ToolExecutionSource 契约:registry 负责解析定义,未定义即 UN",
+  "targetCode": "    }\n    return settlement.result(concluded)\n  } catch (error: unknown) {\n    throw new ToolBatchExecutionError(error, settlement.result())\n  }\n}\n\n/** Parse model arguments, preserving invalid JSON as text and mapping empty input to `{}`. */\nfunction parseArguments(raw: string): unknown {\n  try {\n    return raw ? JSON.parse(raw) : {}\n  } catch (_error: unknown) {\n    // Preserve malformed model input for tool-owned argument diagnostics.\n    return raw\n  }\n}\n\n/**\n * Run one exclusive barrier or parallel pool. Later calls are reclassified\n * before start; an exclusive reclassification waits for the current pool to",
+  "encouragement": "真实仓库的手感,拿下!"
+}

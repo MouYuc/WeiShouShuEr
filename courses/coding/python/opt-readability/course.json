@@ -1,0 +1,27 @@
+{
+  "id": "opt-readability",
+  "title": "代码调优 · 07 可读性重构",
+  "description": "本课不拼运行速度，而是把「能跑但难读」的代码改造成可维护的代码：消灭魔法数、拆掉嵌套金字塔、消除重复代码、拆解过长函数、删除布尔标志、破解晦涩单行。每题先读懂原版、回答瓶颈判断，再按明确的重构要求改写，提交后跑等价用例并用静态规则检查重构是否到位。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "basic",
+  "group": "代码调优",
+  "groupIndex": 6,
+  "concepts": [
+    "具名常量",
+    "卫语句",
+    "提取函数",
+    "函数拆解",
+    "直接条件",
+    "解包与命名"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

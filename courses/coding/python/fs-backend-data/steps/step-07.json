@@ -1,0 +1,87 @@
+{
+  "type": "review",
+  "title": "SQL 注入：字符串拼接查询",
+  "concept": "SQL 注入",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 从 stdin 第一行读入一个 email 字符串，在内存 sqlite3 的 `users` 表（固定三条种子用户 alice@example.com / bob@example.com / carol@example.com）中按邮箱精确查找。找到时每行输出 `FOUND <id> <email> <full_name>`，找不到输出 `NOT_FOUND`。email 可能包含单引号、空格甚至 SQL 片段，都应被当作普通字符串对待。\n\n**现状：** AI 给出的实现用 f-string 把用户输入直接拼进 SQL 语句：输入 `' OR '1'='1` 或 `alice@example.com' --` 会绕过邮箱匹配，把不该返回的用户查出来；含单引号的邮箱还会让 sqlite 报语法错误崩溃。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：先跑隐藏用例，再检查修复规则。\n\n**修复要求：**\n1. 把 `find_user` 改成参数化查询：SQL 文本里保留 `WHERE email = ?` 占位符，把 `email` 作为参数传给 `conn.execute(sql, (email,))`，不要把它拼进 SQL。\n2. 禁止使用 f-string、`%` 格式化或 `+` 拼接 SQL 语句。\n3. 输出格式保持不变。",
+  "hint": "拼进 SQL 的字符串会被数据库当成语法，而不是数据。",
+  "review": {
+    "source": "AI 生成 · 用 f-string 拼接查询条件（约 36 行）",
+    "code": "import sqlite3\nimport sys\n\nSEED_USERS = [\n    (1, \"alice@example.com\", \"Alice\"),\n    (2, \"bob@example.com\", \"Bob\"),\n    (3, \"carol@example.com\", \"Carol\"),\n]\n\n\ndef find_user(conn, email):\n    return conn.execute(f\"SELECT id, email, full_name FROM users WHERE email = '{email}'\").fetchall()\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    email = lines[0] if lines else \"\"\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, full_name TEXT)\"\n    )\n    conn.executemany(\n        \"INSERT INTO users (id, email, full_name) VALUES (?, ?, ?)\",\n        SEED_USERS,\n    )\n    rows = find_user(conn, email)\n    conn.close()\n    if not rows:\n        print(\"NOT_FOUND\")\n    else:\n        for uid, user_email, full_name in rows:\n            print(f\"FOUND {uid} {user_email} {full_name}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "verdict": "revise",
+    "defectLines": [
+      12
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "import sqlite3\nimport sys\n\nSEED_USERS = [\n    (1, \"alice@example.com\", \"Alice\"),\n    (2, \"bob@example.com\", \"Bob\"),\n    (3, \"carol@example.com\", \"Carol\"),\n]\n\n\ndef find_user(conn, email):\n    return conn.execute(f\"SELECT id, email, full_name FROM users WHERE email = '{email}'\").fetchall()\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    email = lines[0] if lines else \"\"\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, full_name TEXT)\"\n    )\n    conn.executemany(\n        \"INSERT INTO users (id, email, full_name) VALUES (?, ?, ?)\",\n        SEED_USERS,\n    )\n    rows = find_user(conn, email)\n    conn.close()\n    if not rows:\n        print(\"NOT_FOUND\")\n    else:\n        for uid, user_email, full_name in rows:\n            print(f\"FOUND {uid} {user_email} {full_name}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "referenceFix": "import sqlite3\nimport sys\n\nSEED_USERS = [\n    (1, \"alice@example.com\", \"Alice\"),\n    (2, \"bob@example.com\", \"Bob\"),\n    (3, \"carol@example.com\", \"Carol\"),\n]\n\n\ndef find_user(conn, email):\n    return conn.execute(\"SELECT id, email, full_name FROM users WHERE email = ?\", (email,)).fetchall()\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    email = lines[0] if lines else \"\"\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, full_name TEXT)\"\n    )\n    conn.executemany(\n        \"INSERT INTO users (id, email, full_name) VALUES (?, ?, ?)\",\n        SEED_USERS,\n    )\n    rows = find_user(conn, email)\n    conn.close()\n    if not rows:\n        print(\"NOT_FOUND\")\n    else:\n        for uid, user_email, full_name in rows:\n            print(f\"FOUND {uid} {user_email} {full_name}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "alice@example.com\n",
+        "expectedOutput": "FOUND 1 alice@example.com Alice",
+        "note": "正常命中"
+      },
+      {
+        "stdin": "nobody@example.com\n",
+        "expectedOutput": "NOT_FOUND",
+        "note": "正常未命中"
+      },
+      {
+        "stdin": "' OR '1'='1\n",
+        "expectedOutput": "NOT_FOUND",
+        "note": "经典 OR 注入，不能返回所有用户"
+      },
+      {
+        "stdin": "alice@example.com' --\n",
+        "expectedOutput": "NOT_FOUND",
+        "note": "注释符截断后面的引号"
+      },
+      {
+        "stdin": "' UNION SELECT 99, 'evil', 'Mallory' --\n",
+        "expectedOutput": "NOT_FOUND",
+        "note": "UNION 注入伪造用户"
+      },
+      {
+        "stdin": "o'brien@example.com\n",
+        "expectedOutput": "NOT_FOUND",
+        "note": "含单引号的正常邮箱不能崩溃"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "WHERE\\s+email\\s*=\\s*\\?",
+        "message": "find_user 必须用 ? 占位符参数化查询（保留 WHERE email = ?）"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "f[\"'][^\"\\n]*\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\"\\n]*\\{",
+        "message": "禁止用 f-string 把变量拼进 SQL，请改用 ? 占位符参数传值"
+      },
+      {
+        "pattern": "(SELECT|INSERT|UPDATE|DELETE)[^\"\\n]*%\\s*[s(]",
+        "message": "禁止用 % 格式化拼接 SQL，请改用 ? 占位符参数传值"
+      },
+      {
+        "pattern": "(SELECT|INSERT|UPDATE|DELETE)[^\"\\n]*[\"']\\s*\\+[ \\t]*(?![\"'])",
+        "message": "禁止用 + 拼接 SQL，请改用 ? 占位符参数传值"
+      }
+    ],
+    "repro": {
+      "stdin": "' OR '1'='1\n",
+      "expectedOutput": "NOT_FOUND",
+      "note": "注入 payload 应该查不到用户，原代码却返回了全部三条种子数据"
+    },
+    "lesson": "根因：SQL 是「代码」，用户输入是「数据」，字符串拼接让数据变成了代码——这就是 SQL 注入。AI 常这么写是因为按「先把 SQL 拼出来」的直觉逐行翻译。下次让 AI 写数据库查询时直接要求：所有值都用参数占位符（sqlite 用 `?`，作为 `execute` 的第二个参数传入），禁止字符串拼接 SQL。",
+    "explanation": "第 12 行用 f-string 把 email 拼进 SQL 并直接执行这条拼好的语句。修复后同一行改为固定 SQL `SELECT id, email, full_name FROM users WHERE email = ?`，email 通过参数元组 `(email,)` 绑定：单引号、注释符 `--`、`UNION SELECT` 都只会被当成普通值去比较，含单引号的正常邮箱也不会再触发 SQL 语法错误。"
+  },
+  "encouragement": "审查到位！"
+}

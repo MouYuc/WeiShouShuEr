@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "批量入库：海量记录写入数据库",
+  "concept": "事务与批量写入",
+  "difficulty": "intermediate",
+  "instruction": "**代码调优 · 批量入库**\n\n**需求：** 从 stdin 读取成对的整数 `id amount`（可能为空；id 互不重复），把每条记录写入临时 sqlite 数据库文件的 `entries(id INTEGER PRIMARY KEY, amount INTEGER)` 表，再从 `entries` 表读回统计结果，并向 stdout 输出一行 `COUNT <n> SUM <sum>`（n 为写入的记录条数，sum 为所有 amount 之和）；最后删除临时文件。\n\n**现状：** AI 给出了下面的实现——功能正确，但每插入一条记录就立刻提交，在大规模输入上非常慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "commit 意味着把数据刷到磁盘，n 条记录做了几次？",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 36 行）",
+    "code": "import os\nimport sqlite3\nimport sys\nimport tempfile\n\n\ndef main():\n    data = sys.stdin.read().split()\n    pairs = []\n    for i in range(0, len(data) - 1, 2):\n        pairs.append((int(data[i]), int(data[i + 1])))\n    fd, path = tempfile.mkstemp(suffix=\".db\")\n    os.close(fd)\n    try:\n        conn = sqlite3.connect(path)\n        conn.execute(\"CREATE TABLE entries (id INTEGER PRIMARY KEY, amount INTEGER)\")\n        conn.commit()\n        for entry_id, amount in pairs:\n            conn.execute(\n                \"INSERT INTO entries (id, amount) VALUES (?, ?)\",\n                (entry_id, amount),\n            )\n            conn.commit()\n        row = conn.execute(\n            \"SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM entries\"\n        ).fetchone()\n        count, total = row[0], row[1]\n        conn.close()\n    finally:\n        if os.path.exists(path):\n            os.remove(path)\n    print(f\"COUNT {count} SUM {total}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "referenceFix": "import os\nimport sqlite3\nimport sys\nimport tempfile\n\n\ndef main():\n    data = sys.stdin.read().split()\n    pairs = []\n    for i in range(0, len(data) - 1, 2):\n        pairs.append((int(data[i]), int(data[i + 1])))\n    fd, path = tempfile.mkstemp(suffix=\".db\")\n    os.close(fd)\n    try:\n        conn = sqlite3.connect(path)\n        conn.execute(\"CREATE TABLE entries (id INTEGER PRIMARY KEY, amount INTEGER)\")\n        with conn:\n            conn.executemany(\n                \"INSERT INTO entries (id, amount) VALUES (?, ?)\", pairs\n            )\n        row = conn.execute(\n            \"SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM entries\"\n        ).fetchone()\n        count, total = row[0], row[1]\n        conn.close()\n    finally:\n        if os.path.exists(path):\n            os.remove(path)\n    print(f\"COUNT {count} SUM {total}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "1 10\n2 20\n3 30\n",
+        "expectedOutput": "COUNT 3 SUM 60",
+        "note": "三条普通记录"
+      },
+      {
+        "stdin": "",
+        "expectedOutput": "COUNT 0 SUM 0",
+        "note": "空输入：0 条、和为 0"
+      },
+      {
+        "stdin": "5 -7\n",
+        "expectedOutput": "COUNT 1 SUM -7",
+        "note": "单条负数"
+      },
+      {
+        "stdin": "1 100\n2 -50\n3 -50\n4 0\n",
+        "expectedOutput": "COUNT 4 SUM 0",
+        "note": "正负抵消与 0"
+      },
+      {
+        "stdin": "10 5\n20 5\n30 5\n40 5\n50 5\n",
+        "expectedOutput": "COUNT 5 SUM 25",
+        "note": "五条相同金额"
+      }
+    ],
+    "benchmark": {
+      "stdin": "1 1\n2 2\n3 3\n4 4\n5 5\n6 6\n7 7\n8 8\n9 9\n10 10\n11 11\n12 12\n13 13\n14 14\n15 15\n16 16\n17 17\n18 18\n19 19\n20 20\n21 21\n22 22\n23 23\n24 24\n25 25\n26 26\n27 27\n28 28\n29 29\n30 30\n31 31\n32 32\n33 33\n34 34\n35 35\n36 36\n37 37\n38 38\n39 39\n40 40\n41 41\n42 42\n43 43\n44 44\n45 45\n46 46\n47 47\n48 48\n49 49\n50 50\n51 51\n52 52\n53 53\n54 54\n55 55\n56 56\n57 57\n58 58\n59 59\n60 60\n61 61\n62 62\n63 63\n64 64\n65 65\n66 66\n67 67\n68 68\n69 69\n70 70\n71 71\n72 72\n73 73\n74 74\n75 75\n76 76\n77 77\n78 78\n79 79\n80 80\n81 81\n82 82\n83 83\n84 84\n85 85\n86 86\n87 87\n88 88\n89 89\n90 90\n91 91\n92 92\n93 93\n94 94\n95 95\n96 96\n97 97\n98 1\n99 2\n100 3\n101 4\n102 5\n103 6\n104 7\n105 8\n106 9\n107 10\n108 11\n109 12\n110 13\n111 14\n112 15\n113 16\n114 17\n115 18\n116 19\n117 20\n118 21\n119 22\n120 23\n121 24\n122 25\n123 26\n124 27\n125 28\n126 29\n127 30\n128 31\n129 32\n130 33\n131 34\n132 35\n133 36\n134 37\n135 38\n136 39\n137 40\n138 41\n139 42\n140 43\n141 44\n142 45\n143 46\n144 47\n145 48\n146 49\n147 50\n148 51\n149 52\n150 53\n151 54\n152 55\n153 56\n154 57\n155 58\n156 59\n157 60\n158 61\n159 62\n160 63\n161 64\n162 65\n163 66\n164 67\n165 68\n166 69\n167 70\n168 71\n169 72\n170 73\n171 74\n172 75\n173 76\n174 77\n175 78\n176 79\n177 80\n178 81\n179 82\n180 83\n181 84\n182 85\n183 86\n184 87\n185 88\n186 89\n187 90\n188 91\n189 92\n190 93\n191 94\n192 95\n193 96\n194 97\n195 1\n196 2\n197 3\n198 4\n199 5\n200 6\n201 7\n202 8\n203 9\n204 10\n205 11\n206 12\n207 13\n208 14\n209 15\n210 16\n211 17\n212 18\n213 19\n214 20\n215 21\n216 22\n217 23\n218 24\n219 25\n220 26\n221 27\n222 28\n223 29\n224 30\n225 31\n226 32\n227 33\n228 34\n229 35\n230 36\n231 37\n232 38\n233 39\n234 40\n235 41\n236 42\n237 43\n238 44\n239 45\n240 46\n241 47\n242 48\n243 49\n244 50\n245 51\n246 52\n247 53\n248 54\n249 55\n250 56\n251 57\n252 58\n253 59\n254 60\n255 61\n256 62\n257 63\n258 64\n259 65\n260 66\n261 67\n262 68\n263 69\n264 70\n265 71\n266 72\n267 73\n268 74\n269 75\n270 76\n",
+      "note": "n = 270 条记录，逐条提交需要 270 次 fsync"
+    },
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版逐条 INSERT 后立刻 commit。大规模输入下，主要瓶颈是什么？",
+      "options": [
+        "每条 INSERT 后 commit 触发一次落盘（fsync）",
+        "INSERT 语句本身的 SQL 解析速度",
+        "Python 循环与 stdin 解析的开销",
+        "临时 sqlite 数据库建表太慢"
+      ],
+      "answer": "每条 INSERT 后 commit 触发一次落盘（fsync）"
+    },
+    "complexity": {
+      "timeBefore": "O(n) 次事务提交（每条一次 fsync）",
+      "timeAfter": "O(1) 次提交 + O(n) 条插入",
+      "spaceBefore": "O(n)（把输入读入内存）",
+      "spaceAfter": "O(n)（仍需在内存中暂存待插入记录）"
+    },
+    "lesson": "事务 = 原子性 + 一次落盘。逐条 commit 把批量写入变成了 n 次磁盘同步，耗时主要花在等待 fsync 上，而不是 INSERT 本身。AI 常逐条 commit 是因为按「单条增删改查」的模板逐行翻译，没有区分交互式单条写入与批量导入。下次让 AI 写批量写入时明确要求：把整批操作放进一个事务（`with conn:`），用 `executemany` 一次提交，只在结束时 commit 一次；同时保留临时文件/连接在 finally 中清理。",
+    "explanation": "原版在 for 循环里对每条记录调用 `conn.execute(...)` + `conn.commit()`，每条记录都触发一次事务提交和磁盘同步。参考解做了两处改动：① 把逐条 `execute` 换成一次 `conn.executemany(\"INSERT INTO entries (id, amount) VALUES (?, ?)\", pairs)`，并用 `with conn:` 把整批插入包进单个事务，退出时才提交（失败时自动回滚）；② 用一条 `SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM entries` 从表里读回统计结果（原版与参考解都从表里读，跳过 sqlite 直接算输出无法通过）。临时数据库文件仍由 `tempfile.mkstemp` 创建并在 `finally` 中删除。"
+  },
+  "encouragement": "批量写入就该只提交一次！"
+}

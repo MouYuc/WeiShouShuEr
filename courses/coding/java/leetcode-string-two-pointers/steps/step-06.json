@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "字符串相加",
+  "concept": "字符串",
+  "difficulty": "intermediate",
+  "instruction": "给定两个字符串形式的非负整数 `num1` 和 `num2`，计算它们的和并以字符串形式返回。不能直接把字符串转成整数（那样会溢出）。\n\n输入格式：第一行是 `num1`，第二行是 `num2`。\n输出格式：两数之和的字符串。\n\n示例输入：\n```\n456\n77\n```\n示例输出：\n```\n533\n```\n\n提示：从两个字符串的末尾开始逐位相加，用 `carry` 记录进位，最后如果还有进位要补一位。",
+  "hint": "力扣题号：415。校验关键词：`carry`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String num1 = br.readLine();\n        String num2 = br.readLine();\n        if (num1 == null) num1 = \"\";\n        if (num2 == null) num2 = \"\";\n\n        // TODO: 从末尾逐位相加，用 carry 处理进位\n        System.out.println(\"0\");\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String num1 = br.readLine();\n        String num2 = br.readLine();\n        if (num1 == null) num1 = \"\";\n        if (num2 == null) num2 = \"\";\n\n        int i = num1.length() - 1, j = num2.length() - 1, carry = 0;\n        StringBuilder sb = new StringBuilder();\n        while (i >= 0 || j >= 0 || carry != 0) {\n            int a = i >= 0 ? num1.charAt(i) - '0' : 0;\n            int b = j >= 0 ? num2.charAt(j) - '0' : 0;\n            int total = a + b + carry;\n            sb.append((char) ('0' + total % 10));\n            carry = total / 10;\n            i--;\n            j--;\n        }\n        System.out.println(sb.reverse().toString());\n    }\n}",
+  "expectedOutput": "533",
+  "stdin": "456\n77\n",
+  "validation": {
+    "type": "contains",
+    "value": "carry"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

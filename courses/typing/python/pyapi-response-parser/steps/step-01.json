@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "状态分流:code != 0",
+  "concept": "状态分流",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\nAPI 响应的第一道门:**状态码分流**。code==0 走数据分支,否则把 message 带出来。\n\n要点:`rec.get('code')` 判定;成功/失败两条输出路径——真实客户端的第一层 if 永远是它。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "code==0 是全球 API 的通用暗号。",
+  "targetCode": "import sys\nimport json\n\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    if rec.get('code') == 0:\n        print(f\"OK: {rec['data']['total']} records\")\n    else:\n        print(f\"ERROR {rec['code']}: {rec.get('message', 'unknown')}\")",
+  "stdin": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}], \"total\": 2, \"page\": 1, \"pages\": 1}}\n{\"code\": 401, \"message\": \"token expired\"}\n{\"code\": 0, \"data\": {\"items\": [], \"total\": 0, \"page\": 1, \"pages\": 1}}\n{\"code\": 0, \"data\": {\"items\": [{\"id\": 3, \"name\": \"gamma\"}], \"total\": 9, \"page\": 1, \"pages\": 9}}\n",
+  "expectedOutput": "OK: 2 records\nERROR 401: token expired\nOK: 0 records\nOK: 9 records",
+  "encouragement": "第一道门守住了!"
+}

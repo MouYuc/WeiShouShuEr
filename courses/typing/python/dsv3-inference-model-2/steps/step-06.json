@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Expert:单个专家",
+  "concept": "专家网络",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 601–635 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\nExpert 就是 MLP——MoE 的专家无秘密,秘密全在路由与分发。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "专家 = MLP,仅此而已。",
+  "targetCode": "class Expert(nn.Module):\n    \"\"\"\n    Expert layer for Mixture-of-Experts (MoE) models.\n\n    Attributes:\n        w1 (nn.Module): Linear layer for input-to-hidden transformation.\n        w2 (nn.Module): Linear layer for hidden-to-output transformation.\n        w3 (nn.Module): Additional linear layer for feature transformation.\n    \"\"\"\n    def __init__(self, dim: int, inter_dim: int):\n        \"\"\"\n        Initializes the Expert layer.\n\n        Args:\n            dim (int): Input and output dimensionality.\n            inter_dim (int): Hidden layer dimensionality.\n        \"\"\"\n        super().__init__()\n        self.w1 = Linear(dim, inter_dim)\n        self.w2 = Linear(inter_dim, dim)\n        self.w3 = Linear(dim, inter_dim)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Forward pass for the Expert layer.\n\n        Args:\n            x (torch.Tensor): Input tensor.\n\n        Returns:\n            torch.Tensor: Output tensor after expert computation.\n        \"\"\"\n        return self.w2(F.silu(self.w1(x)) * self.w3(x))",
+  "encouragement": "真实仓库的手感,拿下!"
+}

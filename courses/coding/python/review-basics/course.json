@@ -1,0 +1,28 @@
+{
+  "id": "review-basics",
+  "title": "AI 代码审查 · 01 先读懂再判断",
+  "description": "AI 代码审查第一课：先逐行读懂 AI 生成的程序，再判断能不能合并。覆盖读懂意图、切片边界、类型陷阱、需求做反、性能隐患与 eval 安全风险。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "beginner",
+  "group": "AI 代码审查",
+  "groupIndex": 0,
+  "concepts": [
+    "审查四问",
+    "读懂意图",
+    "切片边界",
+    "类型陷阱",
+    "需求误解",
+    "性能意识",
+    "eval 风险"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

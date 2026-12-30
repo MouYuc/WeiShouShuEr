@@ -1,0 +1,26 @@
+{
+  "id": "minisearch-query",
+  "title": "minisearch ④ 查询语法",
+  "description": "迷你搜索引擎第 4 阶段:AND/OR/NOT 集合运算、短语匹配、组合查询与统一查询入口",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "advanced",
+  "group": "真实项目连载",
+  "groupIndex": 7,
+  "concepts": [
+    "AND 交集",
+    "OR 并集",
+    "NOT 差集",
+    "短语匹配",
+    "查询管道"
+  ],
+  "estimatedMinutes": 24,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

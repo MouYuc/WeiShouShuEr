@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "CI 步骤:起依赖服务 → 迁移 → 跑测试",
+  "concept": "GitHub Actions · 服务与测试",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`.github/workflows/test-backend.yml` 第 28–40 行（13 行）\n\n集成测试的标准三步：先 `docker compose up -d --wait db mailpit` 把依赖服务拉起来并等健康；再跑 `scripts/prestart.sh` 做数据库迁移；最后跑测试脚本。结束后 `docker compose down -v` 清理环境。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`--wait` 会等到健康检查通过才返回；`working-directory: backend` 只在后端目录执行该步。",
+  "targetCode": "      - name: Install uv\n        uses: astral-sh/setup-uv@v10.4.0\n        with:\n          version: \"latest-known\"\n      - run: docker compose down -v --remove-orphans\n      - run: docker compose up -d --wait db mailpit\n      - name: Migrate DB\n        run: uv run bash scripts/prestart.sh\n        working-directory: backend\n      - name: Run tests\n        run: uv run bash scripts/tests-start.sh \"Coverage for ${{ github.sha }}\"\n        working-directory: backend\n      - run: docker compose down -v --remove-orphans",
+  "encouragement": "起服务、迁移、测试、清理——完整闭环。"
+}

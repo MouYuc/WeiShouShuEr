@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "字符频次排行",
+  "concept": "字典计数 / 自定义排序",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定一个只由小写英文字母组成的字符串 `s`，统计每个出现过的字母的出现次数并排序：出现次数多的排在前面；出现次数相同时，字母字典序小的排在前面。\n\n**输入格式：** 一行字符串 `s`，长度 `1 <= len(s) <= 100000`，只包含小写英文字母 `a`-`z`，不含空格。\n\n**输出格式：** 每个出现过的字母输出一行，格式为 `字母 次数`（字母与整数之间恰好一个空格），按上述排序规则从上到下输出；没有出现过的字母不输出。\n\n**示例输入：**\n```\nbanana\n```\n\n**示例输出：**\n```\na 3\nn 2\nb 1\n```\n\n**注意/约束：**\n- 统计的是字母出现总次数，不是连续段长度；例如 `aaa` 中 `a` 出现 3 次。\n- 出现次数相同时必须按字母 `a` 到 `z` 的顺序，不能依赖字典或集合的遍历顺序。\n- 只有出现过的字母才输出，每个字母只输出一行；输出全部为 ASCII，行尾不要有空格。",
+  "hint": "先用字典统计次数，再按 (-次数, 字母) 排序",
+  "starter": "",
+  "answer": "import sys\n\ns = sys.stdin.read().strip()\n\ncounts = {}\nfor ch in s:\n    counts[ch] = counts.get(ch, 0) + 1\n\nitems = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\nfor ch, cnt in items:\n    print(ch, cnt)\n",
+  "stdin": "banana\n",
+  "expectedOutput": "a 3\nn 2\nb 1",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "z\n",
+      "expectedOutput": "z 1",
+      "note": "单个字母"
+    },
+    {
+      "stdin": "aaaaa\n",
+      "expectedOutput": "a 5",
+      "note": "全部相同字母"
+    },
+    {
+      "stdin": "dcba\n",
+      "expectedOutput": "a 1\nb 1\nc 1\nd 1",
+      "note": "全部出现一次并列"
+    },
+    {
+      "stdin": "aabbccd\n",
+      "expectedOutput": "a 2\nb 2\nc 2\nd 1",
+      "note": "多次并列取字母序"
+    },
+    {
+      "stdin": "mississippi\n",
+      "expectedOutput": "i 4\ns 4\np 2\nm 1",
+      "note": "多档次数与并列"
+    }
+  ],
+  "explanation": "**思路**：先用字典统计每个字母的次数，再把 `(字母, 次数)` 按排序键 `(-次数, 字母)` 排序；`-次数` 让次数多的排在前面，次数相同时比较字母本身。\n\n**边界**：全部字母出现次数相同时严格按 `a` 到 `z` 输出；只有一个字母的输入也要输出 `z 1` 这样的结果；必须用排序而不是依赖字典遍历顺序。",
+  "encouragement": "字典加自定义排序，这是数据处理的黄金组合。"
+}

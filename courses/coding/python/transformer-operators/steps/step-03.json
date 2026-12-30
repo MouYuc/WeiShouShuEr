@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "缩放点积注意力（单头）",
+  "concept": "注意力",
+  "difficulty": "intermediate",
+  "instruction": "**缩放点积注意力**是 Transformer 的灵魂：`Attention(Q, K, V) = softmax(QKᵀ / √d) · V`。这里做一个单 query 的最小版本：给定 query 向量 `q`、一组 key 向量和对应的 value 向量，输出注意力加权和。\n\n输入格式：\n第一行是维度 `d`；\n第二行是 `q` 的 `d` 个浮点数；\n第三行是 key/value 的组数 `n`；\n接下来 `n` 行，每行 `2d` 个浮点数：前 `d` 个是 key `k_j`，后 `d` 个是 value `v_j`。\n\n输出格式：输出向量 `out`，每个分量保留 4 位小数，空格分隔。\n\n示例输入：\n```\n2\n1 0\n2\n1 0 1 2\n0 1 3 4\n```\n示例输出：\n```\n1.6605 2.6605\n```\n计算过程：`q·k₁ = 1`，`q·k₂ = 0`，除以 `√2` 得分数 `[0.7071, 0]`，softmax 后权重约 `[0.6698, 0.3302]`，再对 value 加权求和。\n\n为了让答案在本机直接可运行，我们用纯标准库 Python（只用 `math`）实现算子的数学逻辑，不依赖 torch。\n\n提示：三步走——(1) 用变量 `scale = 1 / sqrt(d)` 计算缩放；(2) 对每个 key 算点积并除以 `scale` 得分数，做稳定 softmax 得权重；(3) 权重对 value 加权求和。多头注意力只是把这流程并行跑 `h` 份再拼接。",
+  "hint": "对应 Attention(Q,K,V) = softmax(QKᵀ/√d)V。校验关键词：`scale`，代码里要出现它。",
+  "starter": "import sys\nimport math\n\n\ndef attention(q, keys, values):\n    # TODO: 缩放点积 + 稳定 softmax + 加权求和\n    return [0.0] * len(q)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    d = int(lines[0])\n    q = [float(v) for v in lines[1].split()]\n    n = int(lines[2])\n    keys = []\n    values = []\n    for j in range(n):\n        parts = [float(v) for v in lines[3 + j].split()]\n        keys.append(parts[:d])\n        values.append(parts[d:])\n    out = attention(q, keys, values)\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nimport math\n\n\ndef attention(q, keys, values):\n    d = len(q)\n    scale = 1.0 / math.sqrt(d)\n    scores = [scale * sum(q[i] * k[i] for i in range(d)) for k in keys]\n    m = max(scores)\n    exps = [math.exp(s - m) for s in scores]\n    total = sum(exps)\n    weights = [e / total for e in exps]\n    out = [sum(weights[j] * values[j][i] for j in range(len(keys))) for i in range(d)]\n    return out\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    d = int(lines[0])\n    q = [float(v) for v in lines[1].split()]\n    n = int(lines[2])\n    keys = []\n    values = []\n    for j in range(n):\n        parts = [float(v) for v in lines[3 + j].split()]\n        keys.append(parts[:d])\n        values.append(parts[d:])\n    out = attention(q, keys, values)\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "1.6605 2.6605",
+  "stdin": "2\n1 0\n2\n1 0 1 2\n0 1 3 4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "scale"
+    ]
+  },
+  "encouragement": "注意力的灵魂在 softmax！"
+}

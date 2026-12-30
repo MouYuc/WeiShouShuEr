@@ -1,0 +1,26 @@
+{
+  "id": "algo-stack-solutions",
+  "title": "力扣·栈·多解法",
+  "description": "括号匹配、单调栈、双栈设计、表达式求值——栈系解法的多写法跟敲",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 2,
+  "concepts": [
+    "括号匹配",
+    "单调栈",
+    "辅助栈",
+    "双栈队列",
+    "逆波兰"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

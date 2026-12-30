@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "运行时上下文:三个判别助手",
+  "concept": "类型守卫",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/runtime-context.ts` 第 25–40 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nisOwned / sectionsOf / eventsNewestFirst 三个小函数:类型守卫 + 只读视图 + toReversed() 倒序扫描。注意 `??=` 与 `readonly` 数组的写法。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "toReversed() 不改原数组,倒序扫描的惯用法。",
+  "targetCode": "/** Older runtime-context messages may omit the structured snapshot contributions. */\nfunction sectionsOf(message: UserMessage): readonly ContextSnapshotSection[] | undefined {\n  return message.source.kind === SOURCE && message.source.form === 'snapshot' ? message.source.sections : undefined\n}\n\n/** Committed events from the newest backward; the restore scans stop at the first match. */\nfunction eventsNewestFirst(session: Session): readonly SessionEvent[] {\n  // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.\n  return session.snapshotEvents().toReversed()\n}\n\n/** Tracks the last retained runtime-context snapshot without owning its commit. */\nexport class RuntimeContextProjection {\n  /** `undefined` means no snapshot ever existed; `null` means none is retained. */\n  private retained: { seq: SessionSeq; sections: readonly ContextSnapshotSection[] | undefined } | null | undefined",
+  "encouragement": "真实仓库的手感,拿下!"
+}

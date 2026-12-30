@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "爬楼梯",
+  "concept": "斐波那契",
+  "difficulty": "basic",
+  "instruction": "你在爬一个 `n` 阶的楼梯，每次可以跨 `1` 或 `2` 阶。问有多少种不同的方法可以爬到楼顶？\n\n输入格式：一行一个整数 `n`（`1 <= n <= 45`）。\n输出格式：不同的爬法总数。\n\n示例输入：\n```\n10\n```\n示例输出：\n```\n89\n```\n跨 1 阶 55 种 + 跨 2 阶 34 种 = 89 种。\n\n提示：到第 `n` 阶的最后一步要么从 `n-1` 跨 1 阶，要么从 `n-2` 跨 2 阶，所以 `dp[n] = dp[n-1] + dp[n-2]`。这就是斐波那契数列，注意用 `long` 存大数。",
+  "hint": "力扣题号：70。校验关键词：`dp`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n\n        // TODO: dp[i] 表示到第 i 阶的爬法数，注意用 long\n        System.out.println(0);\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n\n        long[] dp = new long[n + 1];\n        dp[0] = 1;\n        if (n >= 1) dp[1] = 1;\n        for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];\n        System.out.println(dp[n]);\n    }\n}",
+  "expectedOutput": "89",
+  "stdin": "10\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "dp"
+    ]
+  },
+  "encouragement": "状态转移的开门题！"
+}

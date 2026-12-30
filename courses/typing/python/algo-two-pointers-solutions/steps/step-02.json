@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "125 验证回文串 · 首尾夹逼",
+  "concept": "夹逼跳过",
+  "difficulty": "basic",
+  "instruction": "「验证回文串」（力扣 125）：忽略大小写与非字母数字，判断是否回文。\n\n跟敲后自动运行示例：\n```\n输入：\nA man, a plan, a canal: Panama\n输出：\ntrue\n```\n\n**逐行解读：**\n- `s.lower()` — 全部转小写（`str` 方法，链在 read().strip() 后面）\n- `s[left].isalnum()` — 判断是否字母/数字（is alpha numeric 的缩写）\n- 三个分支：左侧非法 → `left += 1`；右侧非法 → `right -= 1`；两边都合法但不等 → 失败\n- `'true' if is_pal else 'false'` — 条件表达式（三目），一行输出两种结果",
+  "hint": "三个分支：左跳、右跳、比较。顺序别乱。",
+  "targetCode": "import sys\n\n# lowercase first, then compare\ns = sys.stdin.read().strip().lower()\n\nleft, right = 0, len(s) - 1\nis_pal = True\nwhile left < right:\n    if not s[left].isalnum():\n        left += 1    # skip punctuation on left\n    elif not s[right].isalnum():\n        right -= 1   # skip punctuation on right\n    elif s[left] != s[right]:\n        is_pal = False\n        break\n    else:\n        left += 1\n        right -= 1\nprint('true' if is_pal else 'false')",
+  "stdin": "A man, a plan, a canal: Panama\n",
+  "expectedOutput": "true",
+  "encouragement": "标点也拦不住你！"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "缺失值填充:city 空值兜底",
+  "concept": "缺失值",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n清洗的另一半:**补全**。city 为空的行填入 unknown——不能因为一个空字段丢掉整行数据。\n\n要点:`or 'unknown'` 的妙处——空字符串是 falsy,`x or default` 一行兜底;空值填充率也统计出来。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "空字符串是 falsy,x or default 一行兜底。",
+  "targetCode": "import sys\n\nfilled = 0\nrows = []\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        continue\n    row_id, name, age, city = line.split(',')\n    if not city.strip():\n        filled += 1\n        city = 'unknown'\n    rows.append(f\"{row_id},{name},{age},{city}\")\n\nfor r in rows:\n    print(r)\nprint(f\"filled {filled} missing cities\")",
+  "stdin": "2,Bob,25,\n3,Carol,28,Beijing\n",
+  "expectedOutput": "2,Bob,25,unknown\n3,Carol,28,Beijing\nfilled 1 missing cities",
+  "encouragement": "空值有去处了!"
+}

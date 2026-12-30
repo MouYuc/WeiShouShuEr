@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "反转文本与字符分类统计",
+  "concept": "getline、reverse 与 cctype 判断",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一行文本，输出两行：第一行是整行文本按字符反转后的结果；第二行分类统计这行文本中大写字母、小写字母、数字字符、其他字符各自出现的次数。本题要求提交单文件 `main.cpp`，使用 C++17 标准，程序必须包含 `main` 函数并以 `return 0;` 正常结束。\n\n**输入格式：** 恰好一行文本，长度 1 到 200 个字符，只包含 ASCII 字符（英文字母、数字、空格和常见英文标点），可能包含空格；行尾有换行符。文本保证非空。\n\n**输出格式：** 共两行。第一行：反转后的整行文本（空格和标点原样保留，行首行尾都不加额外空格）。第二行：四个整数 `upper lower digit other`，依次表示大写字母（A-Z）、小写字母（a-z）、数字（0-9）和其他字符（空格、标点、符号等）的个数，用单个空格分隔。\n\n**示例输入：**\n```\nHello C++ 2026!\n```\n\n**示例输出：**\n```\n!6202 ++C olleH\n2 4 4 5\n```\n\n**注意：** 提交单文件 `main.cpp`，C++17 标准，包含 `main` 函数。必须用 `getline(cin, line)` 读入整行，直接用 `cin >>` 会在第一个空格处停下。反转的是整行字符（包含空格），不是只反转单词顺序。空格算作“其他字符”；统计字符类别时建议把字符转成 `unsigned char` 再传给 `isupper`、`islower`、`isdigit`。只输出规定的两行，不要输出提示语。",
+  "hint": "getline 读整行，reverse 反转，用 cctype 分四类计数",
+  "starter": "",
+  "answer": "#include <algorithm>\n#include <cctype>\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    string line;\n    getline(cin, line);\n\n    string rev = line;\n    reverse(rev.begin(), rev.end());\n    cout << rev << \"\\n\";\n\n    int upper = 0, lower = 0, digit = 0, other = 0;\n    for (unsigned char c : line) {\n        if (isupper(c)) ++upper;\n        else if (islower(c)) ++lower;\n        else if (isdigit(c)) ++digit;\n        else ++other;\n    }\n    cout << upper << \" \" << lower << \" \" << digit << \" \" << other << \"\\n\";\n    return 0;\n}\n",
+  "stdin": "Hello C++ 2026!\n",
+  "expectedOutput": "!6202 ++C olleH\n2 4 4 5",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "A\n",
+      "expectedOutput": "A\n1 0 0 0",
+      "note": "单字符"
+    },
+    {
+      "stdin": "12345\n",
+      "expectedOutput": "54321\n0 0 5 0",
+      "note": "全为数字"
+    },
+    {
+      "stdin": "Ab2bA\n",
+      "expectedOutput": "Ab2bA\n2 2 1 0",
+      "note": "大小写与数字"
+    },
+    {
+      "stdin": "Hi, C++17!\n",
+      "expectedOutput": "!71++C ,iH\n2 1 2 5",
+      "note": "含空格标点"
+    },
+    {
+      "stdin": "a b  c\n",
+      "expectedOutput": "c  b a\n0 3 0 3",
+      "note": "多个空格保留"
+    },
+    {
+      "stdin": "Zz09!?\n",
+      "expectedOutput": "?!90zZ\n1 1 2 2",
+      "note": "四类字符都有"
+    }
+  ],
+  "explanation": "**思路**：用 `getline(cin, line)` 一次读入整行（包含空格）；把 `line` 复制一份到 `rev`，用 `reverse(rev.begin(), rev.end())` 原地反转并输出。再遍历原字符串，借助 `<cctype>` 中的 `isupper` / `islower` / `isdigit` 把每个字符分到四类之一，其余归入 `other`。\n\n**边界**：`cin >>` 遇到空格会截断，整行输入必须用 `getline`；遍历时用 `unsigned char` 接收字符，保证传给 cctype 函数的值在合法范围内；空格和标点都算 `other`；连续多个空格在反转后位置会变化，但空格总数不变；题目保证文本非空。",
+  "encouragement": "string 与 cctype 配合得不错，进入容器阶段！"
+}

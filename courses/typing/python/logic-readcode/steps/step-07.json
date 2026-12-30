@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "字符串方法返回新值",
+  "concept": "字符串方法",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 05 读代码 · 预测输出** — 先预测输出 → 再跟敲 → 运行验证。这一课把学过的规则放进真实代码里,靠纸上运行得出结果。\n\n【方法返回新字符串】upper() 会改变 s 本身吗?第二行 join 的结果是什么?",
+  "hint": "字符串的方法都返回新值,不会修改原字符串。",
+  "targetCode": "s = 'hello'\nprint(s.upper(), s)\nprint('-'.join(s[:3]))",
+  "stdin": "",
+  "expectedOutput": "HELLO hello\nh-e-l",
+  "predict": {
+    "answer": "HELLO hello\nh-e-l",
+    "reveal": "**逐行解读:**\n- `s.upper()` 返回新字符串 'HELLO',s 本身仍是 'hello'\n- `s[:3]` → 'hel';`'-'.join('hel')` 把每个字符用 '-' 串起来 → 'h-e-l'\n\n**状态推演:** 打印 HELLO hello → join → h-e-l"
+  },
+  "encouragement": "字符串不可变,方法都返回新值!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "查重 → set 边遍历边判断",
+  "concept": "查重",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:找出第一个重复出现的数】seen 记录见过的数。打印什么?",
+  "hint": "先判断在不在 seen,再把当前数加进去。",
+  "targetCode": "nums = [1, 2, 3, 2]\nseen = set()\nfor n in nums:\n    if n in seen:\n        print('dup', n)\n    seen.add(n)",
+  "stdin": "",
+  "expectedOutput": "dup 2",
+  "predict": {
+    "answer": "dup 2",
+    "reveal": "**逐行解读:**\n- 1、2、3 依次加入 seen,都不在 seen 里\n- 第二个 2:`2 in seen` 为真 → 打印 dup 2;随后 add 一次(无影响)\n- 用 set 判断「在不在」是 O(1),比用列表逐个找快得多(第 3 阶调优会展开)\n\n**状态推演:** seen: {1} → {1,2} → {1,2,3} → 2 命中 → dup 2"
+  },
+  "encouragement": "边遍历边记到 set 里,查重 O(1)!"
+}

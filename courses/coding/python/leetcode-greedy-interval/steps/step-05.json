@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "用最少数量的箭引爆气球",
+  "concept": "重叠计数",
+  "difficulty": "intermediate",
+  "instruction": "在 XY 平面上有 `n` 个气球，第 `i` 个气球占据水平区间 `[start_i, end_i]`。一支箭从 x 轴竖直向上射出，若 `start_i <= x <= end_i` 则气球 `i` 被引爆。求引爆**所有**气球所需的最少箭数。\n\n输入格式：第一行是气球数 `n`；接下来 `n` 行，每行两个整数 `start end`。\n输出格式：最少箭数。\n\n示例输入：\n```\n4\n10 16\n2 8\n1 6\n7 12\n```\n示例输出：\n```\n2\n```\n一支箭射 `x = 6`（引爆 `[1,6] [2,8]`），另一支射 `x = 12`（引爆 `[7,12] [10,16]`）。\n\n提示：按**右端点**排序，维护当前箭的位置 `cur_end`：若新气球的 `start > cur_end`，必须再来一支箭（`arrows += 1`）并把 `cur_end` 更新为它的右端点；否则当前这支箭就能带上它。",
+  "hint": "力扣题号：452。校验关键词：`arrows`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    balloons = [list(map(int, lines[i + 1].split())) for i in range(n)]\n\n    # TODO: 按右端点排序，维护当前箭的位置 cur_end\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    balloons = [list(map(int, lines[i + 1].split())) for i in range(n)]\n\n    balloons.sort(key=lambda p: p[1])\n    arrows = 0\n    cur_end = None\n    for s, e in balloons:\n        if cur_end is None or s > cur_end:\n            arrows += 1\n            cur_end = e\n    print(arrows)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "2",
+  "stdin": "4\n10 16\n2 8\n1 6\n7 12\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "arrows"
+    ]
+  },
+  "encouragement": "一支箭穿一串！"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "最长递增子序列",
+  "concept": "子序列 DP",
+  "difficulty": "intermediate",
+  "instruction": "给定一个整数数组 `nums`，找出其中**最长严格递增子序列**（LIS）的长度。子序列可以跳着选，但必须保持下标顺序，不要求连续。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个整数。\n输出格式：最长递增子序列的长度。\n\n示例输入：\n```\n8\n10 9 2 5 3 7 101 18\n```\n示例输出：\n```\n4\n```\n最长递增子序列之一是 `[2, 3, 7, 101]`。\n\n提示：`dp[i]` 表示「以 `nums[i]` 结尾」的最长递增子序列长度，初始全为 `1`。对每个 `i`，扫一遍所有 `j < i`：若 `nums[j] < nums[i]`，则 `dp[i] = max(dp[i], dp[j] + 1)`。这是 O(n²) 的经典写法。",
+  "hint": "力扣题号：300。校验关键词：`dp`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    # TODO: dp[i] 表示以 nums[i] 结尾的最长递增子序列长度\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    dp = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if nums[j] < nums[i] and dp[j] + 1 > dp[i]:\n                dp[i] = dp[j] + 1\n    print(max(dp))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "4",
+  "stdin": "8\n10 9 2 5 3 7 101 18\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "dp"
+    ]
+  },
+  "encouragement": "LIS 经典套路！"
+}

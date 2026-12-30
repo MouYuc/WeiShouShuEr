@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "调度循环:逐个分类执行",
+  "concept": "调度循环",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/tools/src/batch.ts` 第 71–90 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nwhile 循环逐个分类:`pipeline.executionMode` 决定每个调用怎么执行。注释强调『先提交再分类,让注册表变化影响未启动的调用』——**时序注释就写在时序敏感点上**。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "while 循环逐个分类:`pipeline.executionMode` 决定每个调用怎么执行",
+  "targetCode": "      },\n    }))\n\n    let next = 0\n    let concluded = false\n    while (next < planned.length) {\n      // Commit before classifying again so registry changes affect unstarted calls.\n      // oxlint-disable-next-line typescript/no-non-null-assertion -- bounded by the loop condition\n      const first = planned[next]!\n      const mode = pipeline.executionMode(first.exec).kind\n      const group = mode === 'parallel' ? planned.slice(next) : [first]\n      const outcome = await runGroup(\n        pipeline, settlement, maxParallelToolCalls ?? DEFAULT_MAX_PARALLEL_TOOL_CALLS, group, mode, signal,\n      )\n      next += outcome.consumed\n      concluded ||= outcome.concluded\n      if (outcome.aborted) {\n        for (const call of planned.slice(next)) settlement.skip(call.block)\n        return settlement.result(concluded)\n      }",
+  "encouragement": "真实仓库的手感,拿下!"
+}

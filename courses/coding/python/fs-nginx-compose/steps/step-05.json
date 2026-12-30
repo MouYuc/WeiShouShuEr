@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Compose 健康检查与启动命令",
+  "concept": "Compose · 健康检查",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0) · 官方维护的 Docker Compose 示例合集**\n源文件：`nginx-wsgi-flask/compose.yaml` 第 13–29 行（17 行）\n\n两段 `healthcheck:` 分别探测反代与后端：`test:` 用 `curl --silent --fail` 请求各自健康检查路径（`localhost:80/health-check` 与 `localhost:8000/flask-health-check`，前者就是 default.conf 里 `location /health-check` 返回 200 的那一段）；`interval: 10s` 每隔 10 秒探一次，`timeout: 10s` 单次探测超时，`retries: 3` 连续失败 3 次才标记 unhealthy。`nginx-proxy` 的 `command: /app/start.sh` 与 `flask-app` 的 `command: gunicorn -w 3 -t 60 -b 0.0.0.0:8000 app:app` 分别指定容器启动命令：3 个 worker、单请求 60 秒超时、监听 0.0.0.0:8000。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "healthcheck 四件套与 command 启动命令。",
+  "targetCode": "    healthcheck:\n      test: [\"CMD-SHELL\", \"curl --silent --fail localhost:80/health-check || exit 1\"]\n      interval: 10s\n      timeout: 10s\n      retries: 3\n    command: /app/start.sh\n  flask-app:\n    build: flask\n    restart: always\n    ports: \n      - '8000:8000'\n    healthcheck:\n      test: [\"CMD-SHELL\", \"curl --silent --fail localhost:8000/flask-health-check || exit 1\"]\n      interval: 10s\n      timeout: 10s\n      retries: 3\n    command: gunicorn -w 3 -t 60 -b 0.0.0.0:8000 app:app",
+  "encouragement": "健康检查 + 启动命令 = 容器能被编排器正确判断与拉起。"
+}

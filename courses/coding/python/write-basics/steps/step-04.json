@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "3 或 5 的倍数之和",
+  "concept": "range 循环与取模",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定非负整数 n，求 1 到 n（包含 n）之间所有是 3 的倍数或是 5 的倍数的整数之和。如果一个数同时是 3 和 5 的倍数（例如 15），只计算一次。\n\n**输入格式：** 只有一行，包含一个整数 n，满足 0 <= n <= 1000000。\n\n**输出格式：** 输出一个整数，即所有这些数之和；没有符合条件的数时输出 0。不要输出千位分隔符或多余文字。\n\n**示例输入：**\n```\n10\n```\n\n**示例输出：**\n```\n33\n```\n\n**注意：** 3 或 5 的倍数包括 3、5、6、9、10 等；15、30 这类同时是两个数的倍数的数只能加一次；n = 0 或 n = 1 时结果为 0。",
+  "hint": "从 1 循环到 n，用取模判断能否被 3 或 5 整除，能就累加。",
+  "starter": "",
+  "answer": "import sys\n\n\ndef main():\n    n = int(sys.stdin.readline())\n    total = 0\n    for x in range(1, n + 1):\n        if x % 3 == 0 or x % 5 == 0:\n            total += x\n    print(total)\n\n\nmain()\n",
+  "stdin": "10\n",
+  "expectedOutput": "33",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "0",
+      "note": "输入为 0"
+    },
+    {
+      "stdin": "1\n",
+      "expectedOutput": "0",
+      "note": "输入为 1"
+    },
+    {
+      "stdin": "15\n",
+      "expectedOutput": "60",
+      "note": "15 只加一次"
+    },
+    {
+      "stdin": "100\n",
+      "expectedOutput": "2418",
+      "note": "百位边界"
+    },
+    {
+      "stdin": "1000000\n",
+      "expectedOutput": "233334166668",
+      "note": "百万上界"
+    }
+  ],
+  "explanation": "**思路**：用 `range(1, n + 1)` 依次检查每个数，`x % 3 == 0 or x % 5 == 0` 成立就加入总和。因为用的是 `or`，一个数即使同时满足两个条件也只会在循环里加一次，15、30 这类公倍数不会被重复计算。\n\n**边界**：n = 0 或 1 时循环不累加，输出 0；n = 10 时是 3 + 5 + 6 + 9 + 10 = 33；n = 1000000 时循环约一百万次，在 Python 里也能很快跑完。",
+  "encouragement": "循环配取模，数学小题轻松搞定！"
+}

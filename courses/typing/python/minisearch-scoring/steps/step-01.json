@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "TF:词频",
+  "concept": "TF",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n进入 **阶段 3 打分**。TF(term frequency)= 词在文档中出现的次数 / 文档词数——频率归一化。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "tf = count / doc_len。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nbody = 'quick fox jumps over the lazy dog quick fox'\ntokens = body.split()\ntf = {w: c / len(tokens) for w, c in Counter(tokens).items()}\n\nfor w in ('quick', 'fox', 'the'):\n    print(f\"{w}: {tf[w]:.3f}\")",
+  "stdin": "",
+  "expectedOutput": "quick: 0.222\nfox: 0.222\nthe: 0.111",
+  "encouragement": "TF 到手!"
+}

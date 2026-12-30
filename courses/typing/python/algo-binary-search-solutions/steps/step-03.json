@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "35 搜索插入位置 · 左边界二分",
+  "concept": "左边界",
+  "difficulty": "basic",
+  "instruction": "「搜索插入位置」（力扣 35）：target 存在返回下标，不存在返回按序插入的位置。\n\n跟敲后自动运行示例：\n```\n输入：\n5\n1 3 5 7 9\n4\n输出：\n2\n```\n\n**逐行解读：**\n- `left, right = 0, len(nums)` — 左闭右开区间\n- `if nums[mid] < target: left = mid + 1` — mid 太小，答案必在右侧\n- `else: right = mid` — mid 可能就是答案，只能收缩到 mid 本身\n- `print(left)` — 循环结束时 `left == right`，指向第一个 `>= target` 的位置，无论存在与否都正确\n\n这段就是「左边界」模板，适合背下来。",
+  "hint": "唯一判定是 `nums[mid] < target`。敲完运行，4 插到下标 2。",
+  "targetCode": "import sys\n\ndata = sys.stdin.read().split()\nnums = list(map(int, data[1:-1]))\ntarget = int(data[-1])\n\n# left-bound: first index >= target\nleft, right = 0, len(nums)\nwhile left < right:\n    mid = (left + right) // 2\n    if nums[mid] < target:\n        left = mid + 1\n    else:\n        right = mid\n# loop ends with left == right: the answer\nprint(left)",
+  "stdin": "5\n1 3 5 7 9\n4\n",
+  "expectedOutput": "2",
+  "encouragement": "左边界模板一步到位！"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "计数没有累计起来",
+  "concept": "局部变量",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【计数没有累计】increment 想做成计数器。两次调用分别打印几?",
+  "hint": "count = 0 在函数里面,每次调用都会重新执行。",
+  "targetCode": "def increment():\n    count = 0\n    count += 1\n    return count\n\nprint(increment())\nprint(increment())",
+  "stdin": "",
+  "expectedOutput": "1\n1",
+  "predict": {
+    "answer": "1\n1",
+    "reveal": "**逐行解读:**\n- 每次调用,函数体从第一行重新开始:`count = 0` 又把计数清掉了\n- 所以两次都返回 1\n- **修复:** 用可变对象当默认参数 / 闭包 nonlocal / 类属性来保存状态\n\n**状态推演:** 调用 1 → 0 → 1;调用 2 → 0 → 1"
+  },
+  "encouragement": "局部变量每次调用都从零开始!"
+}

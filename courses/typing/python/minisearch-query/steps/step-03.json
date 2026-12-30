@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "NOT 查询:集合差",
+  "concept": "NOT",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n**NOT 差集**:排除含某词的文档——`-` 运算符过滤噪音。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "set - set 就是 NOT。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\na, b = 'quick', 'fox'\nresult = index[a] - index[b]\nprint(f\"{a} NOT {b}: {sorted(result)}\")",
+  "stdin": "",
+  "expectedOutput": "quick NOT fox: []",
+  "encouragement": "差集过滤噪音!"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "有效的字母异位词",
+  "concept": "哈希表",
+  "difficulty": "basic",
+  "instruction": "给定两个字符串 `s` 和 `t`，编写一个函数来判断 `t` 是否是 `s` 的字母异位词（由相同字母重新排列得到，且每个字母出现次数相同）。\n\n输入格式：第一行是 `s`，第二行是 `t`。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\nanagram\nnagaram\n```\n示例输出：\n```\ntrue\n```\n\n提示：长度不同直接返回 `false`。Python 用 `Counter` 统计两次并比较；Java 用长度 26 的计数数组，先加后减。",
+  "hint": "力扣题号：242。校验关键词：`count`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        String t = br.readLine();\n        if (s == null) s = \"\";\n        if (t == null) t = \"\";\n\n        // TODO: 用一个长度 26 的计数数组统计两个字符串\n        System.out.println(false);\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        String t = br.readLine();\n        if (s == null) s = \"\";\n        if (t == null) t = \"\";\n\n        if (s.length() != t.length()) {\n            System.out.println(false);\n            return;\n        }\n\n        int[] count = new int[26];\n        for (int i = 0; i < s.length(); i++) {\n            count[s.charAt(i) - 'a']++;\n            count[t.charAt(i) - 'a']--;\n        }\n        for (int c : count) {\n            if (c != 0) {\n                System.out.println(false);\n                return;\n            }\n        }\n        System.out.println(true);\n    }\n}",
+  "expectedOutput": "true",
+  "stdin": "anagram\nnagaram\n",
+  "validation": {
+    "type": "contains",
+    "value": "count"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

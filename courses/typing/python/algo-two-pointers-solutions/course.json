@@ -1,0 +1,25 @@
+{
+  "id": "algo-two-pointers-solutions",
+  "title": "力扣·双指针·多解法",
+  "description": "首尾夹逼、快慢指针、滑动窗口——双指针家族的经典写法逐个跟敲",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 1,
+  "concepts": [
+    "首尾夹逼",
+    "快慢指针",
+    "滑动窗口",
+    "原地交换"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

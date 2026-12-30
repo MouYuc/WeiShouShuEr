@@ -1,0 +1,27 @@
+{
+  "id": "opt-basics",
+  "title": "代码调优 · 01 复杂度与瓶颈定位",
+  "description": "代码调优第一课：面对 AI 给出的「正确但慢」的代码，先跑基准定位瓶颈、判断复杂度，再亲手重写优化版。覆盖 6 个最高频的基础瓶颈：循环内重复计算、线性成员查找、字符串反复拼接、重复排序、找到后不提前退出、以及 O(n²) 双循环。每题以等价用例 + 相对时间闸门（同一台机器上与参考解比耗时）判定。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "basic",
+  "group": "代码调优",
+  "groupIndex": 0,
+  "concepts": [
+    "复杂度分析",
+    "循环不变量",
+    "集合查找",
+    "字符串拼接",
+    "提前退出",
+    "单遍扫描"
+  ],
+  "estimatedMinutes": 30,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

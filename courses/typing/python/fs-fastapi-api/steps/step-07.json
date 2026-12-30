@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "创建 item:owner_id 由服务端注入",
+  "concept": "路由 · 创建资源",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/api/routes/items.py` 第 61–72 行（12 行）\n\n创建资源时，`owner_id` 必须由服务端从 `current_user` 填入，绝不能相信客户端传来的 owner。`Item.model_validate(item_in, update={\"owner_id\": current_user.id})` 一步完成校验并覆盖字段；`add` → `commit` → `refresh` 是拿回数据库生成字段（id、created_at）的标准三步。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "注意参数前的 `*`：后面只能按关键字传参，避免位置参数错位。",
+  "targetCode": "@router.post(\"/\", response_model=ItemPublic)\ndef create_item(\n    *, session: SessionDep, current_user: CurrentUser, item_in: ItemCreate\n) -> Any:\n    \"\"\"\n    Create new item.\n    \"\"\"\n    item = Item.model_validate(item_in, update={\"owner_id\": current_user.id})\n    session.add(item)\n    session.commit()\n    session.refresh(item)\n    return item",
+  "encouragement": "归属由服务端决定。"
+}

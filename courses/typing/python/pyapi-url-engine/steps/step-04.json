@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "URL 重组:base + params",
+  "concept": "URL 重组",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n反向操作:把 base URL 与参数字典**重组**成完整请求 URL——所有 HTTP 客户端库的底层工作。\n\n要点:参数按 key 排序保证 URL 稳定可缓存;`?` 与 `&` 的连接符处理。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "参数排序 + ?/ 连接,URL 重组。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\nbase = lines[0]\nparams = [line.split('=') for line in lines[1:]]\nparams.sort()\n\nif params:\n    qs = '&'.join(f'{k}={v}' for k, v in params)\n    print(f\"{base}?{qs}\")\nelse:\n    print(base)",
+  "stdin": "https://api.example.com/v1/users\nsize=20\npage=2\nsort=name\n",
+  "expectedOutput": "https://api.example.com/v1/users?page=2&size=20&sort=name",
+  "encouragement": "URL 重组成型!"
+}

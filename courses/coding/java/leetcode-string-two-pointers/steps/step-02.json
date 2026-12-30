@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "判断子序列",
+  "concept": "双指针",
+  "difficulty": "basic",
+  "instruction": "给定字符串 `s` 和 `t`，判断 `s` 是否为 `t` 的子序列。子序列是指：通过删除 `t` 中某些字符（也可以不删除）且不改变剩余字符相对位置形成的新字符串。\n\n输入格式：第一行是 `s`，第二行是 `t`。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\nabc\nahbgdc\n```\n示例输出：\n```\ntrue\n```\n`abc` 的 `a`、`b`、`c` 在 `t` 中按顺序出现。\n\n提示：双指针。`i` 指向 `s`，`j` 扫描 `t`，字符相同时 `i` 前进；最后判断 `i` 是否走到了 `s` 的末尾（`len(s)`）。",
+  "hint": "力扣题号：392。校验关键词：`i = 0`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        String t = br.readLine();\n        if (s == null) s = \"\";\n        if (t == null) t = \"\";\n\n        // TODO: 双指针在 t 中按顺序匹配 s\n        System.out.println(false);\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String s = br.readLine();\n        String t = br.readLine();\n        if (s == null) s = \"\";\n        if (t == null) t = \"\";\n\n        int i = 0;\n        for (int j = 0; j < t.length() && i < s.length(); j++) {\n            if (t.charAt(j) == s.charAt(i)) i++;\n        }\n        System.out.println(i == s.length());\n    }\n}",
+  "expectedOutput": "true",
+  "stdin": "abc\nahbgdc\n",
+  "validation": {
+    "type": "contains",
+    "value": "i = 0"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

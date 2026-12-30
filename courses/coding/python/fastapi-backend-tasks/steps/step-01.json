@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "查询参数解析",
+  "concept": "参数解析",
+  "difficulty": "basic",
+  "instruction": "每个 FastAPI 接口的 `page=`、`status=` 参数都来自 **query string 解析**。给你一行原始 query string，把它解析成键值对。\n\n输入格式：一行 query string，形如 `k1=v1&k2=v2`（值可能带 `+` 表示空格、`%XX` 转义）。\n输出格式：按 key 字典序排序的 `k=v` 行（值已解码）。\n\n示例输入：\n```\nstatus=done&price=99&q=a+b&page=2\n```\n示例输出：\n```\npage=2\nprice=99\nq=a b\nstatus=done\n```\n\n为了让答案在本机直接可运行，这里抽取业务**核心逻辑**（`fastapi` 包不参与运行）；它们正是 handler、`Query()` / `Depends` / `Body` 背后真正跑的代码，语义一一对应。\n\n提示：按 `&` 切分，每段用 `partition(\"=\")` 拆出 key 和 value，再用标准库 `urllib.parse.unquote_plus` 解码（它同时处理 `+ → 空格` 和 `%XX`）。函数名建议 `parse_query`，变量命名 `query`。这就是 FastAPI 自动参数注入的底层。",
+  "hint": "对应 FastAPI 的 Query() 参数注入。校验关键词：`query`，代码里要出现它。",
+  "starter": "import sys\nfrom urllib.parse import unquote_plus\n\n\ndef parse_query(qs):\n    # TODO: 按 & 切分，partition(\"=\") 拆键值，unquote_plus 解码\n    return {}\n\n\ndef main():\n    qs = sys.stdin.read().strip()\n    query = parse_query(qs)\n    print(\"\\n\".join(f\"{k}={v}\" for k, v in sorted(query.items())))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nfrom urllib.parse import unquote_plus\n\n\ndef parse_query(qs):\n    query = {}\n    for pair in qs.split(\"&\"):\n        if not pair:\n            continue\n        k, _, v = pair.partition(\"=\")\n        query[unquote_plus(k)] = unquote_plus(v)\n    return query\n\n\ndef main():\n    qs = sys.stdin.read().strip()\n    query = parse_query(qs)\n    print(\"\\n\".join(f\"{k}={v}\" for k, v in sorted(query.items())))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "page=2\nprice=99\nq=a b\nstatus=done",
+  "stdin": "status=done&price=99&q=a+b&page=2\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "query"
+    ]
+  },
+  "encouragement": "query string 拿下！"
+}

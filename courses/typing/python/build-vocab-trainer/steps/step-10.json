@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.0 错题重练(dict 查找)",
+  "concept": "字典与重练",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 错题本只是「看」。**本步增量:** 错的词**再考一遍**,直到教会。\n```\n输入:4 行 CSV + -- 哨兵行 + 第一轮 cloud/apple/apple/night + 重练 river\n输出:\n第一轮 75% + notebook: ['river'] + re-practice: + Q: flowing water + got it!\n```\n\n**逐行解读:**\n- 答题统一走预置流 `ans = next(answers)`,重练也取自同一条流(真实交互版换回 `input()`)\n- `meanings = dict(vocab)` — **元组列表秒变字典**:{'cloud': 'floats in the sky', ...};单词当钥匙\n- `meanings[word]` — 钥匙取值:O(1) 查含义,不用再遍历列表\n- `if wrong:` — 空列表是「假」,有错题才进重练分支\n- 重练循环只遍历 `wrong` 列表:正课与补课分离开\n\n**逻辑点:** 字典 = 「用钥匙找值」的数据结构。哪里需要按名字找东西,哪里就该想到 dict——这是数据结构选型的第一直觉。",
+  "hint": "dict(元组列表) 建字典;meanings[word] 按钥匙取值。",
+  "targetCode": "import random\nimport sys\nrandom.seed(7)\n\ndef load_vocab(lines):\n    vocab = []\n    for line in lines:\n        if not line:\n            continue\n        word, meaning = line.split(',')\n        vocab.append((word, meaning))\n    return vocab\n\ndef quiz(vocab, answers):\n    score = 0\n    wrong = []\n    for card in vocab:\n        print('Q:', card[1])\n        ans = next(answers)\n        if ans == card[0]:\n            score += 1\n            print('correct!')\n        else:\n            wrong.append(card[0])\n            print('wrong, it is', card[0])\n    return score, wrong\n\nlines = sys.stdin.read().splitlines()\nsep = lines.index('--')\nvocab = load_vocab(lines[:sep])\nanswers = iter(lines[sep + 1:])\nrandom.shuffle(vocab)\nscore, wrong = quiz(vocab, answers)\nprint(f'accuracy: {score / len(vocab) * 100:.0f}%')\nprint('notebook:', wrong)\n\nif wrong:\n    print('re-practice:')\n    meanings = dict(vocab)\n    for word in wrong:\n        print('Q:', meanings[word])\n        ans = next(answers)\n        if ans == word:\n            print('got it!')\n        else:\n            print('still wrong:', word)\nelse:\n    print('all correct, bye!')",
+  "stdin": "apple,a round fruit\nriver,flowing water\nnight,time of darkness\ncloud,floats in the sky\n--\ncloud\napple\napple\nnight\nriver\n",
+  "expectedOutput": "Q: floats in the sky\ncorrect!\nQ: flowing water\nwrong, it is river\nQ: a round fruit\ncorrect!\nQ: time of darkness\ncorrect!\naccuracy: 75%\nnotebook: ['river']\nre-practice:\nQ: flowing water\ngot it!",
+  "encouragement": "错题会被盯到学会!"
+}

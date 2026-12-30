@@ -1,0 +1,25 @@
+{
+  "id": "dsh-compaction",
+  "title": "DeepSeek Harness·Compaction",
+  "description": "Agent 上下文压缩:checkpoint 源、压缩事件契约、影子价格协议与品牌类型",
+  "language": "typescript",
+  "category": "devtools",
+  "difficulty": "advanced",
+  "group": "真实项目切片",
+  "groupIndex": 3,
+  "concepts": [
+    "checkpoint",
+    "压缩事件",
+    "影子价格",
+    "品牌类型"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

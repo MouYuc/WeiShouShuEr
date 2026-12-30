@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "质因数分解:GCD 的亲戚",
+  "concept": "质因数分解",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n收官:**质因数分解**——把 n 拆成质数连乘。试除从小到大,除尽一个质因数继续除(可重复)。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "从小到大试除,除尽再换。",
+  "targetCode": "import sys\n\nn = int(sys.stdin.read().strip())\n\nfactors = []\nd = 2\nwhile d * d <= n:\n    while n % d == 0:\n        factors.append(d)\n        n //= d\n    d += 1\nif n > 1:\n    factors.append(n)\nprint(' '.join(map(str, factors)))",
+  "stdin": "84\n",
+  "expectedOutput": "2 2 3 7",
+  "encouragement": "数论六连收官!"
+}

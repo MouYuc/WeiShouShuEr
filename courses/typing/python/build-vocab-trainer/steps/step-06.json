@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.6 错题本",
+  "concept": "列表收集",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 只知道对几题。**本步增量:** 记下**错的是哪些词**——错题本。先预测最后一行。\n```\n输出(末两行):\nscore: 2 / 3\nnotebook: ['river']\n```\n\n**逐行解读:**\n- `wrong = []` — 错题本先于循环建立,和 score 一对搭档:一个数数,一个记账\n- `wrong.append(card[0])` — 只在错分支里执行:append 把单词**追加到列表末尾**\n- `print('notebook:', wrong)` — 直接打印列表:python 自动用 ['river'] 的形式展示\n\n**逻辑点:** score 和 wrong 是同一条 if/else 的两个产物——对与错各自带走不同的状态变化。这就是「分支不只改输出,还改状态」。",
+  "hint": "错题本 = 循环外建空列表 + 错分支里 append。",
+  "targetCode": "import random\nrandom.seed(7)\n\nvocab = [\n    ('apple', 'a round fruit'),\n    ('river', 'flowing water'),\n    ('night', 'time of darkness'),\n    ('cloud', 'floats in the sky'),\n    ('train', 'runs on rails'),\n]\nscore = 0\nwrong = []\nfor i in range(3):\n    card = random.choice(vocab)\n    print('Q:', card[1])\n    ans = input()\n    if ans == card[0]:\n        score += 1\n        print('correct!')\n    else:\n        wrong.append(card[0])\n        print('wrong, it is', card[0])\nprint('score:', score, '/ 3')\nprint('notebook:', wrong)",
+  "stdin": "night\napple\ncloud\n",
+  "expectedOutput": "Q: time of darkness\ncorrect!\nQ: flowing water\nwrong, it is river\nQ: floats in the sky\ncorrect!\nscore: 2 / 3\nnotebook: ['river']",
+  "encouragement": "错题本上线!"
+}

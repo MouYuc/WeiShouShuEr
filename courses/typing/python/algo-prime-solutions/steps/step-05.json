@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "辗转相除:GCD",
+  "concept": "辗转相除",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n**GCD(最大公约数)**:gcd(a, b) = gcd(b, a mod b),递归两行——两千三百年前的欧几里得算法。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "gcd(a,b) = gcd(b, a%b),递归到底。",
+  "targetCode": "import sys\n\n\ndef gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n\na, b = map(int, sys.stdin.read().split())\nprint(gcd(a, b))",
+  "stdin": "48 18\n",
+  "expectedOutput": "6",
+  "encouragement": "欧几里得的千年智慧!"
+}

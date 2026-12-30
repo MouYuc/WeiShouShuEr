@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.1 占比:百分之一位的分寸",
+  "concept": "占比计算",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n报表升级:数量旁边加**占比**。\n\n要点:`n * 100 / total` 先乘后除减少精度损失;`:.1f` 固定一位小数——报表里的小数位要克制,一位足够传达分寸。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "先乘后除,:.1f 一位小数。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nrows = [line.split('|') for line in sys.stdin.read().splitlines() if line.strip()]\ncounts = Counter(r[0] for r in rows)\ntotal = len(rows)\n\nfor lang, n in counts.most_common():\n    pct = n * 100 / total\n    print(f\"{lang}: {n} ({pct:.1f}%)\")",
+  "stdin": "python|a|6\njava|b|6\ntypescript|c|8\npython|d|12\nsql|e|10\n",
+  "expectedOutput": "python: 2 (40.0%)\njava: 1 (20.0%)\ntypescript: 1 (20.0%)\nsql: 1 (20.0%)",
+  "encouragement": "占比也有分寸感!"
+}

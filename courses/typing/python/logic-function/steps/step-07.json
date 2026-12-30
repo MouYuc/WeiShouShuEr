@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "一次返回两个值",
+  "concept": "元组返回",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【一次返回两个值】min_max 返回的是一个元组,被拆给 lo 和 hi。打印什么?",
+  "hint": "return a, b 返回的是元组 (a, b);左边两个名字依次接住。",
+  "targetCode": "def min_max(nums):\n    return min(nums), max(nums)\n\nlo, hi = min_max([4, 1, 9])\nprint(lo, hi)",
+  "stdin": "",
+  "expectedOutput": "1 9",
+  "predict": {
+    "answer": "1 9",
+    "reveal": "**逐行解读:**\n- `min(nums), max(nums)` → 返回元组 (1, 9)\n- `lo, hi = (1, 9)` → lo=1, hi=9(和第 01 课的元组解包同一个机制)\n- `print(lo, hi)` 用一个空格分隔输出\n\n**状态推演:** 返回 (1, 9) → lo=1, hi=9 → 打印 1 9"
+  },
+  "encouragement": "返回元组,左边解包接住!"
+}

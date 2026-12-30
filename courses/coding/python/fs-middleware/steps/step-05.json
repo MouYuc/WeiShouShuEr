@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "CORS 预检响应与来源回显",
+  "concept": "CORS 预检 · 来源回显",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · encode/starlette (BSD-3-Clause)**\n源文件：`starlette/middleware/cors.py` 第 102–117 行（16 行）\n\nStarlette 的 `CORSMiddleware` 在构造期预先拼好公共的 `preflight_headers`，这段是运行时生成预检响应。`preflight_response` 是浏览器 OPTIONS 预检的核心：从 `Access-Control-Request-*` 头取出请求方想用的 origin、method、headers；先复制 `self.preflight_headers` 里的公共头（允许方法、`Max-Age`、`Vary`），再逐项校验。\n`preflight_explicit_allow_origin` 为真（带凭证或给了具体来源）时，把请求的 origin 原样回显到 `Access-Control-Allow-Origin`；来源不在白名单则把 `\"origin\"` 记入 `failures`，由后面的逻辑统一返回 400。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "来源不合法会被记入 `failures`，由调用方统一返回 400。",
+  "targetCode": "    def preflight_response(self, request_headers: Headers) -> Response:\n        requested_origin = request_headers[\"origin\"]\n        requested_method = request_headers[\"access-control-request-method\"]\n        requested_headers = request_headers.get(\"access-control-request-headers\")\n        requested_private_network = request_headers.get(\"access-control-request-private-network\")\n\n        headers = dict(self.preflight_headers)\n        failures: list[str] = []\n\n        if self.is_allowed_origin(origin=requested_origin):\n            if self.preflight_explicit_allow_origin:\n                # The \"else\" case is already accounted for in self.preflight_headers\n                # and the value would be \"*\".\n                headers[\"Access-Control-Allow-Origin\"] = requested_origin\n        else:\n            failures.append(\"origin\")",
+  "encouragement": "预检先验来源，再谈放行。"
+}

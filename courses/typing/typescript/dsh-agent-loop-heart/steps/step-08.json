@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "流式框架:进程内助手帧",
+  "concept": "流式处理",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/assistant-stream.ts` 第 1–30 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nassistant-stream 负责把模型的流式输出装帧成持久化的 assistant 消息。读它的模块注释与前 30 行,理解『进程内尝试帧 + 持久化流』的分工。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "流式输出的装帧思路从这里展开。",
+  "targetCode": "/** Process-local assistant attempt framing and durable stream accumulation. */\n\nimport { brandString } from '@deepseek-ai/dsh-brand'\nimport {\n  AssistantStreamAccumulator,\n  BlockAssembler,\n  type LlmAttemptId,\n  type AssistantStreamRecord,\n  type ContentBlock,\n  type FinishReason,\n  type ReplayEnvelope,\n  type StreamChunk,\n  type TokenUsage,\n} from '@deepseek-ai/dsh-llm'\nimport type { AssistantStreamFrame } from '@deepseek-ai/dsh-agent'\nimport type { SessionEventMap, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'\n\n/** Folds one model attempt into one compact stream plus ordered transient frames. */\nexport class AssistantStreamAttempt {\n  private readonly accumulator = new AssistantStreamAccumulator()\n  private readonly assembler = new BlockAssembler()\n  private index = 0\n  private terminal = false\n  /** Attempt identity unique within this Agent lifecycle. */\n  readonly attemptId: LlmAttemptId\n\n  /** Whether this started attempt has emitted its terminal frame. */\n  get ended(): boolean { return this.terminal }\n\n  /**",
+  "encouragement": "真实仓库的手感,拿下!"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "logic-state",
+  "title": "逻辑重建 · 01 变量与状态",
+  "description": "从零重建编程逻辑:每步先预测输出、再跟敲、运行验证——猜错的地方就是逻辑断点。核心模型:程序从上到下一次一行执行;赋值 = 先算右边,再覆盖左边。与 python-vars 等手感课互补:那边练手感,这边练脑子。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "beginner",
+  "group": "逻辑重建",
+  "groupIndex": 0,
+  "concepts": [
+    "顺序执行",
+    "赋值与覆盖",
+    "元组交换",
+    "暂存变量",
+    "f-string",
+    "状态推演",
+    "多解法对比"
+  ],
+  "estimatedMinutes": 30,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json"
+  ]
+}

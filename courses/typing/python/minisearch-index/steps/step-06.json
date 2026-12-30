@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "索引统计:体检",
+  "concept": "索引统计",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n索引体检:多少个词条、平均 postings 长度、最长 postings——维护索引的仪表盘。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "词条数、均值、最大 postings,三件套。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\nsizes = [len(v) for v in index.values()]\nprint(f\"terms: {len(index)}\")\nprint(f\"avg postings: {sum(sizes) / len(sizes):.1f}\")\nprint(f\"widest term: {max(index, key=lambda w: len(index[w]))}\")",
+  "stdin": "",
+  "expectedOutput": "terms: 8\navg postings: 1.8\nwidest term: the",
+  "encouragement": "索引体检通过!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "组合",
+  "concept": "组合剪枝",
+  "difficulty": "advanced",
+  "instruction": "**组合**:从 `1..n` 里选 k 个数的全部组合,按字典序输出。\n\n输入格式：一行 `n k`。\n输出格式：每行一个组合。\n\n示例输入：\n```\n4 2\n```\n示例输出：\n```\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n```\n\n提示：与子集同款 backtrack(start),只是**只在凑满 k 个时收答案**。",
+  "hint": "力扣题号：77。校验关键词：`backtrack`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef combine(n, k):\n    result = []\n\n    def backtrack(start, path):\n        if len(path) == k:\n            result.append(path[:])\n            return\n        for i in range(start, n + 1):\n            path.append(i)\n            backtrack(i + 1, path)\n            path.pop()\n\n    backtrack(1, [])\n    return result\n\n\nn, k = map(int, sys.stdin.read().split())\nfor c in combine(n, k):\n    print(' '.join(map(str, c)))",
+  "stdin": "4 2\n",
+  "expectedOutput": "1 2\n1 3\n1 4\n2 3\n2 4\n3 4",
+  "encouragement": "凑满 k 个收答案!"
+}

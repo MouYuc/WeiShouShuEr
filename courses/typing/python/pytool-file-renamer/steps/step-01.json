@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "读取清单:扩展名识别",
+  "concept": "splitext",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n批量重命名的第一步:**看清手上的文件**。`os.path.splitext` 把文件名拆成「主干 + 扩展名」。\n\n运行样例:4 个真实风格的文件名(空格、大小写混杂)。\n要点:`splitext` 返回二元组,一次解包;`lower()` 统一扩展名大小写——`.JPG` 和 `.jpg` 是同一类。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "splitext 拆主干与扩展名,lower 统一大小写。",
+  "targetCode": "import sys\nimport os.path\n\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    stem, ext = os.path.splitext(name)\n    print(f\"stem={stem} ext={ext.lower()}\")",
+  "stdin": "report Q4.docx\nIMG 2026.JPG\nnotes.txt\nIMG 2027.JPG\n",
+  "expectedOutput": "stem=report Q4 ext=.docx\nstem=IMG 2026 ext=.jpg\nstem=notes ext=.txt\nstem=IMG 2027 ext=.jpg",
+  "encouragement": "看清楚每个文件!"
+}

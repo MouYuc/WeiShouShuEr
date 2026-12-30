@@ -1,0 +1,43 @@
+{
+  "type": "review",
+  "title": "共享引用：改一行改了两行",
+  "concept": "逻辑错误 · 可变对象引用",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 输出一个 2×2 的全 0 矩阵，把左上角设为 1 之后打印出来（不读输入）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`[[0] * 2] * 2` 里的两行是同一个列表，还是两个独立的列表？",
+  "review": {
+    "source": "AI 助手生成 · 3 行",
+    "code": "rows = [[0] * 2] * 2\nrows[0][0] = 1\nprint(rows)",
+    "verdict": "revise",
+    "defectLines": [
+      1
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "类型陷阱",
+      "安全漏洞",
+      "性能问题"
+    ],
+    "fixStarter": "rows = [[0] * 2] * 2\nrows[0][0] = 1\nprint(rows)",
+    "referenceFix": "rows = [[0] * 2 for _ in range(2)]\nrows[0][0] = 1\nprint(rows)",
+    "cases": [
+      {
+        "stdin": "",
+        "expectedOutput": "[[1, 0], [0, 0]]",
+        "note": "只改左上角"
+      }
+    ],
+    "repro": {
+      "stdin": "",
+      "expectedOutput": "[[1, 0], [0, 0]]",
+      "note": "只改左上角"
+    },
+    "lesson": "`[x] * n` 复制的是同一份引用，改一个全变。要 n 个独立对象，用列表推导式重新创建：`[[0] * 2 for _ in range(2)]`。",
+    "explanation": "`[[0] * 2] * 2` 让两行指向同一个列表，改 rows[0][0] 后输出 [[1, 0], [1, 0]]。用推导式创建两行独立的列表。"
+  },
+  "encouragement": "审查到位!"
+}

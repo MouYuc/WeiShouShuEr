@@ -1,0 +1,91 @@
+{
+  "type": "review",
+  "title": "泛型字段读取约束过宽",
+  "concept": "keyof 约束",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入两行：第 1 行是一个 JSON 对象（输入保证是对象，字段可能缺失或值为 `null`）；第 2 行是要读取的字段名（去掉首尾空白）。合法字段只有 `id`、`name`、`email`、`active`。字段名不属于这四个字段（包括拼写错误、空串，以及 `toString`、`__proto__` 等继承属性）→ 输出 `UNKNOWN_FIELD`；字段合法但对象自身没有该键或值为 `null` → 输出 `NO_VALUE`；否则输出 `FIELD <key>=<value>`（`0`、`false` 和空串都是合法值，必须原样输出）。\n\n**现状：** AI 给出了一个「类型签名看起来没问题」的实现，但 `getField` 的 key 是 `string` + `as any` 索引，编译期放过拼错的字段名；用 `toString` 还能读到原型链上的函数，缺失的合法字段也被误报成 `UNKNOWN_FIELD`。\n\n**你的任务：**\n1. 点「复现问题」先确认缺陷（隐藏用例会在提交后逐一运行）；\n2. 回答审查四问：① 结论：可直接合并 / 需修改 / 必须重写；② 缺陷行：点选有问题的代码行；③ 缺陷类型：选标签；④ 修复：在原代码上改成正确版本；\n3. 写完修复后提交审查：同时通过全部隐藏用例与类型规则才算完成。\n\n**修复要求：**\n1. 把 `getField` 改成泛型签名 `function getField<T, K extends keyof T>(item: T, key: K): T[K]`，用 `keyof T` 约束 key；禁止把 `getField` 的参数写成 `key: string`。\n2. 用字段白名单只接受 `Account` 的四个自有字段；不得读取原型链属性（`toString`、`__proto__` 等必须输出 `UNKNOWN_FIELD`）。\n3. 禁止 `as any` / `: any`。\n4. 合法字段缺失或为 `null` 时输出 `NO_VALUE`；`0`、`false` 不能被当成“没有值”。",
+  "hint": "字段名判断会查到对象原型上吗？缺失字段又走了哪个分支？",
+  "review": {
+    "source": "AI 生成 · 泛型签名看着对但 key 约束过宽（约 24 行）",
+    "code": "interface Account {\n  id: number\n  name: string\n  email: string\n  active: boolean\n}\n\nfunction getField<T>(item: T, key: string): unknown {\n  return (item as any)[key]\n}\n\nconst lines = require('fs').readFileSync(0, 'utf8').split('\\n')\nconst item: Account = JSON.parse(lines[0])\nconst key = (lines[1] ?? '').trim()\nif (!(key in item)) {\n  console.log('UNKNOWN_FIELD')\n} else {\n  const value = getField(item, key)\n  if (value === null) {\n    console.log('NO_VALUE')\n  } else {\n    console.log(`FIELD ${key}=${value}`)\n  }\n}",
+    "verdict": "revise",
+    "defectLines": [
+      8,
+      9,
+      15
+    ],
+    "defectTypes": [
+      "类型安全",
+      "边界条件"
+    ],
+    "typeOptions": [
+      "类型安全",
+      "边界条件",
+      "契约不一致",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "interface Account {\n  id: number\n  name: string\n  email: string\n  active: boolean\n}\n\nfunction getField<T>(item: T, key: string): unknown {\n  return (item as any)[key]\n}\n\nconst lines = require('fs').readFileSync(0, 'utf8').split('\\n')\nconst item: Account = JSON.parse(lines[0])\nconst key = (lines[1] ?? '').trim()\nif (!(key in item)) {\n  console.log('UNKNOWN_FIELD')\n} else {\n  const value = getField(item, key)\n  if (value === null) {\n    console.log('NO_VALUE')\n  } else {\n    console.log(`FIELD ${key}=${value}`)\n  }\n}",
+    "referenceFix": "interface Account {\n  id: number\n  name: string\n  email: string\n  active: boolean\n}\n\nconst ACCOUNT_KEYS: (keyof Account)[] = ['id', 'name', 'email', 'active']\n\nfunction isAccountKey(key: string): key is keyof Account {\n  return (ACCOUNT_KEYS as string[]).includes(key)\n}\n\nfunction getField<T, K extends keyof T>(item: T, key: K): T[K] {\n  return item[key]\n}\n\nconst lines = require('fs').readFileSync(0, 'utf8').split('\\n')\nconst item: Account = JSON.parse(lines[0])\nconst key = (lines[1] ?? '').trim()\nif (!isAccountKey(key)) {\n  console.log('UNKNOWN_FIELD')\n} else {\n  const value: unknown = getField(item, key)\n  if (value === undefined || value === null) {\n    console.log('NO_VALUE')\n  } else {\n    console.log(`FIELD ${key}=${value}`)\n  }\n}",
+    "cases": [
+      {
+        "stdin": "{\"id\":0,\"name\":\"Ann\",\"email\":\"ann@example.com\",\"active\":true}\nid\n",
+        "expectedOutput": "FIELD id=0",
+        "note": "0 是合法值"
+      },
+      {
+        "stdin": "{\"id\":7,\"name\":\"Ann\",\"email\":\"ann@example.com\",\"active\":false}\nactive\n",
+        "expectedOutput": "FIELD active=false",
+        "note": "false 是合法值"
+      },
+      {
+        "stdin": "{\"id\":1,\"name\":\"Ann\",\"email\":\"ann@example.com\",\"active\":true}\nemial\n",
+        "expectedOutput": "UNKNOWN_FIELD",
+        "note": "拼错的字段名"
+      },
+      {
+        "stdin": "{\"id\":1,\"name\":\"Ann\",\"email\":\"ann@example.com\",\"active\":true}\ntoString\n",
+        "expectedOutput": "UNKNOWN_FIELD",
+        "note": "原型链上的 toString 不是字段"
+      },
+      {
+        "stdin": "{\"id\":1,\"name\":\"Ann\",\"active\":true}\nemail\n",
+        "expectedOutput": "NO_VALUE",
+        "note": "字段合法但对象中缺失"
+      },
+      {
+        "stdin": "{\"id\":1,\"name\":null,\"email\":\"a@b.co\",\"active\":true}\nname\n",
+        "expectedOutput": "NO_VALUE",
+        "note": "字段值是 null"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "\\bgetField\\s*<[^()]*?>\\s*\\(",
+        "message": "getField 需改成泛型 function getField<T, K extends keyof T>(item: T, key: K): T[K]"
+      },
+      {
+        "pattern": "\\bextends\\s+keyof\\s+\\w+",
+        "message": "字段名参数要用 K extends keyof T 约束"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "\\bgetField\\s*<[^()]*?>\\s*\\([^)]*\\bkey\\s*:\\s*string\\b",
+        "message": "getField 的 key 不能标成 string，要用 K extends keyof T"
+      },
+      {
+        "pattern": "(?::\\s*any\\b|\\bas\\s+any\\b)",
+        "message": "禁止使用 any 类型（含 as any）"
+      }
+    ],
+    "repro": {
+      "stdin": "{\"id\":1,\"name\":\"Ann\",\"email\":\"ann@example.com\",\"active\":true}\ntoString\n",
+      "expectedOutput": "UNKNOWN_FIELD",
+      "note": "toString 是继承属性，不是 Account 字段"
+    },
+    "lesson": "根因：`key: string` 让任何字符串都能传给 `getField`，`(item as any)[key]` 又把类型检查关掉；运行时 `in` 会沿原型链查找，于是 `toString` 被当成合法字段，缺失字段也被误判成未知字段。AI 常这么写是为了让一个通用函数“先跑起来”，却忘了泛型约束能把拼写错误提前到编译期。下次要求：写 `getField<T, K extends keyof T>(item: T, key: K): T[K]`，运行时再用字段白名单 + `Object.prototype.hasOwnProperty.call(item, key)` 只认自有字段。\n\n真实项目对照：`honojs/hono (MIT)` · `src/context.ts` 第 131–139 行（9 行）\n```ts\n/**\n * Interface for getting context variables.\n *\n * @template E - Environment type.\n */\ninterface Get<E extends Env> {\n  <Key extends keyof E['Variables']>(key: Key): E['Variables'][Key]\n  <Key extends keyof ContextVariableMap>(key: Key): ContextVariableMap[Key]\n}\n```",
+    "explanation": "第 8 行把 key 写成 `string`，字段名约束完全丢失；第 9 行 `(item as any)[key]` 让任意属性访问都能通过编译；第 15 行 `key in item` 会检查原型链，`toString`、`__proto__` 都被当作合法字段，而且合法字段缺失时也走进了 `UNKNOWN_FIELD`。修复后 `getField<T, K extends keyof T>(item: T, key: K): T[K]` 在编译期限制字段名，运行时用 `isAccountKey` 只接受四个自有字段，缺失或 `null` 单独输出 `NO_VALUE`。"
+  },
+  "encouragement": "让编译器帮你抓拼写错误。"
+}

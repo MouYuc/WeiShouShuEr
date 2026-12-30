@@ -1,0 +1,26 @@
+{
+  "id": "opt-structures",
+  "title": "代码调优 · 02 选对数据结构",
+  "description": "同样的逻辑，换一种数据结构，耗时可能差几十倍。本课用 6 道题练习查重、计数、成员查询、哈希配对、分组聚合与频率排序：每题先读一段「正确但慢」的 AI 代码，判断瓶颈复杂度，再自己重写优化版，通过等价用例后与原版、参考解同机比时间。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "basic",
+  "group": "代码调优",
+  "groupIndex": 1,
+  "concepts": [
+    "哈希集合",
+    "哈希计数",
+    "成员查询",
+    "分组聚合",
+    "频率排序"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

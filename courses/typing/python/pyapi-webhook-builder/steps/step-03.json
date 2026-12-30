@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "header 组装:请求头拼装",
+  "concept": "header 组装",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\nWebhook 请求的三件 header:`Content-Type`、签名头、事件类型头——接收方按头分发。\n\n要点:header 用 `k: v` 格式逐行输出;签名头与 payload 一一对应——头的顺序无关紧要,值必须精确。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "三个头,接收方按头分发。",
+  "targetCode": "import sys\nimport hashlib\nimport hmac\n\nSECRET = b'webhook-secret-key'\n\nlines = sys.stdin.read().splitlines()\n\nfor i in range(0, len(lines), 2):\n    event, body_line = lines[i], lines[i + 1]\n    body = body_line.encode('utf-8')\n    sig = hmac.new(SECRET, body, hashlib.sha256).hexdigest()\n    print(f\"Content-Type: application/json\")\n    print(f\"X-Signature: sha256={sig}\")\n    print(f\"X-Event: {event}\")",
+  "stdin": "push\n{\"event\": \"push\"}\n",
+  "expectedOutput": "Content-Type: application/json\nX-Signature: sha256=a9d058463ce702452ed59d13d5a2e655d1bb99a003074545d20b61a32edd121e\nX-Event: push",
+  "encouragement": "请求头齐装上阵!"
+}

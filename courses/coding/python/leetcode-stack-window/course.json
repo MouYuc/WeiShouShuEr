@@ -1,0 +1,26 @@
+{
+  "id": "leetcode-stack-window",
+  "title": "力扣·栈与滑动窗口",
+  "description": "单调栈、单调队列与滑动窗口的固定套路",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 3,
+  "concepts": [
+    "栈",
+    "单调栈",
+    "单调队列",
+    "滑动窗口",
+    "栈设计"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

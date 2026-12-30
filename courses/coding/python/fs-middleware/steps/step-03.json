@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "请求体缓存:下游也能读 body",
+  "concept": "请求体缓存 · 状态分支",
+  "difficulty": "advanced",
+  "instruction": "**真实开源项目跟敲 · encode/starlette (BSD-3-Clause)**\n源文件：`starlette/middleware/base.py` 第 62–79 行（18 行）\n\nStarlette 的 `BaseHTTPMiddleware` 用 `_CachedRequest` 封装请求体。这是 `_CachedRequest.wrapped_receive` 的「未消费」状态分支：如果上层在 `dispatch` 里调用过 `await request.body()`，`_body` 已缓存，就直接把它作为一条完整的 `http.request` 消息交给下游；如果上层已经通过 `stream()` 消费完请求体，就返回空的 body，避免下游一直等待。\n`_wrapped_rcv_consumed` 标记保证同一份请求体只交付一次——这正是中间件能读 body 又不把下游饿死的关键。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "缓存的 `_body` 优先返回；流已消费完则返回空 body。",
+  "targetCode": "        if getattr(self, \"_body\", None) is not None:\n            # body() was called, we return it even if the client disconnected\n            self._wrapped_rcv_consumed = True\n            return {\n                \"type\": \"http.request\",\n                \"body\": self._body,\n                \"more_body\": False,\n            }\n        elif self._stream_consumed:\n            # stream() was called to completion\n            # return an empty body so that downstream apps don't hang\n            # waiting for a disconnect\n            self._wrapped_rcv_consumed = True\n            return {\n                \"type\": \"http.request\",\n                \"body\": b\"\",\n                \"more_body\": False,\n            }",
+  "encouragement": "请求体只读一次，也能让下游再读。"
+}

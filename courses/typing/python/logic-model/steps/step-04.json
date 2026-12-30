@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "映射 → dict",
+  "concept": "双字典相乘",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:算总价】prices 是单价,qty 是数量。total 打印几?",
+  "hint": "遍历 prices 的每个键,用同一个键去 qty 取数量。",
+  "targetCode": "prices = {'apple': 3, 'banana': 2}\nqty = {'apple': 2, 'banana': 5}\ntotal = 0\nfor item in prices:\n    total += prices[item] * qty[item]\nprint(total)",
+  "stdin": "",
+  "expectedOutput": "16",
+  "predict": {
+    "answer": "16",
+    "reveal": "**逐行解读:**\n- 第 1 轮 item='apple':3 × 2 = 6 → total=6\n- 第 2 轮 item='banana':2 × 5 = 10 → total=16\n- 选型:按名字查值 → dict;两个 dict 用同一个键对齐\n\n**状态推演:** total: 0 → 6 → 16"
+  },
+  "encouragement": "按名字查值,就用 dict!"
+}

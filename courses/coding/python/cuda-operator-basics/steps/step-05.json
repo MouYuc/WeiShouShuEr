@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "树形归约",
+  "concept": "树形归约",
+  "difficulty": "intermediate",
+  "instruction": "归约（求和、求最大值）在 GPU 上不是串行累加，而是**树形归约**：每一步相邻元素两两相加，数组长度减半，`log₂(n)` 步收敛到一个数——warp 内的 `__shfl_down` 和 `atomicAdd` 优化都基于它。给你一个长度为 2 的幂的数组，输出每一步归约后的中间结果。\n\n输入格式：第一行是数组长度 `n`（2 的幂）；第二行是 `n` 个整数。\n输出格式：每步归约后的数组一行（空格分隔），共 `log₂(n)` 行。\n\n示例输入：\n```\n8\n1 2 3 4 5 6 7 8\n```\n示例输出：\n```\n3 7 11 15\n10 26\n36\n```\n\n为了让答案在本机直接可运行，这里用纯标准库 Python 模拟 kernel 的**索引与调度数学**；真实 GPU 运行需要 nvcc 或 PyTorch + CUDA 环境，但索引公式与本题完全一致。\n\n提示：维护变量 `stride`（初始 1）：每轮 `arr[i] += arr[i + stride]`（`i` 按 `2 × stride` 步进），打印结果后 `stride *= 2`，直到 `stride >= n`。真实 GPU 里这一步由同 warp 的线程用 shuffle 指令完成。",
+  "hint": "对应 warp shuffle 树形归约。校验关键词：`stride`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    arr = list(map(int, lines[1].split()))\n    stride = 1\n    # TODO: 每轮 arr[i] += arr[i + stride]（i 按 2*stride 步进），\n    #       本层有效结果为 arr[0:n:2*stride]，打印后 stride 翻倍\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    arr = list(map(int, lines[1].split()))\n    stride = 1\n    while stride < n:\n        for i in range(0, n, stride * 2):\n            arr[i] += arr[i + stride]\n        print(\" \".join(map(str, arr[0:n:stride * 2])))\n        stride *= 2\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "3 7 11 15\n10 26\n36",
+  "stdin": "8\n1 2 3 4 5 6 7 8\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "stride"
+    ]
+  },
+  "encouragement": "归约的树长出来了！"
+}

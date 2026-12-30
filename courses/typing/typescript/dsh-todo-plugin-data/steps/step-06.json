@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "index.ts:收束 import 区",
+  "concept": "依赖管理",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 29–56 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nimport 区收尾:type-only 的投影声明、reminder 的具名导入。包边界 import 全部显式——没有一颗依赖是隐式进来的。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "type-only import 声明服务依赖,双保险。",
+  "targetCode": "  todoItemSchema,\n} from './reminder.ts'\n// The `todos` projection-key declaration lives in src/types.ts (its one home);\n// this re-export projects the type face onto the package root AND keeps the\n// module edge in the emitted index.d.ts, so aggregate programs consuming the\n// declarations still receive the SessionProjectionMap merge.\nexport type * from './types.ts'\n\nexport const name = 'tool-todo'\nexport const inject = ['tools', 'sessionProjections']\n\n/** The valid {@link TodoItem} statuses, as a runtime set for input narrowing. */\nconst STATUSES = ['pending', 'in_progress', 'completed'] as const\n\n/** Advisory stale-list reminder configuration. */\nexport interface ReminderConfig {\n  /** Whether to inject stale-list update reminders on accepted steps; defaults to false. */\n  enabled?: boolean\n  /** Completed model steps (`assistant/message` events) between reminders; defaults to 64. */\n  intervalSteps?: number\n  /** Maximum characters in one complete model-visible reminder; defaults to 16384. */\n  maxReminderChars?: number\n}\n\n/** Model-facing todo tool configuration. */\nexport interface Config {\n  /**\n   * Required deployment choice for whether several todos may be `in_progress` at once. True suits",
+  "encouragement": "真实仓库的手感,拿下!"
+}

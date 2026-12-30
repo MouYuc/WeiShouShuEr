@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "环形链表",
+  "concept": "快慢指针",
+  "difficulty": "intermediate",
+  "instruction": "给你一个链表的头节点 `head`，判断链表中是否有环。`pos` 表示链表尾连接到链表中的位置（从 0 开始），`pos = -1` 表示没有环。\n\n输入格式：第一行 `n`，第二行 `n` 个节点值，第三行 `pos`。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\n4\n3 2 0 -4\n1\n```\n示例输出：\n```\ntrue\n```\n节点值为 `3 2 0 -4`，且 `-4` 的下一个节点连回下标 1 的节点 `2`，形成环。\n\n提示：Floyd 判圈算法——快指针每次走两步，慢指针每次走一步。如果有环，两者一定会相遇（`slow == fast`）。",
+  "hint": "力扣题号：141。校验关键词：`slow`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build_with_cycle(values, pos):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    if pos >= 0:\n        tail = head\n        target = head\n        for _ in range(pos):\n            target = target.next\n        while tail.next:\n            tail = tail.next\n        tail.next = target\n    return head\n\n\ndef has_cycle(head):\n    # TODO: 快慢指针，看两者是否会相遇\n    return False\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split())) if n > 0 else []\n    pos = int(lines[2].strip())\n\n    print(has_cycle(build_with_cycle(values, pos)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build_with_cycle(values, pos):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    if pos >= 0:\n        tail = head\n        target = head\n        for _ in range(pos):\n            target = target.next\n        while tail.next:\n            tail = tail.next\n        tail.next = target\n    return head\n\n\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split())) if n > 0 else []\n    pos = int(lines[2].strip())\n\n    print(has_cycle(build_with_cycle(values, pos)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "True",
+  "stdin": "4\n3 2 0 -4\n1\n",
+  "validation": {
+    "type": "contains",
+    "value": "slow"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

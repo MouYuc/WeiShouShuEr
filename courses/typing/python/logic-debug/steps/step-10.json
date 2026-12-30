@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合:找偶数个数",
+  "concept": "综合调试",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【一个函数一处错】count_even 想数出偶数个数。对 [2, 3, 4, 6] 它**实际**打印几?",
+  "hint": "偶数满足 n % 2 == 0 还是 == 1?",
+  "targetCode": "def count_even(nums):\n    count = 0\n    for n in nums:\n        if n % 2 == 1:\n            count += 1\n    return count\n\nprint(count_even([2, 3, 4, 6]))",
+  "stdin": "",
+  "expectedOutput": "1",
+  "predict": {
+    "answer": "1",
+    "reveal": "**逐行解读:**\n- 条件是 `n % 2 == 1`,统计的是**奇数**:只有 3 被计数 → 返回 1\n- **修复:** `if n % 2 == 0:` → 返回 3\n- 调试套路:先预测实际输出 → 找一个能触发问题的输入 → 定位到具体那一行 → 改一处再验证\n\n**状态推演:** 2 假 → 3 真(count=1) → 4 假 → 6 假 → 返回 1"
+  },
+  "encouragement": "先预测实际输出,再定位问题行!"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "write-cpp-basics",
+  "title": "从零手写 · C++ 01 输入输出与容器",
+  "description": "不给代码骨架，从空白文件写出完整 C++ 程序（单文件 main.cpp，C++17）：用 cin/cout 读写，掌握 vector、string、sort、map/set 计数与简单算法。6 道手写小题难度递进；提交后逐条运行公开样例与隐藏边界用例判定，全部通过才算过关，并记录一次通过率。",
+  "language": "cpp",
+  "category": "fundamentals",
+  "difficulty": "basic",
+  "group": "从零手写",
+  "groupIndex": 0,
+  "concepts": [
+    "cin/cout",
+    "vector",
+    "string",
+    "排序",
+    "map/set 计数",
+    "Top-K"
+  ],
+  "estimatedMinutes": 45,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

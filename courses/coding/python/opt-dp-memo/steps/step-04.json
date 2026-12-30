@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "最长递增子序列",
+  "concept": "记忆化与二分优化",
+  "difficulty": "intermediate",
+  "instruction": "**代码调优 · 05 记忆化与动态规划**\n\n**需求：** 第一行一个整数 n（0 ≤ n ≤ 2000），第二行 n 个整数（n = 0 时可为空）。求其中最长严格递增子序列的长度；子序列不要求连续，但不能改变元素的相对顺序，且必须严格递增（相邻元素不能相等）。\n\n**现状：** AI 给出了下面的实现——功能正确，但数组到 20 个元素左右时就明显变慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，保持相同的输入输出格式，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "同一个起点会被不同前缀反复展开，而且答案只要长度",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 29 行）",
+    "code": "import sys\n\ndef longest_from(i, nums):\n    best = 1\n    for j in range(i + 1, len(nums)):\n        if nums[j] > nums[i]:\n            cand = 1 + longest_from(j, nums)\n            if cand > best:\n                best = cand\n    return best\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    nums = [int(x) for x in data[1:1 + n]]\n    if n == 0:\n        print(0)\n        return\n    ans = 0\n    for i in range(n):\n        v = longest_from(i, nums)\n        if v > ans:\n            ans = v\n    print(ans)\n\nmain()\n",
+    "referenceFix": "import sys\nfrom bisect import bisect_left\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    nums = [int(x) for x in data[1:1 + n]]\n    tails = []\n    for x in nums:\n        pos = bisect_left(tails, x)\n        if pos == len(tails):\n            tails.append(x)\n        else:\n            tails[pos] = x\n    print(len(tails))\n\nmain()\n",
+    "cases": [
+      {
+        "stdin": "8\n10 9 2 5 3 7 101 18\n",
+        "expectedOutput": "4",
+        "note": "经典样例：2, 3, 7, 18"
+      },
+      {
+        "stdin": "0\n\n",
+        "expectedOutput": "0",
+        "note": "边界：空数组"
+      },
+      {
+        "stdin": "4\n7 7 7 7\n",
+        "expectedOutput": "1",
+        "note": "重复值：必须严格递增"
+      },
+      {
+        "stdin": "5\n-3 -1 0 -2 5\n",
+        "expectedOutput": "4",
+        "note": "含负数：-3, -1, 0, 5"
+      },
+      {
+        "stdin": "6\n5 4 3 2 1 0\n",
+        "expectedOutput": "1",
+        "note": "严格递减"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：原版从每个位置递归枚举所有更大的后继，最坏情况下的时间复杂度是？",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2^n)"
+      ],
+      "answer": "O(2^n)"
+    },
+    "complexity": {
+      "timeBefore": "O(2^n)",
+      "timeAfter": "O(n log n)",
+      "spaceBefore": "O(n)",
+      "spaceAfter": "O(n)"
+    },
+    "lesson": "原版从每个位置 i 出发，递归枚举后面所有比它大的位置 j，求出以 i 开头的最长递增子序列。问题在于：同一个起点 i 会被不同的上层位置反复调用，而且一条递增子序列会在不同分支里被重复展开——最坏情况（严格递增数组）是指数级 O(2^n)。\n\n第一步优化：缓存 best(i)，每个位置只求一次。共 n 个状态、每个状态扫 O(n) 个后继 → O(n²)，对应最经典的 DP：dp[i] = 1 + max(dp[j])，其中 j < i 且 nums[j] < nums[i]。\n\n第二步优化（参考解）：既然只关心长度，就不需要知道具体选了谁。维护 tails[k] = 长度为 k+1 的递增子序列中，结尾元素的最小值。tails 天然严格递增；新元素 x 用二分找到第一个 ≥ x 的位置并替换它，或者追加到末尾。最终 tails 的长度就是答案 → O(n log n)。\n\n为什么 AI 常写原版：DFS 枚举递增子序列最直白；即使升级成 DP，也多半停留在 O(n²)。\n\n取舍：O(n log n) 只能给出长度，无法直接还原具体序列；需要输出序列时要保留前驱数组。n ≤ 5000 时 O(n²) 足够快也更直观，n 更大时二分优化才显出价值。",
+    "explanation": "关键优化点：\n- `from bisect import bisect_left`：在有序数组里二分查找第一个 ≥ x 的下标，耗时 O(log n)；\n- `tails` 并不是某个真实子序列，而是“每个长度下最小可能的结尾值”，因此它一定严格递增；\n- `pos = bisect_left(tails, x)`：如果已有某个长度的结尾 ≥ x，把它换成更小的 x，只会让后面更容易接上，不会变差；\n- `pos == len(tails)` 说明 x 比所有结尾都大，可以接出更长的子序列，直接追加；\n- 用 `bisect_left` 而不是 `bisect_right`：遇到重复值会替换原位置，保证严格递增而不是非递减；\n- 最终 `len(tails)` 就是最长递增子序列的长度，全程 O(n log n) 时间、O(n) 空间。",
+    "benchmark": {
+      "stdin": "22\n1 4 7 10 13 16 19 22 25 28 31 34 37 40 43 46 49 52 55 58 61 64\n",
+      "note": "规模：n = 22 的严格递增数组（原版会展开所有递增子序列，约 2^22 条）"
+    }
+  },
+  "encouragement": "从指数级到 O(n log n)，这题把「只保留必要信息」用到了极致！"
+}

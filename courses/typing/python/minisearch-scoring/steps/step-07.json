@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "分数归一化:百分制",
+  "concept": "归一化",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n分数归一化到 **0-100**:除以最大分数再乘 100——不同查询之间可比。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "score / max * 100,跨查询可比。",
+  "targetCode": "import sys\n\nscores = {'doc3': 0.189, 'doc1': 0.144, 'doc2': 0.050}\nbest = max(scores.values())\n\nfor doc_id, s in sorted(scores.items(), key=lambda t: -t[1]):\n    print(f\"{doc_id}: {s / best * 100:.0f}\")",
+  "stdin": "",
+  "expectedOutput": "doc3: 100\ndoc1: 76\ndoc2: 26",
+  "encouragement": "打分系统收官!"
+}

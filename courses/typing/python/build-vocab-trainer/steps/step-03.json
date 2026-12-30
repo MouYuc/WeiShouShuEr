@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.3 判分:对与错",
+  "concept": "分支与输入",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 能抽卡了。**本步增量:** 让用户作答并判定对错。先预测:输入 apple 会怎样?\n```\n输入:\napple\n输出:\nQ: flowing water\nwrong, it is river\n```\n\n**逐行解读:**\n- `print('Q:', card[1])` — 考含义,考单词:正向背诵\n- `ans = input()` — 读一行用户输入(不带提示语;真实版加 `input('your word: ')`)\n- `if ans == card[0]:` — **全等比较**:字符串一个字符都不能差\n- `else:` — 错了就把正确答案亮出来,背诵机最基本的教学行为\n\n**逻辑点:** 程序第一次「分岔」:对与错两条路各自走向不同输出。注意本步抽到的是 river(种子固定),输入 apple 才会走 else 分支——运行验证你有没有推对分支。\n\n**预告:** ans == card[0] 太严格(空格、大小写都算错),v1.0 前会用多解法改造它。",
+  "hint": "input() 读一行;== 全等比较;else 走错误分支。",
+  "targetCode": "import random\nrandom.seed(7)\n\nvocab = [\n    ('apple', 'a round fruit'),\n    ('river', 'flowing water'),\n    ('night', 'time of darkness'),\n]\ncard = random.choice(vocab)\nprint('Q:', card[1])\nans = input()\nif ans == card[0]:\n    print('correct!')\nelse:\n    print('wrong, it is', card[0])",
+  "stdin": "apple\n",
+  "expectedOutput": "Q: flowing water\nwrong, it is river",
+  "encouragement": "程序会分岔了!"
+}

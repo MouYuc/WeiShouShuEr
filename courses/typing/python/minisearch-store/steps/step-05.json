@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "删除文档:postings 清理",
+  "concept": "删除",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n删除文档:从**每个** containing 词的 postings 里移除该 id——倒排索引的删除要全表扫,这也是真实引擎用墓碑标记的原因。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "删除 = 全 postings 扫一遍移除。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\nloaded = json.loads('{\"quick\": [\"doc1\", \"doc3\"], \"fox\": [\"doc1\", \"doc3\"], \"lazy\": [\"doc3\"]}')\nindex = defaultdict(set, {w: set(v) for w, v in loaded.items()})\n\ndoc_id = 'doc3'\nfor w in list(index):\n    index[w].discard(doc_id)\n    if not index[w]:\n        del index[w]\n\nfor w in sorted(index):\n    print(f\"{w}: {sorted(index[w])}\")",
+  "stdin": "",
+  "expectedOutput": "fox: ['doc1']\nquick: ['doc1']",
+  "encouragement": "删除清理干净!"
+}

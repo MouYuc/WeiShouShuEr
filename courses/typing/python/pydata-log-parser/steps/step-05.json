@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "时间跨度:首尾时间差",
+  "concept": "时间处理",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n日志覆盖了**多久**?取首尾时间戳做差——用 `datetime.strptime` 解析后相减。\n\n要点:`strptime(格式串)` 解析时间;两个 datetime 相减得 timedelta,`total_seconds()` 转秒——时间运算的标准姿势。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "strptime 解析,相减得 timedelta。",
+  "targetCode": "import sys\nfrom datetime import datetime\n\nlines = sys.stdin.read().splitlines()\nfmt = '%Y-%m-%d %H:%M:%S'\nfirst = datetime.strptime(lines[0].split()[0] + ' ' + lines[0].split()[1], fmt)\nlast = datetime.strptime(lines[-1].split()[0] + ' ' + lines[-1].split()[1], fmt)\nspan = (last - first).total_seconds()\nprint(f\"log span: {span:.0f} seconds\")",
+  "stdin": "2026-12-12 09:00:01 INFO user=alice action=login\n2026-12-12 09:05:14 WARN user=bob action=upload\n2026-12-12 09:12:33 ERROR user=alice action=query\n2026-12-12 10:20:00 INFO user=carol action=login\n",
+  "expectedOutput": "log span: 4799 seconds",
+  "encouragement": "时间维度进报表!"
+}

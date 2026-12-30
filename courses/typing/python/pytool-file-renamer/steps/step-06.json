@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "重命名计划:old -> new 全流程",
+  "concept": "重命名计划",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**完整重命名计划**——序号前缀 + 规范化 + old -> new 对照输出。真实工具在执行 `os.rename` 前,先打印这份计划让用户确认。\n\n要点:计划 = 数据(每一行 `旧 -> 新` 都可以被 review);dry-run 思想是批量操作的保命符。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "先出计划再动手,dry-run 保命。",
+  "targetCode": "import sys\nimport os.path\n\nnames = sys.stdin.read().splitlines()\n\nfor i, name in enumerate(names, start=1):\n    stem, ext = os.path.splitext(name)\n    new = f\"{str(i).zfill(3)}_{stem.replace(' ', '_').lower()}{ext.lower()}\"\n    print(f\"{name} -> {new}\")",
+  "stdin": "report Q4.docx\nIMG 2026.JPG\nnotes.txt\nIMG 2027.JPG\n",
+  "expectedOutput": "report Q4.docx -> 001_report_q4.docx\nIMG 2026.JPG -> 002_img_2026.jpg\nnotes.txt -> 003_notes.txt\nIMG 2027.JPG -> 004_img_2027.jpg",
+  "encouragement": "重命名计划收官!"
+}

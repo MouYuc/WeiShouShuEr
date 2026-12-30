@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "选择排序:每轮挑最小",
+  "concept": "选择",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n**选择排序**:每轮从未排序区**选最小**,放到已排序区末尾——交换次数最少的朴素算法。\n\n要点:`min_index` 记录本轮最小值下标,轮末一次交换——**交换次数 O(n)** 是它的卖点。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "min_index 记最小,轮末一次交换。",
+  "targetCode": "import sys\n\nnums = [int(x) for x in sys.stdin.read().split()]\nn = len(nums)\n\nfor i in range(n - 1):\n    min_index = i\n    for j in range(i + 1, n):\n        if nums[j] < nums[min_index]:\n            min_index = j\n    nums[i], nums[min_index] = nums[min_index], nums[i]\nprint(' '.join(map(str, nums)))",
+  "stdin": "5 2 9 1 7\n",
+  "expectedOutput": "1 2 5 7 9",
+  "encouragement": "选择最小,稳扎稳打!"
+}

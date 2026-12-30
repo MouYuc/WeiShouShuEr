@@ -1,0 +1,52 @@
+{
+  "type": "review",
+  "title": "除数为 0",
+  "concept": "边界条件 · 零值",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一个整数 n，输出 100 / n；n 为 0 时输出 undefined。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "n 可以是 0——除法那一行能活下来吗？",
+  "review": {
+    "source": "AI 助手生成 · 2 行",
+    "code": "n = int(input())\nprint(100 / n)",
+    "verdict": "revise",
+    "defectLines": [
+      2
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "边界条件",
+      "逻辑错误",
+      "性能问题",
+      "类型陷阱"
+    ],
+    "fixStarter": "n = int(input())\nprint(100 / n)",
+    "referenceFix": "n = int(input())\nif n == 0:\n    print(\"undefined\")\nelse:\n    print(100 / n)",
+    "cases": [
+      {
+        "stdin": "4\n",
+        "expectedOutput": "25.0",
+        "note": "普通输入"
+      },
+      {
+        "stdin": "0\n",
+        "expectedOutput": "undefined",
+        "note": "除数为 0"
+      },
+      {
+        "stdin": "5\n",
+        "expectedOutput": "20.0",
+        "note": "普通输入"
+      }
+    ],
+    "repro": {
+      "stdin": "0\n",
+      "expectedOutput": "undefined",
+      "note": "除数为 0"
+    },
+    "lesson": "除法、取模、做分母之前先想 0 的情况。0 和空字符串、空列表一样是假值，但它不是『没有』——是需要单独处理的合法输入。",
+    "explanation": "n 为 0 时 100 / 0 抛 ZeroDivisionError。先判断 n == 0，输出 undefined。"
+  },
+  "encouragement": "审查到位!"
+}

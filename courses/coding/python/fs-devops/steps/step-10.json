@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Nginx 代理缓存与健康检查",
+  "concept": "Nginx · proxy_cache",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0)**\n源文件：`nginx-wsgi-flask/nginx/default.conf` 第 13–27 行（15 行）\n\n`location /cache-me` 开启代理缓存：`proxy_cache cache` 使用前面定义的缓存区，`proxy_cache_valid 200 30s` 只缓存 200 响应 30 秒，`proxy_cache_use_stale` 让源站出错时继续用旧缓存，`proxy_cache_lock on` 避免缓存未命中时大量请求同时打到源站。`location /health-check` 用 `return 200 \"success\";` 给负载均衡器一个轻量探活端点。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`add_header` + `return 200` 是最短的健康检查写法。",
+  "targetCode": "  location /cache-me {\n    proxy_pass http://$FLASK_SERVER_ADDR;\n    proxy_cache cache;\n    proxy_cache_lock on;\n    proxy_cache_valid 200 30s;\n    proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;\n    proxy_cache_revalidate on;\n    proxy_cache_background_update on;\n    expires 20s;\n  }\n\n  location /health-check {\n    add_header Content-Type text/plain;\n    return 200 \"success\";\n  }",
+  "encouragement": "缓存 + 探活：生产反向代理的标配。"
+}

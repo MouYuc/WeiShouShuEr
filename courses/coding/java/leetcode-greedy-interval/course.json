@@ -1,0 +1,25 @@
+{
+  "id": "leetcode-greedy-interval",
+  "title": "力扣·贪心与区间",
+  "description": "局部最优拼全局最优：跳跃游戏、合并区间、无重叠区间、射气球、划分字母",
+  "language": "java",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 7,
+  "concepts": [
+    "端点贪心",
+    "跳跃问题",
+    "区间排序",
+    "重叠消解"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

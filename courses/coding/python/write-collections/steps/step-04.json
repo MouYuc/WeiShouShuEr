@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "按首字母分组",
+  "concept": "字典分组 / 组内排序",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定 `n` 个小写英文单词，按每个单词的首字母分组。每个出现的首字母输出一行，先按首字母从 `a` 到 `z` 排列，同一组内的单词按字典序升序排列。\n\n**输入格式：** 第一行是一个整数 `n`（`1 <= n <= 100000`）；第二行是 `n` 个小写英文单词，用单个空格分隔，每个单词长度 `1 <= len <= 20`，只包含 `a`-`z`。同一个单词可能出现多次，重复的单词要按出现次数保留。\n\n**输出格式：** 按首字母从 `a` 到 `z` 的顺序，每个出现的首字母输出一行，格式为 `首字母: 单词1 单词2 ...`：首字母后跟一个英文冒号和一个空格，然后是该组所有单词，组内单词按字典序升序排列（相同单词按出现次数重复列出），单词之间用单个空格分隔。\n\n**示例输入：**\n```\n6\napple ant banana berry avocado cat\n```\n\n**示例输出：**\n```\na: ant apple avocado\nb: banana berry\nc: cat\n```\n\n**注意/约束：**\n- 只输出实际出现过单词的首字母组，没有单词的字母不输出。\n- 组内按字典序升序（ASCII 字母序），不是按输入顺序；同一个单词出现多次时每个都要保留，不要用 `set` 去重。\n- 冒号是英文半角 `:`，冒号后恰好一个空格；组内单词之间恰好一个空格，行尾不要有空格。",
+  "hint": "字典的键存首字母、值存单词列表，最后按键排序",
+  "starter": "",
+  "answer": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nwords = data[1:1 + n]\n\ngroups = {}\nfor w in words:\n    groups.setdefault(w[0], []).append(w)\n\nlines = []\nfor letter in sorted(groups):\n    group = sorted(groups[letter])\n    lines.append(letter + \": \" + \" \".join(group))\n\nsys.stdout.write(\"\\n\".join(lines) + \"\\n\")\n",
+  "stdin": "6\napple ant banana berry avocado cat\n",
+  "expectedOutput": "a: ant apple avocado\nb: banana berry\nc: cat",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "5\ncat car cat cab car\n",
+      "expectedOutput": "c: cab car car cat cat",
+      "note": "同组重复保留"
+    },
+    {
+      "stdin": "3\nb a b\n",
+      "expectedOutput": "a: a\nb: b b",
+      "note": "单字母单词分组"
+    },
+    {
+      "stdin": "1\nhello\n",
+      "expectedOutput": "h: hello",
+      "note": "单个单词"
+    },
+    {
+      "stdin": "7\ntiger apple zebra axe ant toy zoo\n",
+      "expectedOutput": "a: ant apple axe\nt: tiger toy\nz: zebra zoo",
+      "note": "多组乱序输入"
+    },
+    {
+      "stdin": "5\napple ape appear app april\n",
+      "expectedOutput": "a: ape app appear apple april",
+      "note": "前缀词字典序"
+    }
+  ],
+  "explanation": "**思路**：用字典把首字母映射到单词列表，读入每个单词时追加到对应列表；最后对首字母排序，组内再对单词排序后用 `letter: w1 w2 ...` 拼接输出。\n\n**边界**：同一个单词出现多次要全部保留；只有一个字母的单词按首字母就是它自己来分组；冒号后只有一个空格，每个出现的首字母只输出一次。",
+  "encouragement": "分组是很多报表题的基础，继续加油！"
+}

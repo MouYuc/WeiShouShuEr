@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "help 命令:自助文档",
+  "concept": "help 命令",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`help`:输出用法说明——CLI 的自助文档,一行一命令。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "help 即自助文档。",
+  "targetCode": "import sys\n\nHELP = '''minisearch commands:\n  index <file>   build index from corpus\n  search <term>  score and rank documents\n  stats          show index statistics\n  help           show this message'''\n\nfor line in sys.stdin.read().splitlines():\n    if line == 'help':\n        print(HELP)",
+  "stdin": "help\n",
+  "expectedOutput": "minisearch commands:\n  index <file>   build index from corpus\n  search <term>  score and rank documents\n  stats          show index statistics\n  help           show this message",
+  "encouragement": "自助文档上线!"
+}

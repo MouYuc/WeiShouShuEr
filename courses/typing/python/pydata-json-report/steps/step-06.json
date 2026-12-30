@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "最终报表:JSON 汇总输出",
+  "concept": "JSON 输出",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**机器可读的汇总**——把报表以 JSON 输出,方便其他系统消费(格式化缩进 2 格)。\n\n要点:`json.dumps(data, indent=2)` 的缩进输出;嵌套字典直接序列化——报表的 API 化出口。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "indent=2 的 JSON 是系统的通用接口。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\ntotals = defaultdict(float)\ncounts = defaultdict(int)\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    totals[rec['product']] += rec['qty'] * rec['price']\n    counts[rec['product']] += rec['qty']\n\nsummary = {p: {'revenue': round(totals[p], 2), 'units': counts[p]} for p in sorted(totals)}\nprint(json.dumps(summary, indent=2))",
+  "stdin": "{\"product\": \"apple\", \"qty\": 3, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"bread\", \"qty\": 1, \"price\": 4.0, \"cat\": \"bakery\"}\n{\"product\": \"apple\", \"qty\": 2, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"milk\", \"qty\": 4, \"price\": 1.75, \"cat\": \"dairy\"}\n",
+  "expectedOutput": "{\n  \"apple\": {\n    \"revenue\": 12.5,\n    \"units\": 5\n  },\n  \"bread\": {\n    \"revenue\": 4.0,\n    \"units\": 1\n  },\n  \"milk\": {\n    \"revenue\": 7.0,\n    \"units\": 4\n  }\n}",
+  "encouragement": "报表 API 化收官!"
+}

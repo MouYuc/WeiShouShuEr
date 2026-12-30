@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "签发 JWT 访问令牌",
+  "concept": "鉴权 · 签发令牌",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/core/security.py` 第 22–26 行（5 行）\n\n登录成功后签发令牌：`exp` 是过期时间，`sub` 是主体（用户 id），用 HS256 + `settings.SECRET_KEY` 签名。`SECRET_KEY` 来自配置（环境变量），绝不能写死在代码里。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`exp` 和 `sub` 是 JWT 的注册声明；`algorithms` 用常量避免各处写错。",
+  "targetCode": "def create_access_token(subject: str | Any, expires_delta: timedelta) -> str:\n    expire = datetime.now(UTC) + expires_delta\n    to_encode = {\"exp\": expire, \"sub\": str(subject)}\n    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)\n    return encoded_jwt",
+  "encouragement": "令牌 = 载荷 + 签名。"
+}

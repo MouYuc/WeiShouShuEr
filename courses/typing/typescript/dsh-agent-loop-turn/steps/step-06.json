@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "send:入队与唤醒",
+  "concept": "消息泵",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/agent.ts` 第 171–182 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nsend 的两处细节: wakingAfterAbort 在插入**前**捕获(防止重入 cancel 重分类),splice 把消息插到队列指定位置。注释把并发时序讲得一清二楚。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "时序敏感的注释就写在捕获点上。",
+  "targetCode": "    const wakingAfterAbort = wakeup && this.phase.kind !== 'idle' && this.phase.abort.signal.aborted\n    const resolvedTarget = wakingAfterAbort ? 'next-turn' : target\n    this.inbox.splice(resolvedTarget, Infinity, 0, [message])\n    if (wakeup) this.wakeDriver(wakingAfterAbort)\n  }\n\n  followup(input: UserMessage): void {\n    this.send(input, 'next-turn', true)\n  }\n\n  steer(input: UserMessage): void {\n    this.send(input, 'next-step', true)",
+  "encouragement": "真实仓库的手感,拿下!"
+}

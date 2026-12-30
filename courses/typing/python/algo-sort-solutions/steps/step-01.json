@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "冒泡排序:相邻交换",
+  "concept": "冒泡",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n排序六连第一棒:**冒泡**。相邻两两比较,大的往后沉;`swapped` 标记提前结束——一轮没交换说明已有序。\n\n运行样例:同一份数据 `5 2 9 1 7`,六种算法输出相同结果。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "swapped 早停是有序冒泡的体面。",
+  "targetCode": "import sys\n\nnums = [int(x) for x in sys.stdin.read().split()]\nn = len(nums)\n\nfor i in range(n - 1):\n    swapped = False\n    for j in range(n - 1 - i):\n        if nums[j] > nums[j + 1]:\n            nums[j], nums[j + 1] = nums[j + 1], nums[j]\n            swapped = True\n    if not swapped:\n        break\nprint(' '.join(map(str, nums)))",
+  "stdin": "5 2 9 1 7\n",
+  "expectedOutput": "1 2 5 7 9",
+  "encouragement": "冒泡起手,交换的艺术!"
+}

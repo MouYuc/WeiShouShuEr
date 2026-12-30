@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.0 语言分布:Counter 首秀",
+  "concept": "Counter",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n进入 **v2.0 统计报表阶段**。第一个报表:语言分布。\n\n要点:`collections.Counter` 一行完成计数;`most_common()` 按次数降序,并列时保持首次出现顺序——统计 + 排序一步到位,手写循环从此退休。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "Counter + most_common(),两行顶二十行。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nlangs = [line.split('|')[0] for line in sys.stdin.read().splitlines() if line.strip()]\ncounts = Counter(langs)\n\nfor lang, n in counts.most_common():\n    print(f\"{lang}: {n}\")",
+  "stdin": "python|a|6\njava|b|6\ntypescript|c|8\npython|d|12\nsql|e|10\n",
+  "expectedOutput": "python: 2\njava: 1\ntypescript: 1\nsql: 1",
+  "encouragement": "分布报表一行搞定!"
+}

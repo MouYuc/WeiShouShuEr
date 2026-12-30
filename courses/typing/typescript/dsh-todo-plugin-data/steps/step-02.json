@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "reminder:模块声明与导出常量",
+  "concept": "常量设计",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/reminder.ts` 第 1–14 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n提醒器的模块头:工具名、默认提醒间隔(64 步)、单条提醒的字符上限(16KB)。常量全部具名导出——配置面一目了然。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "魔法数字全部升格为具名常量。",
+  "targetCode": "/**\n * Advisory reminders for unfinished session todo lists that remain unchanged across model steps.\n * Activated by `dsh-tool-todo` when `config.reminder.enabled` is true.\n */\n\nimport type { Context } from '@deepseek-ai/cordis'\nimport { z as zod } from 'zod'\nimport type { PreStepDecision } from '@deepseek-ai/dsh-agent'\nimport { createUserMessage } from '@deepseek-ai/dsh-llm'\nimport type {} from '@deepseek-ai/dsh-session-projection'\nimport type { TodoItem } from './types.ts'\n\n/** Model-facing name of the Todo replacement tool. */\nexport const TODO_WRITE_TOOL_NAME = 'todo_write'",
+  "encouragement": "真实仓库的手感,拿下!"
+}

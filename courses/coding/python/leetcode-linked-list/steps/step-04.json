@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "链表的中间结点",
+  "concept": "快慢指针",
+  "difficulty": "basic",
+  "instruction": "给定一个头节点为 `head` 的非空单链表，返回链表的中间结点。如果有两个中间结点，则返回第二个中间结点。\n\n输入格式：第一行 `n`，第二行 `n` 个节点值。\n输出格式：从中间结点到末尾的节点值，用空格分隔。\n\n示例输入：\n```\n5\n1 2 3 4 5\n```\n示例输出：\n```\n3 4 5\n```\n\n提示：快慢指针。慢指针走一步，快指针走两步；快指针走到末尾时，慢指针正好在中间（长度为偶数时落在第二个中间结点）。",
+  "hint": "力扣题号：876。校验关键词：`fast`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef middle_node(head):\n    # TODO: 快慢指针，快指针走两步、慢指针走一步\n    return head\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split()))\n\n    print(\" \".join(map(str, to_list(middle_node(build(values))))))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef middle_node(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split()))\n\n    print(\" \".join(map(str, to_list(middle_node(build(values))))))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "3 4 5",
+  "stdin": "5\n1 2 3 4 5\n",
+  "validation": {
+    "type": "contains",
+    "value": "fast"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

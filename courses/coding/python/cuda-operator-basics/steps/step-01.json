@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "全局线程索引",
+  "concept": "线程索引",
+  "difficulty": "basic",
+  "instruction": "CUDA 里每个线程靠三元组定位：`threadIdx.x + blockIdx.x * blockDim.x`。这是所有 kernel 的第一行代码。给你一维网格的 block 数 `G` 和每个 block 的线程数 `B`，枚举所有线程的全局编号。\n\n输入格式：一行两个整数 `G B`。\n输出格式：共 `G × B` 行，每行三个整数 `block thread global`，其中 `global = block × B + thread`，即 `blockIdx.x * blockDim.x + threadIdx.x`。\n\n示例输入：\n```\n2 4\n```\n示例输出：\n```\n0 0 0\n0 1 1\n0 2 2\n0 3 3\n1 0 4\n1 1 5\n1 2 6\n1 3 7\n```\n\n为了让答案在本机直接可运行，这里用纯标准库 Python 模拟 kernel 的**索引与调度数学**；真实 GPU 运行需要 nvcc 或 PyTorch + CUDA 环境，但索引公式与本题完全一致。\n\n提示：写一个 `global_index(block_idx, block_size, thread_idx)` 函数返回 `block_idx * block_size + thread_idx`，主循环两层 for 遍历 block 和线程，逐行打印。",
+  "hint": "对应 kernel 的 threadIdx + blockIdx * blockDim。校验关键词：`block_idx`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef global_index(block_idx, block_size, thread_idx):\n    # TODO: threadIdx.x + blockIdx.x * blockDim.x\n    return 0\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    grid_size, block_size = map(int, lines[0].split())\n    out = []\n    for b in range(grid_size):\n        for t in range(block_size):\n            out.append(f\"{b} {t} {global_index(b, block_size, t)}\")\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef global_index(block_idx, block_size, thread_idx):\n    return block_idx * block_size + thread_idx\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    grid_size, block_size = map(int, lines[0].split())\n    out = []\n    for b in range(grid_size):\n        for t in range(block_size):\n            out.append(f\"{b} {t} {global_index(b, block_size, t)}\")\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0 0 0\n0 1 1\n0 2 2\n0 3 3\n1 0 4\n1 1 5\n1 2 6\n1 3 7",
+  "stdin": "2 4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "block_idx"
+    ]
+  },
+  "encouragement": "kernel 起手式拿下！"
+}

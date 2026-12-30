@@ -1,0 +1,53 @@
+{
+  "type": "review",
+  "title": "累加写成了覆盖",
+  "concept": "逻辑错误 · 累加器",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一列整数，输出『每个数加 1 之后的总和』。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`total = n + 1` 和 `total += n + 1` 有什么区别？上一轮的结果还在吗？",
+  "review": {
+    "source": "AI 助手生成 · 6 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\ntotal = 0\nfor n in nums:\n    total = n + 1\nprint(total)",
+    "verdict": "revise",
+    "defectLines": [
+      6
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "类型陷阱",
+      "安全漏洞",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\ntotal = 0\nfor n in nums:\n    total = n + 1\nprint(total)",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\ntotal = 0\nfor n in nums:\n    total += n + 1\nprint(total)",
+    "cases": [
+      {
+        "stdin": "1 2 3\n",
+        "expectedOutput": "9",
+        "note": "(1+1)+(2+1)+(3+1)"
+      },
+      {
+        "stdin": "0\n",
+        "expectedOutput": "1",
+        "note": "单个元素"
+      },
+      {
+        "stdin": "5 5\n",
+        "expectedOutput": "12",
+        "note": "两个相同元素"
+      }
+    ],
+    "repro": {
+      "stdin": "1 2 3\n",
+      "expectedOutput": "9",
+      "note": "(1+1)+(2+1)+(3+1)"
+    },
+    "lesson": "`total = ...` 是覆盖，`total += ...` 才是累加。AI 在长逻辑里偶尔会把 `+=` 写成 `=`——用多个不同输入测一测就能抓住。",
+    "explanation": "每轮都把 total 覆盖成 n + 1，最后只剩最后一轮的结果 4。改成 `total += n + 1`。"
+  },
+  "encouragement": "审查到位!"
+}

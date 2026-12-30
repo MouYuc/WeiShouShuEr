@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "解析与金额计算",
+  "concept": "JSON 解析",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n销售报表的第一步:解析记录并算出**每笔金额**(`qty * price`)。\n\n要点:`json.loads` 逐行解析;f-string 的 `:.2f` 金额两位小数——钱的输出永远两位。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "qty * price,金额永远两位小数。",
+  "targetCode": "import sys\nimport json\n\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    amount = rec['qty'] * rec['price']\n    print(f\"{rec['product']}: {amount:.2f}\")",
+  "stdin": "{\"product\": \"apple\", \"qty\": 3, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"bread\", \"qty\": 1, \"price\": 4.0, \"cat\": \"bakery\"}\n{\"product\": \"apple\", \"qty\": 2, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"milk\", \"qty\": 4, \"price\": 1.75, \"cat\": \"dairy\"}\n",
+  "expectedOutput": "apple: 7.50\nbread: 4.00\napple: 5.00\nmilk: 7.00",
+  "encouragement": "金额算清了!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "调度常量:模块门牌",
+  "concept": "模块常量",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/constants.ts` 第 1–6 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n整个 agent-loop 的调度默认值从这里起步:一行 re-export 把工具并行的全局上限接进来。六行热身,注意 `@module` 的 JSDoc 写法。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "re-export 也是模块接口的一部分。",
+  "targetCode": "/** Shared agent-loop scheduler defaults.\n * @module dsh-agent-loop/constants\n */\n\n/** Default maximum in-flight parallel-safe calls per agent step, shared with tool batches that set no limit. */\nexport { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from '@deepseek-ai/dsh-tools/pipeline'",
+  "encouragement": "真实仓库的手感,拿下!"
+}

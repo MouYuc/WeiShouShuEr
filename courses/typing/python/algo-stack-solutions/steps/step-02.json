@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "739 每日温度 · 解法一：暴力 O(n^2)",
+  "concept": "暴力枚举",
+  "difficulty": "basic",
+  "instruction": "每日温度（力扣 739）：每天等几天才有更热的天气，没有输出 0。\n\n跟敲后自动运行示例：\n```\n输入：\n8\n73 74 75 71 69 72 76 73\n输出：\n1 1 4 2 1 1 0 0\n```\n\n**逐行解读：**\n- 外层 `for i`：每一天；内层 `for j in range(i + 1, …)`：向后找\n- `answer.append(j - i)` — 找到更热天，记录距离\n- `for … else` — python 特色：内层**没被 break**（正常走完）时执行 else，这里补 0\n- 双重循环 O(n²)，数据大就慢——下一版单调栈修到 O(n)。",
+  "hint": "for-else：内层没 break 时补 0，这是 python 的地道写法。",
+  "targetCode": "import sys\n\ntemps = list(map(int, sys.stdin.read().split()[1:]))\n\n# brute force: for each i find next greater j\nanswer = []\nfor i in range(len(temps)):\n    for j in range(i + 1, len(temps)):\n        if temps[j] > temps[i]:\n            answer.append(j - i)\n            break\n    else:\n        # inner loop not broken: no warmer day -> 0\n        answer.append(0)\nprint(' '.join(map(str, answer)))",
+  "stdin": "8\n73 74 75 71 69 72 76 73\n",
+  "expectedOutput": "1 1 4 2 1 1 0 0",
+  "encouragement": "先记暴力版，等下对比！"
+}

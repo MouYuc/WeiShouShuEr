@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "宽容解析:嵌套形态修复",
+  "concept": "数据清洗",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 114–148 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n模型写出的条目形态五花八门:嵌套扩展、缺字段、多余包装。这一段把它们拍扁成合法 TodoItem——『模型以为它写的』和『合法存储的』之间的翻译层。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "对 LLM 输出的宽容是工程必修课。",
+  "targetCode": " * believes it wrote, so a nested/extended item shape fails loud at the schema boundary instead of\n * silently flattening); the cast below records that guarantee.\n * @param raw - the model-supplied list, already schema-checked.\n * @param allowParallel - whether several items may be `in_progress` at once.\n * @returns the canonical list.\n */\nfunction toTodoList(raw: { content: string; status: string }[], allowParallel: boolean): TodoItem[] {\n  const todos: TodoItem[] = []\n  const seen = new Set<string>()\n  let active = 0\n  for (const [index, item] of raw.entries()) {\n    const content = item.content.trim()\n    if (content.length === 0) {\n      throw new ToolArgsError([`todos[${index}].content must be a non-empty string`])\n    }\n    if (seen.has(content)) {\n      throw new ToolArgsError([`todos[${index}].content duplicates ${JSON.stringify(content)}`])\n    }\n    seen.add(content)\n    if (item.status === 'in_progress') active++\n    todos.push({ content, status: item.status as TodoItem['status'] })\n  }\n  if (!allowParallel && active > 1) {\n    throw new ToolArgsError([`at most one task may be in_progress (got ${active})`])\n  }\n  return todos\n}\n\n/** Wire payload schema of the `todos` projection (whole list or pre-first-write null). */\nconst todosProjectionSchema: ZodType<TodoItem[] | null> = zod.union([\n  zod.array(todoItemSchema),\n  zod.null(),\n])\n\n/**",
+  "encouragement": "真实仓库的手感,拿下!"
+}

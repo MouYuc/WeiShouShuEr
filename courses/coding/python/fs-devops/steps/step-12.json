@@ -1,0 +1,49 @@
+{
+  "type": "review",
+  "title": "反向代理只写了 proxy_pass",
+  "concept": "Nginx 审查 · 转发头与版本号",
+  "difficulty": "basic",
+  "instruction": "**需求：** 反向代理到 backend:8000；传递 Host、X-Real-IP、X-Forwarded-For 三个头；并隐藏 nginx 版本号（server_tokens off）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "后端怎么知道用户访问的是哪个域名、真实 IP 是多少？响应头里的 Server 字段会暴露什么？",
+  "review": {
+    "source": "AI 助手生成 · 8 行（对照 awesome-compose 的 nginx 配置）",
+    "code": "server {\n    listen 80;\n    server_name api.example.com;\n\n    location / {\n        proxy_pass http://backend:8000;\n    }\n}",
+    "verdict": "revise",
+    "defectLines": [
+      6
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "性能问题",
+      "逻辑错误",
+      "需求误解"
+    ],
+    "fixStarter": "server {\n    listen 80;\n    server_name api.example.com;\n\n    location / {\n        proxy_pass http://backend:8000;\n    }\n}",
+    "referenceFix": "server {\n    listen 80;\n    server_name api.example.com;\n    server_tokens off;\n\n    location / {\n        proxy_pass http://backend:8000;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    }\n}",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "proxy_set_header\\s+Host\\s+\\$host\\s*;",
+        "message": "补上 proxy_set_header Host $host;"
+      },
+      {
+        "pattern": "proxy_set_header\\s+X-Real-IP\\s+\\$remote_addr\\s*;",
+        "message": "补上 proxy_set_header X-Real-IP $remote_addr;"
+      },
+      {
+        "pattern": "proxy_set_header\\s+X-Forwarded-For\\s+\\$proxy_add_x_forwarded_for\\s*;",
+        "message": "补上 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;"
+      },
+      {
+        "pattern": "server_tokens\\s+off\\s*;",
+        "message": "加上 server_tokens off; 隐藏版本号"
+      }
+    ],
+    "lesson": "反向代理不传 `Host` / `X-Forwarded-For`，后端就不知道真实访问域名和客户端 IP（日志、跳转、限流全错）。`server_tokens off` 是不给攻击者报版本号的基本卫生。",
+    "explanation": "location 里只有 proxy_pass，没有设置转发头；也缺少 server_tokens off。"
+  },
+  "encouragement": "审查到位!"
+}

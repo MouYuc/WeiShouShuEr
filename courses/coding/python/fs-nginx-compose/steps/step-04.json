@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Compose 反代服务:挂载与依赖",
+  "concept": "Compose · 服务编排",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0) · 官方维护的 Docker Compose 示例合集**\n源文件：`nginx-wsgi-flask/compose.yaml` 第 1–12 行（12 行）\n\nCompose 文件的 `services:` 下定义 `nginx-proxy` 服务：`build: nginx` 用本地 nginx 目录构建镜像，`restart: always` 让容器异常退出后自动重启；`volumes:` 把 `./nginx/default.conf` 绑定挂载到容器的 `/tmp/default.conf`（前面跟敲的 default.conf 就是靠它进入容器的）；`environment:` 注入 `FLASK_SERVER_ADDR=flask-app:8000`，这正是 default.conf 里 `proxy_pass http://$FLASK_SERVER_ADDR;` 引用的值（nginx 官方镜像启动时会用环境变量渲染模板）；`ports:` 把容器 80 端口映射到宿主机，`depends_on:` 声明启动顺序：先起 `flask-app`，再起反代。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "挂载配置、注入后端地址、声明依赖，各管什么？",
+  "targetCode": "services:\n  nginx-proxy:\n    build: nginx\n    restart: always\n    volumes:\n      - ./nginx/default.conf:/tmp/default.conf\n    environment: \n      - FLASK_SERVER_ADDR=flask-app:8000\n    ports:\n      - \"80:80\"\n    depends_on:\n      - flask-app",
+  "encouragement": "配置、环境变量、依赖关系：nginx 反代在 compose 里这样落地。"
+}

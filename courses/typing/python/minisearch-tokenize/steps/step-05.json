@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "词频统计:TF 的原始形态",
+  "concept": "Counter",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n每个词出现几次?——**词频(TF)**,打分公式的原料。Counter 一行完成。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "Counter 就是 TF 的原形。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nSTOPWORDS = frozenset({'the', 'a', 'an', 'is', 'over'})\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        continue\n    doc_id, body = line.partition('|')[::2]\n    tokens = [w for w in body.strip().lower().split() if w not in STOPWORDS]\n    tf = Counter(tokens)\n    print(f\"{doc_id}: {dict(tf)}\")",
+  "stdin": "doc1|the quick brown fox\ndoc2|the lazy dog\ndoc3|quick fox jumps over the lazy dog\n",
+  "expectedOutput": "doc1: {'quick': 1, 'brown': 1, 'fox': 1}\ndoc2: {'lazy': 1, 'dog': 1}\ndoc3: {'quick': 1, 'fox': 1, 'jumps': 1, 'lazy': 1, 'dog': 1}",
+  "encouragement": "TF 原料到位!"
+}

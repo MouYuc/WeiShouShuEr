@@ -1,0 +1,89 @@
+{
+  "type": "review",
+  "title": "转账事务：失败路径未回滚",
+  "concept": "事务原子性",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 程序读取若干行转账指令，每行 `src dst amount`（账户 id 与整数金额），依次在内存 sqlite3 的 `accounts` 表（种子：1 alice 100、2 bob 50、3 carol 20）中执行转账。每行输出一条结果：成功 `OK`；源账户余额不足 `FAIL insufficient`；源或目标账户不存在 `FAIL unknown_account`；金额 ≤ 0 `FAIL invalid_amount`。最后按 id 升序输出每个账户 `BAL <id> <name> <balance>`。任何一条转账失败时，双方余额都必须保持失败前的值。\n\n**现状：** AI 给出的实现先扣款再做检查，并且在余额不足、账户不存在这两个失败分支里调用了 `conn.commit()`，把「已经扣掉一半」的中间状态真正提交进数据库；紧接着的下一条正常转账还会把上一笔的脏数据一起持久化。此外 `main()` 打开连接后从未关闭（资源管理问题）。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：先跑隐藏用例，再检查修复规则。\n\n**缺陷行说明：** `transfer` 里「先扣款再检查」的顺序在事务 + 回滚下可以保留，不要选扣款或成功路径的行；请只点选失败分支里错误执行 `conn.commit()` 的两行。连接未关闭属于缺少清理动作，没有对应的代码行可点。\n\n**修复要求：**\n1. 用 `with conn:` 事务上下文包裹 `transfer` 的读写：校验失败时在 with 内抛异常让事务自动回滚（或先校验再写入），确保失败路径不留下任何部分写入；不再手写 `conn.commit()`。\n2. `main()` 中用 `try/finally` 在结束时调用 `conn.close()` 关闭连接。\n3. 成功输出 `OK`、失败输出对应的 `FAIL ...` 文案，输出格式保持不变。",
+  "hint": "失败时已经执行过 UPDATE 了——数据库里它是回滚了还是提交了？",
+  "review": {
+    "source": "AI 生成 · 先扣款后校验、失败分支仍提交（约 65 行）",
+    "code": "import sqlite3\nimport sys\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    with conn:\n        conn.execute(\n            \"CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER)\"\n        )\n        conn.executemany(\n            \"INSERT INTO accounts (id, name, balance) VALUES (?, ?, ?)\",\n            [(1, \"alice\", 100), (2, \"bob\", 50), (3, \"carol\", 20)],\n        )\n    return conn\n\n\ndef transfer(conn, src, dst, amount):\n    if amount <= 0:\n        return \"FAIL invalid_amount\"\n    try:\n        cur = conn.cursor()\n        cur.execute(\n            \"UPDATE accounts SET balance = balance - ? WHERE id = ?\", (amount, src)\n        )\n        src_row = cur.execute(\n            \"SELECT balance FROM accounts WHERE id = ?\", (src,)\n        ).fetchone()\n        dst_row = cur.execute(\n            \"SELECT balance FROM accounts WHERE id = ?\", (dst,)\n        ).fetchone()\n        if src_row is None or dst_row is None:\n            conn.commit()\n            return \"FAIL unknown_account\"\n        if src_row[0] < 0:\n            conn.commit()\n            return \"FAIL insufficient\"\n        cur.execute(\n            \"UPDATE accounts SET balance = balance + ? WHERE id = ?\", (amount, dst)\n        )\n        conn.commit()\n        return \"OK\"\n    except sqlite3.Error:\n        return \"FAIL error\"\n\n\ndef main():\n    conn = open_db()\n    out = []\n    for line in sys.stdin.read().splitlines():\n        parts = line.split()\n        if not parts:\n            continue\n        src, dst, amount = int(parts[0]), int(parts[1]), int(parts[2])\n        out.append(transfer(conn, src, dst, amount))\n    rows = conn.execute(\n        \"SELECT id, name, balance FROM accounts ORDER BY id\"\n    ).fetchall()\n    for uid, name, balance in rows:\n        out.append(f\"BAL {uid} {name} {balance}\")\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "verdict": "revise",
+    "defectLines": [
+      33,
+      36
+    ],
+    "defectTypes": [
+      "逻辑错误",
+      "资源管理"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "资源管理",
+      "安全漏洞",
+      "边界条件"
+    ],
+    "fixStarter": "import sqlite3\nimport sys\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    with conn:\n        conn.execute(\n            \"CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER)\"\n        )\n        conn.executemany(\n            \"INSERT INTO accounts (id, name, balance) VALUES (?, ?, ?)\",\n            [(1, \"alice\", 100), (2, \"bob\", 50), (3, \"carol\", 20)],\n        )\n    return conn\n\n\ndef transfer(conn, src, dst, amount):\n    if amount <= 0:\n        return \"FAIL invalid_amount\"\n    try:\n        cur = conn.cursor()\n        cur.execute(\n            \"UPDATE accounts SET balance = balance - ? WHERE id = ?\", (amount, src)\n        )\n        src_row = cur.execute(\n            \"SELECT balance FROM accounts WHERE id = ?\", (src,)\n        ).fetchone()\n        dst_row = cur.execute(\n            \"SELECT balance FROM accounts WHERE id = ?\", (dst,)\n        ).fetchone()\n        if src_row is None or dst_row is None:\n            conn.commit()\n            return \"FAIL unknown_account\"\n        if src_row[0] < 0:\n            conn.commit()\n            return \"FAIL insufficient\"\n        cur.execute(\n            \"UPDATE accounts SET balance = balance + ? WHERE id = ?\", (amount, dst)\n        )\n        conn.commit()\n        return \"OK\"\n    except sqlite3.Error:\n        return \"FAIL error\"\n\n\ndef main():\n    conn = open_db()\n    out = []\n    for line in sys.stdin.read().splitlines():\n        parts = line.split()\n        if not parts:\n            continue\n        src, dst, amount = int(parts[0]), int(parts[1]), int(parts[2])\n        out.append(transfer(conn, src, dst, amount))\n    rows = conn.execute(\n        \"SELECT id, name, balance FROM accounts ORDER BY id\"\n    ).fetchall()\n    for uid, name, balance in rows:\n        out.append(f\"BAL {uid} {name} {balance}\")\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "referenceFix": "import sqlite3\nimport sys\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    with conn:\n        conn.execute(\n            \"CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER)\"\n        )\n        conn.executemany(\n            \"INSERT INTO accounts (id, name, balance) VALUES (?, ?, ?)\",\n            [(1, \"alice\", 100), (2, \"bob\", 50), (3, \"carol\", 20)],\n        )\n    return conn\n\n\ndef transfer(conn, src, dst, amount):\n    if amount <= 0:\n        return \"FAIL invalid_amount\"\n    try:\n        with conn:\n            cur = conn.cursor()\n            cur.execute(\n                \"UPDATE accounts SET balance = balance - ? WHERE id = ?\",\n                (amount, src),\n            )\n            src_row = cur.execute(\n                \"SELECT balance FROM accounts WHERE id = ?\", (src,)\n            ).fetchone()\n            dst_row = cur.execute(\n                \"SELECT balance FROM accounts WHERE id = ?\", (dst,)\n            ).fetchone()\n            if src_row is None or dst_row is None:\n                raise ValueError(\"FAIL unknown_account\")\n            if src_row[0] < 0:\n                raise ValueError(\"FAIL insufficient\")\n            cur.execute(\n                \"UPDATE accounts SET balance = balance + ? WHERE id = ?\",\n                (amount, dst),\n            )\n        return \"OK\"\n    except ValueError as exc:\n        return str(exc)\n    except sqlite3.Error:\n        return \"FAIL error\"\n\n\ndef main():\n    conn = open_db()\n    out = []\n    try:\n        for line in sys.stdin.read().splitlines():\n            parts = line.split()\n            if not parts:\n                continue\n            src, dst, amount = int(parts[0]), int(parts[1]), int(parts[2])\n            out.append(transfer(conn, src, dst, amount))\n        rows = conn.execute(\n            \"SELECT id, name, balance FROM accounts ORDER BY id\"\n        ).fetchall()\n        for uid, name, balance in rows:\n            out.append(f\"BAL {uid} {name} {balance}\")\n    finally:\n        conn.close()\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "1 2 30\n",
+        "expectedOutput": "OK\nBAL 1 alice 70\nBAL 2 bob 80\nBAL 3 carol 20",
+        "note": "正常转账"
+      },
+      {
+        "stdin": "1 2 150\n",
+        "expectedOutput": "FAIL insufficient\nBAL 1 alice 100\nBAL 2 bob 50\nBAL 3 carol 20",
+        "note": "余额不足时双方余额不变"
+      },
+      {
+        "stdin": "1 99 30\n",
+        "expectedOutput": "FAIL unknown_account\nBAL 1 alice 100\nBAL 2 bob 50\nBAL 3 carol 20",
+        "note": "目标账户不存在时不能先扣款"
+      },
+      {
+        "stdin": "1 2 150\n1 3 40\n",
+        "expectedOutput": "FAIL insufficient\nOK\nBAL 1 alice 60\nBAL 2 bob 50\nBAL 3 carol 60",
+        "note": "失败后紧跟成功转账，不能把脏数据一起提交"
+      },
+      {
+        "stdin": "2 3 50\n2 3 1\n",
+        "expectedOutput": "OK\nFAIL insufficient\nBAL 1 alice 100\nBAL 2 bob 0\nBAL 3 carol 70",
+        "note": "余额刚好用完再转 1 元"
+      },
+      {
+        "stdin": "1 1 40\n1 2 0\n",
+        "expectedOutput": "OK\nFAIL invalid_amount\nBAL 1 alice 100\nBAL 2 bob 50\nBAL 3 carol 20",
+        "note": "自转账与非法金额"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "def transfer\\([^\\n]*:\\n(?:[^\\n]*\\n){0,10}[ \\t]+with\\s+conn\\s*:",
+        "message": "用 with conn: 事务上下文包住 transfer 的读写，异常时自动回滚"
+      },
+      {
+        "pattern": "conn\\.close\\(\\)",
+        "message": "main() 结束时要关闭数据库连接（conn.close()）"
+      },
+      {
+        "pattern": "finally\\s*:",
+        "message": "在 main() 中用 try/finally 保证一定会执行 conn.close()"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "conn\\.commit\\(\\)",
+        "message": "不要再手写 conn.commit()：事务提交/回滚交给 with conn: 管理"
+      }
+    ],
+    "repro": {
+      "stdin": "1 2 150\n",
+      "expectedOutput": "FAIL insufficient\nBAL 1 alice 100\nBAL 2 bob 50\nBAL 3 carol 20",
+      "note": "余额不足时 alice 的余额应保持 100，原代码却被扣成 -50 并提交"
+    },
+    "lesson": "根因：一个业务操作必须是一个事务——「扣款 + 入账」要么都成功，要么都不生效。失败分支里 `commit()` 会把之前的 `UPDATE` 一起落盘，哪怕后面返回了错误；即使只删掉 `commit()`，下一条成功转账的 `commit()` 也会把上次未回滚的扣款一并提交。AI 常按「每一步执行完就保存」的直觉写，忽略了事务边界。下次让 AI 写多步写操作时明确要求：整个操作放在一个事务里（`with conn:` 或显式 begin/commit/rollback），异常路径必须 rollback，并在 finally 中关闭连接。",
+    "explanation": "第 33 行（unknown_account）和第 36 行（insufficient）在失败分支调用 `conn.commit()`；第 23–25 行已经在检查余额之前执行了扣款 `UPDATE`，于是转账 150 时 alice 被扣成 -50 并提交。修复用 `with conn:` 包住整段读写，校验失败时 `raise ValueError(...)`：上下文管理器收到异常自动执行 ROLLBACK，异常在 with 外被捕获并转成对应的 `FAIL ...` 输出；成功时上下文退出自动 COMMIT。`main()` 的 `try/finally` 保证无论输入是否合法都会 `conn.close()`。"
+  },
+  "encouragement": "审查到位！"
+}

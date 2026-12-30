@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "移动计划:MOVE 输出",
+  "concept": "移动计划",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n真实归档器在动手前输出**移动计划**:每行 `MOVE 源 -> 目标`,供用户确认(dry-run 思想,和重命名器同款)。\n\n要点:计划即数据;`MOVE`/`SKIP` 前缀让批量操作可审计。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "MOVE 计划就是归档器的 dry-run。",
+  "targetCode": "import sys\nimport os.path\n\nMAPPING = {'.jpg': 'images', '.png': 'images', '.pdf': 'docs', '.py': 'code'}\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    ext = os.path.splitext(name)[1].lower()\n    print(f\"MOVE {name} -> {MAPPING.get(ext, 'others')}/{name}\")",
+  "stdin": "photo.jpg\nreport.pdf\nmain.py\nlogo.png\nnotes.pdf\n",
+  "expectedOutput": "MOVE photo.jpg -> images/photo.jpg\nMOVE report.pdf -> docs/report.pdf\nMOVE main.py -> code/main.py\nMOVE logo.png -> images/logo.png\nMOVE notes.pdf -> docs/notes.pdf",
+  "encouragement": "移动计划出炉!"
+}

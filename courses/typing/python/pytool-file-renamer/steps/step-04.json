@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "模式替换:简易 sed",
+  "concept": "模式替换",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n更高阶的需求:**按模式批量替换**。第一行输入替换规则 `旧->新`,后面是文件名——把主干里的「旧」全部换成「新」。\n\n要点:`lines[0]` 取规则、`lines[1:]` 取数据;`str.replace` 全量替换——这就是 sed 的 python 版雏形。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "第一行是规则,其余是数据——CLI 工具的通用输入布局。",
+  "targetCode": "import sys\nimport os.path\n\nlines = sys.stdin.read().splitlines()\nold, _, new = lines[0].partition('->')\nfiles = lines[1:]\n\nfor name in files:\n    stem, ext = os.path.splitext(name)\n    replaced = stem.replace(old, new)\n    print(f\"{replaced}{ext}\")",
+  "stdin": "IMG->photo\nIMG 2026.JPG\nIMG 2027.JPG\nnotes.txt\n",
+  "expectedOutput": "photo 2026.JPG\nphoto 2027.JPG\nnotes.txt",
+  "encouragement": "简易 sed 上线!"
+}

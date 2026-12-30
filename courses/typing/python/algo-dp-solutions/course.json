@@ -1,0 +1,28 @@
+{
+  "id": "algo-dp-solutions",
+  "title": "力扣·动态规划·多解法",
+  "description": "同一道 DP 题从暴力到滚动变量的演进逐个跟敲，看清每次优化省了什么",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 3,
+  "concepts": [
+    "朴素递归",
+    "dp 数组",
+    "滚动变量",
+    "Kadane",
+    "完全背包",
+    "原地累加"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "命令解析器",
+  "concept": "文本命令解析 / 状态机",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 解析一串文本命令，维护一个初始为 0 的整数状态；执行完所有命令后，输出最终值，以及成功执行和被忽略的命令数量。\n\n**输入格式：**\n- 第一行是一个整数 `N`（0 ≤ N ≤ 1000），表示接下来有 `N` 行命令。\n- 接下来 `N` 行，每行一条命令。对每行先去掉首尾空白：\n  - 若为空行，直接跳过，既不计入执行数，也不计入忽略数；\n  - 否则按空白切分（连续多个空格视为一个分隔符）。\n- 合法命令只有以下四种（命令名全小写，区分大小写）：\n  - `add x`：当前值加上 x；\n  - `sub x`：当前值减去 x；\n  - `mul x`：当前值乘以 x；\n  - `reset`：当前值重置为 0，后面不能带任何参数。\n- 参数 x 必须是十进制整数：由数字 `0-9` 组成，前面最多可带一个负号 `-`（例如 `-4`、`-0`）；不允许 `+` 号、小数点或其他字符。\n- 其余不满足上述要求的行（未知命令、大小写不符、参数个数不对、`reset` 带参数、x 不是合法整数）视为无效命令：忽略它，不改变当前值，但计入忽略数。\n\n**输出格式：**\n- 固定输出 3 行，顺序与格式如下（冒号后恰好一个空格）：\n  - `result: <最终值>`\n  - `applied: <成功执行的命令数>`\n  - `ignored: <被忽略的无效命令数>`\n\n**示例输入：**\n```\n8\nadd 5\nmul 3\nsub 4\nreset\nadd -2\nmul 3\ndiv 2\nsub 10\n```\n\n**示例输出：**\n```\nresult: -16\napplied: 7\nignored: 1\n```\n\n**注意/约束：**\n- 命令名区分大小写，只接受小写 `add` / `sub` / `mul` / `reset`。\n- `reset` 后面不能带任何参数；`add` / `sub` / `mul` 后面必须恰好有一个合法整数。\n- `-0` 是合法参数（值为 0）；`+3`、`1.5`、`--1`、单独的 `-` 都不合法。\n- `N = 0` 时输出 `result: 0`、`applied: 0`、`ignored: 0`。\n- 结果可能是负数或较大的数，按普通整数运算即可。\n- 只输出这 3 行。",
+  "hint": "按空白切出命令名与参数，区分 reset 与三种运算。",
+  "starter": "",
+  "answer": "import sys\n\ndata = sys.stdin.read().splitlines()\nn = int(data[0].strip()) if data and data[0].strip() else 0\n\nvalue = 0\napplied = 0\nignored = 0\n\nfor raw in data[1:1 + n]:\n    parts = raw.split()\n    if not parts:\n        continue\n    op = parts[0]\n    if op == \"reset\" and len(parts) == 1:\n        value = 0\n        applied += 1\n        continue\n    if op not in (\"add\", \"sub\", \"mul\") or len(parts) != 2:\n        ignored += 1\n        continue\n    arg = parts[1]\n    digits = arg[1:] if arg.startswith(\"-\") else arg\n    if not (digits.isascii() and digits.isdigit()):\n        ignored += 1\n        continue\n    num = int(arg)\n    if op == \"add\":\n        value += num\n    elif op == \"sub\":\n        value -= num\n    else:\n        value *= num\n    applied += 1\n\nprint(f\"result: {value}\")\nprint(f\"applied: {applied}\")\nprint(f\"ignored: {ignored}\")\n",
+  "stdin": "8\nadd 5\nmul 3\nsub 4\nreset\nadd -2\nmul 3\ndiv 2\nsub 10",
+  "expectedOutput": "result: -16\napplied: 7\nignored: 1",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "result: 0\napplied: 0\nignored: 0",
+      "note": "零条命令"
+    },
+    {
+      "stdin": "4\nadd 100\nreset\nadd 7\nreset",
+      "expectedOutput": "result: 0\napplied: 4\nignored: 0",
+      "note": "reset 清零"
+    },
+    {
+      "stdin": "8\nadd 3 4\nadd\nreset 2\nADD 5\nmul -2\nsub +1\nadd 0\nsub -3",
+      "expectedOutput": "result: 3\napplied: 3\nignored: 5",
+      "note": "参数个数与正号"
+    },
+    {
+      "stdin": "6\n  add   4  \n \n  mul    5\nreset\n\nsub 7",
+      "expectedOutput": "result: -7\napplied: 4\nignored: 0",
+      "note": "空行与多余空格"
+    },
+    {
+      "stdin": "5\nadd -10\nsub -5\nmul -3\nadd 0\nmul 100000",
+      "expectedOutput": "result: 1500000\napplied: 5\nignored: 0",
+      "note": "负参数与大数"
+    }
+  ],
+  "explanation": "**思路**：维护 `value / applied / ignored` 三个变量。每行 `strip()` 为空就 `continue`；否则用 `split()` 得到 token 列表。若 `op == \"reset\"` 且只有一个 token，清零并 `applied += 1`；若 `op` 是 `add/sub/mul` 且恰好两个 token，就检查参数：去掉可选的一个前导 `-` 后剩余部分必须全为 ASCII 数字，合法才 `int(arg)` 并执行对应运算；其余情况一律 `ignored += 1`。\n\n**边界**：空行既不算 `applied` 也不算 `ignored`；`reset 2`、`add`、`add 3 4`、`ADD 5`、`sub +1` 都是无效命令；`-0` 合法；`mul 0` 会把当前值变为 0；负参数会改变数值符号，不要自作主张取绝对值；大数乘法交给 Python 整数即可。",
+  "encouragement": "命令虽小，状态机在手，输入什么你说了算！"
+}

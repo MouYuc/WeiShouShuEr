@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "useState 表单字段",
+  "concept": "useState",
+  "difficulty": "intermediate",
+  "instruction": "练习表单输入的高频命名和事件读取。",
+  "hint": "注意 e.target.value 的点位。",
+  "targetCode": "const [email, setEmail] = useState('');\nsetEmail(e.target.value);",
+  "encouragement": "表单手感开始顺了。"
+}

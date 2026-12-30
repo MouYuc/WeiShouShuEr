@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "嵌套条件",
+  "concept": "嵌套分支",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【嵌套】role 是 admin,active 是 False。程序会打印什么?",
+  "hint": "先看外层 if,进了外层再看内层。",
+  "targetCode": "role = 'admin'\nactive = False\nif role == 'admin':\n    if active:\n        print('allow')\n    else:\n        print('inactive')\nelse:\n    print('deny')",
+  "stdin": "",
+  "expectedOutput": "inactive",
+  "predict": {
+    "answer": "inactive",
+    "reveal": "**逐行解读:**\n- 外层:`role == 'admin'` 为真 → 进入里面\n- 内层:`active` 是 False → 走内层 else → 打印 inactive\n- 外层 else 属于「不是 admin」的情况,不会执行\n\n**状态推演:** role=admin 真 → active=False 假 → inactive"
+  },
+  "encouragement": "先过外层,再过内层!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "初始值陷阱:找全负数最大值",
+  "concept": "初始值",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【初始值陷阱】find_max 想找最大值。对 [-3, -7, -1] 它**实际**打印几?",
+  "hint": "best 的初始值 0,在全是负数时会发生什么?",
+  "targetCode": "def find_max(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best\n\nprint(find_max([-3, -7, -1]))",
+  "stdin": "",
+  "expectedOutput": "0",
+  "predict": {
+    "answer": "0",
+    "reveal": "**逐行解读:**\n- best 初始是 0;三个数都比 0 小 → `n > best` 全部为假\n- 返回 0,但正确答案是 -1\n- **修复:** `best = nums[0]`(前提是列表非空)\n\n**状态推演:** best=0 → -3 假 → -7 假 → -1 假 → 返回 0"
+  },
+  "encouragement": "初始值选错,全盘皆输!"
+}

@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "朴素递归求斐波那契",
+  "concept": "记忆化",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 05 记忆化与动态规划**\n\n**需求：** 读入一个非负整数 n（0 ≤ n ≤ 40），输出斐波那契数列第 n 项。定义：F(0) = 0，F(1) = 1，当 n ≥ 2 时 F(n) = F(n - 1) + F(n - 2)。\n\n**现状：** AI 给出了下面的实现——功能正确，但 n 稍大就慢得离谱。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，保持相同的输入输出格式，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "留意同一组参数 (n-1, n-2) 被反复求解了多少次",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 13 行）",
+    "code": "import sys\n\ndef fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\ndef main():\n    data = sys.stdin.read().split()\n    n = int(data[0])\n    print(fib(n))\n\nmain()\n",
+    "referenceFix": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    n = int(data[0])\n    if n <= 1:\n        print(n)\n        return\n    a, b = 0, 1\n    for _ in range(n - 1):\n        a, b = b, a + b\n    print(b)\n\nmain()\n",
+    "cases": [
+      {
+        "stdin": "0\n",
+        "expectedOutput": "0",
+        "note": "边界：n = 0"
+      },
+      {
+        "stdin": "1\n",
+        "expectedOutput": "1",
+        "note": "边界：n = 1"
+      },
+      {
+        "stdin": "2\n",
+        "expectedOutput": "1",
+        "note": "最小递推情况"
+      },
+      {
+        "stdin": "10\n",
+        "expectedOutput": "55",
+        "note": "普通输入"
+      },
+      {
+        "stdin": "30\n",
+        "expectedOutput": "832040",
+        "note": "较大的 n"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：按定义直接递归求 F(n)，原版的时间复杂度是？",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2^n)"
+      ],
+      "answer": "O(2^n)"
+    },
+    "complexity": {
+      "timeBefore": "O(2^n)",
+      "timeAfter": "O(n)",
+      "spaceBefore": "O(n)",
+      "spaceAfter": "O(1)"
+    },
+    "lesson": "原版是最贴近定义的写法：F(n) = F(n-1) + F(n-2)。问题在于它把同一件事做了一遍又一遍——F(30) 会触发 F(29) 与 F(28)，而 F(29) 又会再算一次 F(28)……整棵调用树的节点数随 n 指数增长（约 1.6^n）。\n\n两种常见优化：\n1. 记忆化：开一张缓存表，算过的 F(k) 直接查表，每个 k 只算一次 → 时间 O(n)，额外空间 O(n)；\n2. 自底向上递推：F(i) 只依赖前两项，用两个滚动变量从 0 推到 n → 时间 O(n)，空间 O(1)。\n\n为什么 AI 常写原版：递归版本最短、与数学定义一一对应，小 n 下完全正确；只有 n 变大时，隐藏的重复计算才暴露出来。\n\n取舍：迭代版空间最小，也没有递归深度限制（n 很大时不会爆栈），但不能像缓存表那样按需查询任意中间值；如果后续还要反复问不同的 F(k)，保留一张表反而更划算。",
+    "explanation": "关键优化点：\n- `if n <= 1: print(n); return`：先把 0、1 两个边界直接输出（n=0 输出 0，n=1 输出 1）；\n- `a, b = 0, 1` 保存 F(0) 和 F(1)，循环从 0 推进到 n-1，每轮只做一次加法；\n- `a, b = b, a + b`：右边先全部求值再同时赋给左边，所以不需要临时变量；\n- 循环结束时 `b` 正好是 F(n)；\n- 内存从递归调用栈的 O(n) 降到 O(1)，也避免了 Python 默认递归深度上限（约 1000）的风险。",
+    "benchmark": {
+      "stdin": "34\n",
+      "note": "规模：n = 34（原版递归展开约 1800 万次调用）"
+    }
+  },
+  "encouragement": "把重复计算砍掉，递归树直接变成一条线！"
+}

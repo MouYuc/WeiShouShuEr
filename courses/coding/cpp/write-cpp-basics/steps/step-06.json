@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "综合：逆波兰表达式求值",
+  "concept": "栈与 token 解析",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一行逆波兰表达式（后缀表达式），计算它的值并输出。表达式由整数和运算符 `+`、`-`、`*` 组成，本题要求提交单文件 `main.cpp`，使用 C++17 标准，程序必须包含 `main` 函数并以 `return 0;` 正常结束。\n\n**输入格式：** 只有一行，包含若干个用空格分隔的 token：每个 token 要么是一个整数（可带负号，范围 -1000 到 1000），要么是运算符 `+`、`-`、`*` 之一。输入保证是合法的逆波兰表达式（运算符出现时栈中至少有两个操作数，最终栈中恰好剩一个数），token 总数不超过 1000。\n\n**输出格式：** 输出一个整数，表示该表达式的值（结果保证在 64 位整数范围内）。\n\n**示例输入：**\n```\n3 4 + 2 *\n```\n\n**示例输出：**\n```\n14\n```\n\n**注意：** 减法和乘法的左右顺序很重要：遇到运算符时先弹出的是右操作数、后弹出的是左操作数，计算 `左 - 右`；负数 token（如 `-5`）是数字，不要当成减号；只输出最终结果一个整数；提交单文件 `main.cpp`，C++17 标准，包含 `main` 函数。",
+  "hint": "遇到数字压栈，遇到运算符弹出两个数（先右后左），算完再压回去。",
+  "starter": "",
+  "answer": "#include <iostream>\n#include <sstream>\n#include <stack>\n#include <string>\nusing namespace std;\n\nint main() {\n    string line;\n    getline(cin, line);\n    istringstream iss(line);\n    string tok;\n    stack<long long> st;\n    while (iss >> tok) {\n        if (tok == \"+\" || tok == \"-\" || tok == \"*\") {\n            long long b = st.top();\n            st.pop();\n            long long a = st.top();\n            st.pop();\n            long long r = 0;\n            if (tok == \"+\") r = a + b;\n            else if (tok == \"-\") r = a - b;\n            else r = a * b;\n            st.push(r);\n        } else {\n            st.push(stoll(tok));\n        }\n    }\n    cout << st.top() << \"\\n\";\n    return 0;\n}\n",
+  "stdin": "3 4 + 2 *\n",
+  "expectedOutput": "14",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "42\n",
+      "expectedOutput": "42",
+      "note": "单个数字"
+    },
+    {
+      "stdin": "-5 3 *\n",
+      "expectedOutput": "-15",
+      "note": "含负数"
+    },
+    {
+      "stdin": "10 3 -\n",
+      "expectedOutput": "7",
+      "note": "减法顺序"
+    },
+    {
+      "stdin": "2 3 + 4 * 5 -\n",
+      "expectedOutput": "15",
+      "note": "混合运算"
+    },
+    {
+      "stdin": "1000 1000 * 1000 *\n",
+      "expectedOutput": "1000000000",
+      "note": "大数相乘"
+    },
+    {
+      "stdin": "5 5 -\n",
+      "expectedOutput": "0",
+      "note": "结果为零"
+    }
+  ],
+  "explanation": "**思路**：用 `getline` 读入整行，`istringstream` 按空白逐个取出 token。维护一个栈 `stack<long long>`：token 不是 `+`/`-`/`*` 时用 `stoll` 转成整数压栈；是运算符时依次弹出右操作数 `b` 和左操作数 `a`，按 `a + b`、`a - b`、`a * b` 计算后把结果压回栈中。扫描结束后栈顶就是整个表达式的值。\n\n**边界**：先弹出的是右操作数，所以 `10 3 -` 得到 `7` 而不是 `-7`；负数 token（如 `-5`）不等于单独的 `\"-\"`，会进入数字分支；单个数字时栈里只有一个元素，直接输出；`long long` 能容纳 10^9 及更大的中间结果；合法表达式保证最终栈中恰好剩一个数。",
+  "encouragement": "栈是表达式求值的经典搭档，C++ 第一章通关！"
+}

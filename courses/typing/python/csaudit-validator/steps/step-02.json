@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.1 类型校验:steps 必须是整数",
+  "concept": "类型校验",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\nJSON 的数字没有整数/浮点之分,`steps: 6.5` 也能解析成功——必须**显式类型校验**。\n\n要点:`type(x) is int` 排除 bool(python 里 True 也是 int 的子类,`type` 判断才严格);bool 单独排除是类型校验的经典陷阱。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "type(x) is int 才严格;bool 也是 int 子类!",
+  "targetCode": "import sys\nimport json\n\n\ndef validate(course):\n    errors = []\n    steps = course.get('steps')\n    if steps is not None and type(steps) is not int:\n        errors.append(f\"steps must be int, got {type(steps).__name__}\")\n    return errors\n\n\nrows = sys.stdin.read().splitlines()\n\nfor row in rows:\n    course = json.loads(row)\n    errs = validate(course)\n    tag = 'FAIL' if errs else 'PASS'\n    print(f\"{tag} {course['id']}: {'; '.join(errs) if errs else 'ok'}\")",
+  "stdin": "{\"id\": \"a\", \"steps\": 6}\n{\"id\": \"b\", \"steps\": 6.5}\n",
+  "expectedOutput": "PASS a: ok\nFAIL b: steps must be int, got float",
+  "encouragement": "类型陷阱解除!"
+}

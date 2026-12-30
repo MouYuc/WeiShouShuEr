@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "共享的默认值",
+  "concept": "可变默认参数",
+  "difficulty": "intermediate",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【共享的默认值】add_item 的默认参数是列表。两次调用分别打印什么?",
+  "hint": "默认值 [] 只在函数定义时创建一次,所有调用共用它。",
+  "targetCode": "def add_item(item, bag=[]):\n    bag.append(item)\n    return bag\n\nprint(add_item('a'))\nprint(add_item('b'))",
+  "stdin": "",
+  "expectedOutput": "['a']\n['a', 'b']",
+  "predict": {
+    "answer": "['a']\n['a', 'b']",
+    "reveal": "**逐行解读:**\n- 默认参数 `bag=[]` 只在 **def 执行时创建一次**,之后的调用共用同一个列表\n- 第一次调用追加 'a' → ['a']\n- 第二次没传 bag → 还是那个列表 → 追加 'b' → ['a', 'b']\n- **修复:** `def add_item(item, bag=None):` 然后 `if bag is None: bag = []`\n\n**状态推演:** 共享列表 → ['a'] → ['a', 'b']"
+  },
+  "encouragement": "默认列表只创建一次,所有调用共用!"
+}

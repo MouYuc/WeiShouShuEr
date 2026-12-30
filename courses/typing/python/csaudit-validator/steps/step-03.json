@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.2 枚举校验:难度白名单",
+  "concept": "枚举校验",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n自由文本字段会腐烂,枚举字段必须**白名单校验**:difficulty 只允许四档。\n\n要点:`if value not in DIFFICULTIES` 的一行判断;白名单用 frozenset(不可变集合,声明契约)。新增难度档时只改一个地方。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "frozenset 声明不可变白名单。",
+  "targetCode": "import sys\nimport json\n\nDIFFICULTIES = frozenset({'basic', 'intermediate', 'advanced', 'hell'})\n\n\ndef validate(course):\n    errors = []\n    diff = course.get('difficulty')\n    if diff is not None and diff not in DIFFICULTIES:\n        errors.append(f\"unknown difficulty: {diff}\")\n    return errors\n\n\nrows = sys.stdin.read().splitlines()\n\nfor row in rows:\n    course = json.loads(row)\n    errs = validate(course)\n    tag = 'FAIL' if errs else 'PASS'\n    print(f\"{tag} {course['id']}: {'; '.join(errs) if errs else 'ok'}\")",
+  "stdin": "{\"id\": \"a\", \"difficulty\": \"basic\"}\n{\"id\": \"b\", \"difficulty\": \"expert\"}\n",
+  "expectedOutput": "PASS a: ok\nFAIL b: unknown difficulty: expert",
+  "encouragement": "枚举腐烂被拦下!"
+}

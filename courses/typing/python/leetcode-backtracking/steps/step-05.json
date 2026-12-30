@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "括号生成",
+  "concept": "双约束回溯",
+  "difficulty": "advanced",
+  "instruction": "**括号生成**：生成 n 对合法括号的全部组合。\n\n输入格式：一行一个整数 n。\n输出格式：每行一个合法串。\n\n示例输入：\n```\n3\n```\n示例输出：\n```\n((()))\n(()())\n(())()\n()(())\n()()()\n```\n\n提示：双约束回溯——左括号没用到 n 个就能加 `(`,已放左数大于已放右数才能加 `)`。",
+  "hint": "力扣题号：22。校验关键词：`backtrack`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef generate(n):\n    result = []\n\n    def backtrack(s, opened, closed):\n        if len(s) == 2 * n:\n            result.append(s)\n            return\n        if opened < n:\n            backtrack(s + '(', opened + 1, closed)\n        if closed < opened:\n            backtrack(s + ')', opened, closed + 1)\n\n    backtrack('', 0, 0)\n    return result\n\n\nn = int(sys.stdin.read().strip())\nfor s in generate(n):\n    print(s)",
+  "stdin": "3\n",
+  "expectedOutput": "((()))\n(()())\n(())()\n()(())\n()()()",
+  "encouragement": "双约束回溯!"
+}

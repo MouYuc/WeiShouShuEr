@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Nginx upstream 负载均衡",
+  "concept": "Nginx · upstream",
+  "difficulty": "basic",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0)**\n源文件：`nginx-nodejs-redis/nginx/nginx.conf` 第 1–12 行（12 行）\n\n最小可用的反向代理配置：`upstream loadbalancer { server web1:5000; server web2:5000; }` 定义后端服务器池；`server { listen 80; location / { proxy_pass http://loadbalancer; } }` 把请求转发给这个池子。这里的 web1 / web2 是 compose 网络里的服务名。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`proxy_pass` 写的是 upstream 的名字，而不是某个具体 IP。",
+  "targetCode": "upstream loadbalancer {\n  server web1:5000;\n  server web2:5000;\n}\n\nserver {\n  listen 80;\n  server_name localhost;\n  location / {\n    proxy_pass http://loadbalancer;\n  }\n}",
+  "encouragement": "upstream 定义池子，proxy_pass 指向池子。"
+}

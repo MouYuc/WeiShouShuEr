@@ -1,0 +1,86 @@
+{
+  "type": "review",
+  "title": "批量更新白名单与分页错位",
+  "concept": "白名单 · 分页",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 输入四行：第 1 行 user_id，第 2 行 JSON 对象 payload（待更新字段），第 3 行 page（页码，从 1 开始），第 4 行 page_size。程序在内存 sqlite3 的 users 表（种子 1..6 号用户）上先执行更新并输出一行结果，再输出分页列表。\n更新：只允许修改 `email` 和 `full_name`，payload 里的其他键（如 `is_superuser`、`password_hash`、`id`）必须被忽略；按白名单过滤后没有任何可更新字段时输出 `NO_CHANGES`（此时不再检查用户是否存在）；否则目标用户不存在输出 `NOT_FOUND`，更新成功输出 `UPDATED`。\n分页：`page < 1` 按 1 处理，`page_size` 夹紧到 1..50，第 1 页是最前面的 `page_size` 条记录。先输出 `PAGE <page> <page_size>`（夹紧后的值），再按 id 升序每行输出 `USER <id> <email> <full_name> <is_superuser> <password_hash>`。\n\n**现状：** AI 给出的实现有两处缺陷：① `update_user` 用 `sets = [f\"{key} = ?\" for key in payload]` 与紧随其后的 `values = list(payload.values())` 两行，把 payload 里的所有键值直接拼进 `SET` 子句，客户端可以在更新资料时把自己改成超级用户或覆盖密码哈希；② `list_users` 的 offset 计算把第 1 页当成了跳过一整页，导致分页整体错位一页。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：先跑隐藏用例，再检查修复规则。\n\n**缺陷行说明：** 把 payload 键与值直接拼进 SET 的两行（`sets = ...` 与 `values = ...`）都要选；分页 offset 算错的那一行（`offset = page * page_size`）也要选。\n\n**修复要求：**\n1. 定义模块级白名单常量 `ALLOWED_FIELDS`，只包含 `\"email\"` 和 `\"full_name\"`（不得包含 `is_superuser`、`password_hash` 等字段）；`update_user` 只根据白名单过滤 payload，其他键一律忽略。\n2. 分页 offset 按从 1 开始的页码计算，使 `page=1` 返回最前面的记录；保留 `page < 1` 与 `page_size` 1..50 的夹紧。\n3. 输出格式保持不变。",
+  "hint": "两处：payload 的键不能全信；页码从 1 开始，offset 从哪里算？",
+  "review": {
+    "source": "AI 生成 · payload 直接拼 SET、分页 offset 错位（约 75 行）",
+    "code": "import json\nimport sqlite3\nimport sys\n\nSEED_USERS = [\n    (1, \"alice@example.com\", \"Alice\", 0, \"pw-alice\"),\n    (2, \"bob@example.com\", \"Bob\", 0, \"pw-bob\"),\n    (3, \"carol@example.com\", \"Carol\", 1, \"pw-carol\"),\n    (4, \"dave@example.com\", \"Dave\", 0, \"pw-dave\"),\n    (5, \"erin@example.com\", \"Erin\", 0, \"pw-erin\"),\n    (6, \"frank@example.com\", \"Frank\", 0, \"pw-frank\"),\n]\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL, \"\n        \"full_name TEXT, is_superuser INTEGER NOT NULL, password_hash TEXT NOT NULL)\"\n    )\n    conn.executemany(\n        \"INSERT INTO users (id, email, full_name, is_superuser, password_hash) \"\n        \"VALUES (?, ?, ?, ?, ?)\",\n        SEED_USERS,\n    )\n    conn.commit()\n    return conn\n\n\ndef update_user(conn, user_id, payload):\n    sets = [f\"{key} = ?\" for key in payload]\n    values = list(payload.values())\n    if not sets:\n        return \"NO_CHANGES\"\n    values.append(user_id)\n    sql = \"UPDATE users SET \" + \", \".join(sets) + \" WHERE id = ?\"\n    cur = conn.execute(sql, values)\n    conn.commit()\n    if cur.rowcount == 0:\n        return \"NOT_FOUND\"\n    return \"UPDATED\"\n\n\ndef list_users(conn, page, page_size):\n    page = max(1, page)\n    page_size = max(1, min(50, page_size))\n    offset = page * page_size\n    rows = conn.execute(\n        \"SELECT id, email, full_name, is_superuser, password_hash \"\n        \"FROM users ORDER BY id LIMIT ? OFFSET ?\",\n        (page_size, offset),\n    ).fetchall()\n    return page, page_size, rows\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    user_id = int(lines[0].strip()) if len(lines) > 0 and lines[0].strip() else 0\n    payload = json.loads(lines[1]) if len(lines) > 1 and lines[1].strip() else {}\n    page = int(lines[2].strip()) if len(lines) > 2 and lines[2].strip() else 1\n    page_size = int(lines[3].strip()) if len(lines) > 3 and lines[3].strip() else 10\n    conn = open_db()\n    out = [update_user(conn, user_id, payload)]\n    page, page_size, rows = list_users(conn, page, page_size)\n    out.append(f\"PAGE {page} {page_size}\")\n    for uid, email, full_name, is_superuser, password_hash in rows:\n        out.append(\n            f\"USER {uid} {email} {full_name} {is_superuser} {password_hash}\"\n        )\n    conn.close()\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "verdict": "revise",
+    "defectLines": [
+      31,
+      32,
+      47
+    ],
+    "defectTypes": [
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "边界条件",
+      "契约不一致"
+    ],
+    "fixStarter": "import json\nimport sqlite3\nimport sys\n\nSEED_USERS = [\n    (1, \"alice@example.com\", \"Alice\", 0, \"pw-alice\"),\n    (2, \"bob@example.com\", \"Bob\", 0, \"pw-bob\"),\n    (3, \"carol@example.com\", \"Carol\", 1, \"pw-carol\"),\n    (4, \"dave@example.com\", \"Dave\", 0, \"pw-dave\"),\n    (5, \"erin@example.com\", \"Erin\", 0, \"pw-erin\"),\n    (6, \"frank@example.com\", \"Frank\", 0, \"pw-frank\"),\n]\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL, \"\n        \"full_name TEXT, is_superuser INTEGER NOT NULL, password_hash TEXT NOT NULL)\"\n    )\n    conn.executemany(\n        \"INSERT INTO users (id, email, full_name, is_superuser, password_hash) \"\n        \"VALUES (?, ?, ?, ?, ?)\",\n        SEED_USERS,\n    )\n    conn.commit()\n    return conn\n\n\ndef update_user(conn, user_id, payload):\n    sets = [f\"{key} = ?\" for key in payload]\n    values = list(payload.values())\n    if not sets:\n        return \"NO_CHANGES\"\n    values.append(user_id)\n    sql = \"UPDATE users SET \" + \", \".join(sets) + \" WHERE id = ?\"\n    cur = conn.execute(sql, values)\n    conn.commit()\n    if cur.rowcount == 0:\n        return \"NOT_FOUND\"\n    return \"UPDATED\"\n\n\ndef list_users(conn, page, page_size):\n    page = max(1, page)\n    page_size = max(1, min(50, page_size))\n    offset = page * page_size\n    rows = conn.execute(\n        \"SELECT id, email, full_name, is_superuser, password_hash \"\n        \"FROM users ORDER BY id LIMIT ? OFFSET ?\",\n        (page_size, offset),\n    ).fetchall()\n    return page, page_size, rows\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    user_id = int(lines[0].strip()) if len(lines) > 0 and lines[0].strip() else 0\n    payload = json.loads(lines[1]) if len(lines) > 1 and lines[1].strip() else {}\n    page = int(lines[2].strip()) if len(lines) > 2 and lines[2].strip() else 1\n    page_size = int(lines[3].strip()) if len(lines) > 3 and lines[3].strip() else 10\n    conn = open_db()\n    out = [update_user(conn, user_id, payload)]\n    page, page_size, rows = list_users(conn, page, page_size)\n    out.append(f\"PAGE {page} {page_size}\")\n    for uid, email, full_name, is_superuser, password_hash in rows:\n        out.append(\n            f\"USER {uid} {email} {full_name} {is_superuser} {password_hash}\"\n        )\n    conn.close()\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "referenceFix": "import json\nimport sqlite3\nimport sys\n\nSEED_USERS = [\n    (1, \"alice@example.com\", \"Alice\", 0, \"pw-alice\"),\n    (2, \"bob@example.com\", \"Bob\", 0, \"pw-bob\"),\n    (3, \"carol@example.com\", \"Carol\", 1, \"pw-carol\"),\n    (4, \"dave@example.com\", \"Dave\", 0, \"pw-dave\"),\n    (5, \"erin@example.com\", \"Erin\", 0, \"pw-erin\"),\n    (6, \"frank@example.com\", \"Frank\", 0, \"pw-frank\"),\n]\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL, \"\n        \"full_name TEXT, is_superuser INTEGER NOT NULL, password_hash TEXT NOT NULL)\"\n    )\n    conn.executemany(\n        \"INSERT INTO users (id, email, full_name, is_superuser, password_hash) \"\n        \"VALUES (?, ?, ?, ?, ?)\",\n        SEED_USERS,\n    )\n    conn.commit()\n    return conn\n\n\nALLOWED_FIELDS = (\"email\", \"full_name\")\n\n\ndef update_user(conn, user_id, payload):\n    fields = [field for field in ALLOWED_FIELDS if field in payload]\n    if not fields:\n        return \"NO_CHANGES\"\n    sets = [f\"{field} = ?\" for field in fields]\n    values = [payload[field] for field in fields]\n    values.append(user_id)\n    sql = \"UPDATE users SET \" + \", \".join(sets) + \" WHERE id = ?\"\n    cur = conn.execute(sql, values)\n    conn.commit()\n    if cur.rowcount == 0:\n        return \"NOT_FOUND\"\n    return \"UPDATED\"\n\n\ndef list_users(conn, page, page_size):\n    page = max(1, page)\n    page_size = max(1, min(50, page_size))\n    offset = (page - 1) * page_size\n    rows = conn.execute(\n        \"SELECT id, email, full_name, is_superuser, password_hash \"\n        \"FROM users ORDER BY id LIMIT ? OFFSET ?\",\n        (page_size, offset),\n    ).fetchall()\n    return page, page_size, rows\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    user_id = int(lines[0].strip()) if len(lines) > 0 and lines[0].strip() else 0\n    payload = json.loads(lines[1]) if len(lines) > 1 and lines[1].strip() else {}\n    page = int(lines[2].strip()) if len(lines) > 2 and lines[2].strip() else 1\n    page_size = int(lines[3].strip()) if len(lines) > 3 and lines[3].strip() else 10\n    conn = open_db()\n    out = [update_user(conn, user_id, payload)]\n    page, page_size, rows = list_users(conn, page, page_size)\n    out.append(f\"PAGE {page} {page_size}\")\n    for uid, email, full_name, is_superuser, password_hash in rows:\n        out.append(\n            f\"USER {uid} {email} {full_name} {is_superuser} {password_hash}\"\n        )\n    conn.close()\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "1\n{\"full_name\": \"AliceNew\", \"email\": \"alice.new@example.com\"}\n1\n2\n",
+        "expectedOutput": "UPDATED\nPAGE 1 2\nUSER 1 alice.new@example.com AliceNew 0 pw-alice\nUSER 2 bob@example.com Bob 0 pw-bob",
+        "note": "正常更新允许字段 + 第 1 页"
+      },
+      {
+        "stdin": "1\n{\"is_superuser\": true, \"password_hash\": \"hacked\"}\n1\n1\n",
+        "expectedOutput": "NO_CHANGES\nPAGE 1 1\nUSER 1 alice@example.com Alice 0 pw-alice",
+        "note": "只含越权字段：必须忽略且不改库"
+      },
+      {
+        "stdin": "2\n{\"email\": \"bob2@example.com\", \"is_superuser\": true, \"password_hash\": \"hacked\", \"id\": 99}\n1\n6\n",
+        "expectedOutput": "UPDATED\nPAGE 1 6\nUSER 1 alice@example.com Alice 0 pw-alice\nUSER 2 bob2@example.com Bob 0 pw-bob\nUSER 3 carol@example.com Carol 1 pw-carol\nUSER 4 dave@example.com Dave 0 pw-dave\nUSER 5 erin@example.com Erin 0 pw-erin\nUSER 6 frank@example.com Frank 0 pw-frank",
+        "note": "混合 payload：只改 email，越权字段与 id 都要忽略"
+      },
+      {
+        "stdin": "99\n{\"email\": \"ghost@example.com\"}\n2\n2\n",
+        "expectedOutput": "NOT_FOUND\nPAGE 2 2\nUSER 3 carol@example.com Carol 1 pw-carol\nUSER 4 dave@example.com Dave 0 pw-dave",
+        "note": "未知用户 + 第 2 页"
+      },
+      {
+        "stdin": "1\n{}\n0\n2\n",
+        "expectedOutput": "NO_CHANGES\nPAGE 1 2\nUSER 1 alice@example.com Alice 0 pw-alice\nUSER 2 bob@example.com Bob 0 pw-bob",
+        "note": "空 payload 与 page<1 边界"
+      },
+      {
+        "stdin": "42\n{\"is_superuser\": true}\n2\n0\n",
+        "expectedOutput": "NO_CHANGES\nPAGE 2 1\nUSER 2 bob@example.com Bob 0 pw-bob",
+        "note": "未知用户只带越权字段（先过滤再判空）与 page_size=0 夹紧为 1"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "ALLOWED_FIELDS\\s*(?::[^=\\n]+)?=\\s*(?:frozenset\\s*\\(\\s*)?[\\(\\[\\{](?=[^\\)\\]\\}]*[\"']email[\"'])(?=[^\\)\\]\\}]*[\"']full_name[\"'])[^\\)\\]\\}]*[\\)\\]\\}]",
+        "message": "定义模块级白名单常量 ALLOWED_FIELDS，包含 \"email\" 和 \"full_name\""
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "ALLOWED_FIELDS\\s*(?::[^=\\n]+)?=\\s*(?:frozenset\\s*\\(\\s*)?[\\(\\[\\{][^\\)\\]\\}]*[\"']is_superuser[\"']",
+        "message": "ALLOWED_FIELDS 白名单不能包含 is_superuser"
+      },
+      {
+        "pattern": "ALLOWED_FIELDS\\s*(?::[^=\\n]+)?=\\s*(?:frozenset\\s*\\(\\s*)?[\\(\\[\\{][^\\)\\]\\}]*[\"']password_hash[\"']",
+        "message": "ALLOWED_FIELDS 白名单不能包含 password_hash"
+      }
+    ],
+    "repro": {
+      "stdin": "1\n{\"is_superuser\": true, \"password_hash\": \"hacked\"}\n1\n1\n",
+      "expectedOutput": "NO_CHANGES\nPAGE 1 1\nUSER 1 alice@example.com Alice 0 pw-alice",
+      "note": "越权字段应被忽略且不改库；第 1 页应返回 1 号用户，原代码却提权并返回了 2 号用户"
+    },
+    "lesson": "根因一：客户端提交的字段集合必须由服务端白名单裁剪——直接遍历 payload 拼 `SET` 是典型的 mass assignment，攻击者只需在 JSON 里加一个 `is_superuser: true` 就能提权。根因二：分页 offset 的公式是 `(page - 1) * page_size`，第 1 页应跳过 0 条；AI 写成 `page * page_size` 会对齐错开一整页。AI 常这么写是因为把「更新所有传入字段」当成方便、把页码当成 0 起始的数组下标。下次让 AI 写更新接口时，明确列出可更新字段白名单（或用独立的 `UserUpdateMe` 模型隔离），并写明分页从 1 开始；审查时用越权字段与第 1 页边界各测一次。",
+    "explanation": "第 31 行 `sets = [f\"{key} = ?\" for key in payload]` 与第 32 行 `values = list(payload.values())` 一起把 payload 的所有键值直接拼进 SET，传入 `is_superuser` 或 `password_hash` 会被原样更新。修复先定义 `ALLOWED_FIELDS = (\"email\", \"full_name\")`，按 `[field for field in ALLOWED_FIELDS if field in payload]` 得到可更新字段列表；列表为空返回 `NO_CHANGES`，否则只更新白名单字段，`cur.rowcount == 0` 时返回 `NOT_FOUND`。第 47 行 `offset = page * page_size` 让 page=1 跳过了一整页；改为 `offset = (page - 1) * page_size`，配合前面的 `page = max(1, page)` 与 `page_size = max(1, min(50, page_size))` 覆盖边界。"
+  },
+  "encouragement": "审查到位！"
+}

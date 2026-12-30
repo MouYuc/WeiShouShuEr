@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "add 与 list:最小可用",
+  "concept": "命令解析",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n待办 CLI 的最小核心:`add` 加任务、`list` 列任务。partition(' ') 拆命令与参数——命令行解析的第一课。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "partition(' ') 拆命令与参数。",
+  "targetCode": "import sys\n\ntodos = []\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add':\n        todos.append(arg)\n        print(f\"added: {arg}\")\n    elif cmd == 'list':\n        for i, t in enumerate(todos, 1):\n            print(f\"{i}. [ ] {t}\")",
+  "stdin": "add milk\nadd eggs\nlist\n",
+  "expectedOutput": "added: milk\nadded: eggs\n1. [ ] milk\n2. [ ] eggs",
+  "encouragement": "最小可用闭环!"
+}

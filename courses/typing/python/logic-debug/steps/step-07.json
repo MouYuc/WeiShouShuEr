@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "0.1 + 0.2 等于 0.3 吗",
+  "concept": "浮点误差",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【0.1 + 0.2 等于 0.3 吗】两个 print 分别打印 True 还是 False?",
+  "hint": "二进制小数无法精确表示 0.1;round(..., 2) 再比呢?",
+  "targetCode": "print(0.1 + 0.2 == 0.3)\nprint(round(0.1 + 0.2, 2) == 0.3)",
+  "stdin": "",
+  "expectedOutput": "False\nTrue",
+  "predict": {
+    "answer": "False\nTrue",
+    "reveal": "**逐行解读:**\n- 0.1 + 0.2 的实际结果是 0.30000000000000004 → 与 0.3 不相等 → False\n- round(0.1 + 0.2, 2) 得到 0.3 → 相等 → True\n- **修复思路:** 金额用 Decimal 或按分算整数;比较浮点用容差 / round\n\n**状态推演:** 0.30000000000000004 == 0.3 → False;round → True"
+  },
+  "encouragement": "浮点数比较,别用 == 硬碰硬!"
+}

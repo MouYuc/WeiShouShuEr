@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "归档报告:收官统计",
+  "concept": "归档报告",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n归档器收官:**报告每个目标目录收到几个文件**——用户一眼确认归档结果。\n\n要点:复用 Counter 按**目标目录**计数(而非扩展名);输出升序排列,报告稳定可 diff。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "按目标目录计数,报告可 diff。",
+  "targetCode": "import sys\nimport os.path\nfrom collections import Counter\n\nMAPPING = {'.jpg': 'images', '.png': 'images', '.pdf': 'docs', '.py': 'code'}\nnames = sys.stdin.read().splitlines()\ntargets = Counter(MAPPING.get(os.path.splitext(n)[1].lower(), 'others') for n in names)\n\nfor target, n in sorted(targets.items()):\n    print(f\"{target}/: {n} file(s)\")",
+  "stdin": "photo.jpg\nreport.pdf\nmain.py\nlogo.png\nnotes.pdf\n",
+  "expectedOutput": "code/: 1 file(s)\ndocs/: 2 file(s)\nimages/: 2 file(s)",
+  "encouragement": "归档器 v1.0 收官!"
+}

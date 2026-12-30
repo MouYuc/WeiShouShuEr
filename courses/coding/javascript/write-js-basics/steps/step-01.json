@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "每行整数求和",
+  "concept": "stdin 读入、split 与 reduce 求和",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 从标准输入读入若干行，每行一个整数，求所有整数之和并输出。\n\n**输入格式：** 输入由若干行组成，每行一个整数（可为负数或 0），数字前后可能有多余空格；输入可能为空（没有任何内容），也可能包含空行。\n\n**输出格式：** 输出一行一个整数：所有整数之和。若没有任何整数（空输入或只有空行），输出 0。\n\n**运行环境：** 请编写单文件 `main.js`（Node.js 环境，CommonJS 模块，不要使用 `import`/`export`）。用 `const fs = require(\"fs\");` 读入全部标准输入：`const input = fs.readFileSync(0, \"utf8\");`，用 `console.log(...)` 把结果写到标准输出；不要读写磁盘文件，也不要输出任何多余提示语。\n\n**示例输入：**\n```\n1\n-2\n3\n10\n```\n\n**示例输出：**\n```\n12\n```\n\n**注意：** 空行与每行首尾空白都要忽略；输入含负数时总和也可能为负数；只输出整数，不要输出提示语或多余空格。",
+  "hint": "按行拆分并去掉空白，过滤空行后转成数字，用 reduce 累加。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\nconst lines = fs.readFileSync(0, \"utf8\").split(/\\r?\\n/);\nconst nums = lines\n  .map((line) => line.trim())\n  .filter((line) => line !== \"\")\n  .map((line) => Number(line));\nconst total = nums.reduce((sum, n) => sum + n, 0);\nconsole.log(total);\n",
+  "stdin": "1\n-2\n3\n10\n",
+  "expectedOutput": "12",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "",
+      "expectedOutput": "0",
+      "note": "空输入"
+    },
+    {
+      "stdin": "-7\n",
+      "expectedOutput": "-7",
+      "note": "单个负数"
+    },
+    {
+      "stdin": "5\n-5\n0\n",
+      "expectedOutput": "0",
+      "note": "正负抵消为0"
+    },
+    {
+      "stdin": " 3 \n\n-4\n 10\n",
+      "expectedOutput": "9",
+      "note": "空行与空格"
+    },
+    {
+      "stdin": "100\r\n200\r\n-50\r\n25\r\n",
+      "expectedOutput": "275",
+      "note": "CRLF换行"
+    }
+  ],
+  "explanation": "**思路**：`fs.readFileSync(0, \"utf8\")` 一次读完标准输入，用 `split(/\\r?\\n/)` 兼容 `\\n` 与 `\\r\\n` 两种换行拆成行数组；每行先 `trim()` 去首尾空白，再 `filter` 掉空行，最后 `Number(...)` 转成数字并用 `reduce((sum, n) => sum + n, 0)` 累加。初始值写 0，这样没有数字时也能得到 0。\n\n**边界**：空输入或只有空白行时，过滤后数组为空，`reduce(..., 0)` 返回 0；负数照常参与加法，总和可能为负；某行全是空格会被 `trim()` 后过滤掉；`\\r\\n` 换行会被 `\\r?` 一并吃掉，不会把 `\\r` 留在数字后面。",
+  "encouragement": "从 stdin 到 stdout，第一步稳稳拿下！"
+}

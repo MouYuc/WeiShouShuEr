@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "忽略符号判断回文",
+  "concept": "字符过滤与反转比较",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入一行文本，忽略所有非字母、非数字的字符（空格、标点、符号）以及字母大小写后，判断剩下的内容正着读和倒着读是否完全相同：是则输出 YES，否则输出 NO。\n\n**输入格式：** 只有一行，由 ASCII 字符组成（英文字母、数字、空格、标点或符号），可以为空行。\n\n**输出格式：** 输出一行：是回文输出 YES，不是回文输出 NO（均大写）；如果过滤后没有任何字母或数字，也视为回文，输出 YES。\n\n**示例输入：**\n```\nWas it a car or a cat I saw?\n```\n\n**示例输出：**\n```\nYES\n```\n\n**注意：** 只保留英文字母和数字，且不区分大小写；空格、标点、问号、引号等一律忽略；不要输出 True/False 或多余文字。",
+  "hint": "先过滤出字母数字并转小写，再和它自己的反转串比较。",
+  "starter": "",
+  "answer": "import sys\n\n\ndef main():\n    line = sys.stdin.readline()\n    cleaned = [ch.lower() for ch in line if ch.isalnum()]\n    text = \"\".join(cleaned)\n    if text == text[::-1]:\n        print(\"YES\")\n    else:\n        print(\"NO\")\n\n\nmain()\n",
+  "stdin": "Was it a car or a cat I saw?\n",
+  "expectedOutput": "YES",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "race a car\n",
+      "expectedOutput": "NO",
+      "note": "非回文"
+    },
+    {
+      "stdin": "Step on no pets\n",
+      "expectedOutput": "YES",
+      "note": "含空格"
+    },
+    {
+      "stdin": "!!!\n",
+      "expectedOutput": "YES",
+      "note": "全是符号"
+    },
+    {
+      "stdin": "A1b2B1a\n",
+      "expectedOutput": "YES",
+      "note": "字母数字混合"
+    },
+    {
+      "stdin": "ab2a\n",
+      "expectedOutput": "NO",
+      "note": "数字打断回文"
+    }
+  ],
+  "explanation": "**思路**：列表推导式 `[ch.lower() for ch in line if ch.isalnum()]` 只留下字母和数字并统一成小写，`\"\".join(...)` 拼成一个新字符串；`text[::-1]` 是反转串，两者相等就是回文。\n\n**边界**：过滤后为空字符串（如 `!!!`）时，`\"\" == \"\"[::-1]` 成立，按回文输出 YES；数字也要参与比较；大小写不影响结果。",
+  "encouragement": "过滤、反转、比较，回文题手到擒来！"
+}

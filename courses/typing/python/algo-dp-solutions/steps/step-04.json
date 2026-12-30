@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "198 打家劫舍 · 解法二：滚动变量 O(1) 空间",
+  "concept": "滚动变量",
+  "difficulty": "basic",
+  "instruction": "同一道题的**滚动变量版**：转移只依赖前两个状态，dp 数组整个可以扔掉。\n\n跟敲后自动运行示例：\n```\n输入：\n5\n2 7 9 3 1\n输出：\n12\n```\n\n**逐行解读：**\n- `prev, curr = 0, 0` — prev 是「上上间最优」，curr 是「上一间最优」\n- `prev, curr = curr, max(curr, prev + m)` — **一行同时推进两个状态**：等号右边先整体求值再赋值，所以不会互相污染\n- `print(curr)` — 走完全部房屋，curr 就是答案\n- 空间 O(n) → O(1)，代码反而更短——这就是滚动优化的价值。",
+  "hint": "就一行核心：prev, curr = curr, max(curr, prev + m)。",
+  "targetCode": "import sys\n\nmoney = list(map(int, sys.stdin.read().split()[1:]))\n\n# rolling: keep only last two states\nprev, curr = 0, 0\nfor m in money:\n    # skip m -> keep curr; rob m -> prev + m\n    prev, curr = curr, max(curr, prev + m)\nprint(curr)",
+  "stdin": "5\n2 7 9 3 1\n",
+  "expectedOutput": "12",
+  "encouragement": "O(1) 空间的优雅，刻进手指！"
+}

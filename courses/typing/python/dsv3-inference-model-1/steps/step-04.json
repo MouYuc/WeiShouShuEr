@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "ParallelEmbedding:词表切分",
+  "concept": "模型并行",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 89–112 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\n词表按 world_size 均分,每个进程只持有自己那段;assert 把不可整除直接拦下。vocab_start_idx/end_idx 定位本进程的词表区间。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "词表并行:切分 + 区间断言。",
+  "targetCode": "class ParallelEmbedding(nn.Module):\n    \"\"\"\n    Embedding layer with parallelism support across distributed processes.\n\n    Args:\n        vocab_size (int): Vocabulary size.\n        dim (int): Embedding dimension.\n    \"\"\"\n    def __init__(self, vocab_size: int, dim: int):\n        super().__init__()\n        self.vocab_size = vocab_size\n        self.dim = dim\n        assert vocab_size % world_size == 0, f\"Vocabulary size must be divisible by world size (world_size={world_size})\"\n        self.part_vocab_size = (vocab_size // world_size)\n        self.vocab_start_idx = rank * self.part_vocab_size\n        self.vocab_end_idx = self.vocab_start_idx + self.part_vocab_size\n        self.weight = nn.Parameter(torch.empty(self.part_vocab_size, self.dim))\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Forward pass for parallel embedding layer.\n\n        Args:\n            x (torch.Tensor): Input tensor containing token indices.",
+  "encouragement": "真实仓库的手感,拿下!"
+}

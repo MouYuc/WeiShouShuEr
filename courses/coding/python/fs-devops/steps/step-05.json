@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "后端镜像:固定基础镜像 + uv 依赖层",
+  "concept": "Dockerfile · 构建环境",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/Dockerfile` 第 19–33 行（15 行）\n\n后端镜像从 `FROM python:3.14` 开始；用 `ENV` 设置 `PYTHONUNBUFFERED=1`（日志实时输出）、`UV_COMPILE_BYTECODE=1`（预编译字节码加快启动）、`UV_LINK_MODE=copy`（跨文件系统安全）；并从官方镜像拷入 uv 二进制。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`COPY --from=<镜像> <源路径> <目标路径>` 可以从另一个镜像里取文件。",
+  "targetCode": "FROM python:3.14\n\nENV PYTHONUNBUFFERED=1\n\n# Install uv\n# Ref: https://docs.astral.sh/uv/guides/integration/docker/#installing-uv\nCOPY --from=ghcr.io/astral-sh/uv:0.9.26 /uv /uvx /bin/\n\n# Compile bytecode\n# Ref: https://docs.astral.sh/uv/guides/integration/docker/#compiling-bytecode\nENV UV_COMPILE_BYTECODE=1\n\n# uv Cache\n# Ref: https://docs.astral.sh/uv/guides/integration/docker/#caching\nENV UV_LINK_MODE=copy",
+  "encouragement": "镜像从固定基础版本开始。"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "边界:> 和 >= 差在哪",
+  "concept": "边界值",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【边界】age 正好是 18。`>` 和 `>=` 只差一个等号,这次会打印什么?",
+  "hint": "`>` 不包含 18 本身。",
+  "targetCode": "age = 18\nif age > 18:\n    print('adult')\nelse:\n    print('minor')",
+  "stdin": "",
+  "expectedOutput": "minor",
+  "predict": {
+    "answer": "minor",
+    "reveal": "**逐行解读:**\n- `age > 18` → 18 > 18 为**假**\n- 所以走 else → 打印 minor\n- 把 `>` 写成 `>=`,结果就变成 adult——**边界值上差一个等号,逻辑就反了**\n\n**状态推演:** age=18 → 条件假 → 打印 minor"
+  },
+  "encouragement": "边界值上,等号就是分水岭!"
+}

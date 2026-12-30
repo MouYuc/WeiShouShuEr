@@ -1,0 +1,44 @@
+{
+  "type": "review",
+  "title": "先确认它做对了：回文判断",
+  "concept": "读懂意图 · 可直接合并",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入一行字符串，判断它是不是回文（正着读和倒着读一样），输出 True 或 False。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "逐行读懂它：`s[::-1]` 做了什么？空字符串时它返回什么？",
+  "review": {
+    "source": "AI 助手生成 · 4 行",
+    "code": "import sys\n\ns = sys.stdin.readline().strip()\nprint(s == s[::-1])",
+    "verdict": "merge",
+    "defectLines": [],
+    "defectTypes": [],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "性能问题",
+      "类型陷阱",
+      "安全漏洞"
+    ],
+    "fixStarter": "import sys\n\ns = sys.stdin.readline().strip()\nprint(s == s[::-1])",
+    "referenceFix": "import sys\n\ns = sys.stdin.readline().strip()\nprint(s == s[::-1])",
+    "cases": [
+      {
+        "stdin": "aba\n",
+        "expectedOutput": "True",
+        "note": "回文"
+      },
+      {
+        "stdin": "abc\n",
+        "expectedOutput": "False",
+        "note": "非回文"
+      },
+      {
+        "stdin": "\n",
+        "expectedOutput": "True",
+        "note": "空字符串"
+      }
+    ],
+    "lesson": "能直接合并的代码也要逐行读懂：`s[::-1]` 是反转字符串，`s == s[::-1]` 就是回文判断。审查不是挑刺，是先确认它确实做对了。",
+    "explanation": "第 3 行读一行并去掉首尾空白；第 4 行把原串和反转串比较，相等输出 True。空串、单字符也成立，可以合并。"
+  },
+  "encouragement": "先读懂，再下结论。"
+}

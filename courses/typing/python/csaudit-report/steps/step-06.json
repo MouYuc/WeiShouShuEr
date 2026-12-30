@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.5 Top-N:最多步骤的课程",
+  "concept": "Top-N",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n报表的灵魂问题:**哪些课程最大?** 按 steps 降序取前三。\n\n要点:sort 的负号技巧 `-int(r[1])` 降序;`rows[:3]` 切片取 Top-N;`enumerate(..., start=1)` 生成名次——三件套组合出排行榜。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "-int() 负号降序 + 切片取 Top。",
+  "targetCode": "import sys\n\nrows = [line.split('|') for line in sys.stdin.read().splitlines() if line.strip()]\nrows.sort(key=lambda r: -int(r[1]))\n\ntop = rows[:3]\nfor rank, (cid, steps) in enumerate(top, start=1):\n    print(f\"TOP {rank}: {cid} ({steps} steps)\")",
+  "stdin": "python-list|12\nagent-loop|8\narray-hash|6\nmoe|10\n",
+  "expectedOutput": "TOP 1: python-list (12 steps)\nTOP 2: moe (10 steps)\nTOP 3: agent-loop (8 steps)",
+  "encouragement": "排行榜出炉!"
+}

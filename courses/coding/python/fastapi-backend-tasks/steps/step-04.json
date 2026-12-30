@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "请求体校验",
+  "concept": "请求体校验",
+  "difficulty": "intermediate",
+  "instruction": "Pydantic 在请求进入 handler 之前做**字段校验**。给你一份 payload，按固定规则校验并输出错误报告：\n\n- `name`：必填且非空；\n- `age`：必须是整数且在 `[0, 130]`；\n- `email`：必须包含 `@` 且 `@` 后有 `.`；\n- `price`：若存在，必须是数字且 `>= 0`。\n\n输入格式：第一行是字段数 `k`；接下来 `k` 行，每行 `key=value`（值为不含 `=` 的文本）。\n输出格式：第一行 `errors: <数量>`；随后每个错误一行（按字段名字典序），格式 `<field>: <message>`；全部通过则只输出 `errors: 0`。为避免控制台编码差异，错误消息统一用 ASCII 英文。\n\n错误消息固定为：`name: name is required`、`age: age must be an integer`、`age: age out of range`、`email: email format is invalid`、`price: price must be a number`、`price: price must be non-negative`。\n\n示例输入：\n```\n4\nname=Alice\nage=abc\nemail=bad\nprice=-5\n```\n示例输出：\n```\nerrors: 3\nage: age must be an integer\nemail: email format is invalid\nprice: price must be non-negative\n```\n\n为了让答案在本机直接可运行，这里抽取业务**核心逻辑**（`fastapi` 包不参与运行）；它们正是 handler、`Query()` / `Depends` / `Body` 背后真正跑的代码，语义一一对应。\n\n提示：写 `validate(payload)` 返回 `errors` 列表（可变参数 rule 各写一个分支），最后 `errors.sort()` 保证字典序。整数判断用 `str.lstrip('-').isdigit()`。",
+  "hint": "对应 Pydantic 的字段校验。校验关键词：`errors`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef validate(payload):\n    # TODO: 按四条规则校验，返回 errors 列表\n    return []\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    k = int(lines[0])\n    payload = {}\n    for i in range(k):\n        key, _, value = lines[1 + i].partition(\"=\")\n        payload[key] = value\n    errors = validate(payload)\n    errors.sort()\n    print(f\"errors: {len(errors)}\")\n    for e in errors:\n        print(e)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef validate(payload):\n    errors = []\n    if not payload.get(\"name\"):\n        errors.append(\"name: name is required\")\n    age = payload.get(\"age\")\n    if age is None or not age.lstrip(\"-\").isdigit():\n        errors.append(\"age: age must be an integer\")\n    else:\n        if not 0 <= int(age) <= 130:\n            errors.append(\"age: age out of range\")\n    email = payload.get(\"email\", \"\")\n    at = email.find(\"@\")\n    if at <= 0 or \".\" not in email[at + 1:]:\n        errors.append(\"email: email format is invalid\")\n    price = payload.get(\"price\")\n    if price is not None:\n        if not price.lstrip(\"-\").isdigit():\n            errors.append(\"price: price must be a number\")\n        elif int(price) < 0:\n            errors.append(\"price: price must be non-negative\")\n    return errors\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    k = int(lines[0])\n    payload = {}\n    for i in range(k):\n        key, _, value = lines[1 + i].partition(\"=\")\n        payload[key] = value\n    errors = validate(payload)\n    errors.sort()\n    print(f\"errors: {len(errors)}\")\n    for e in errors:\n        print(e)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "errors: 3\nage: age must be an integer\nemail: email format is invalid\nprice: price must be non-negative",
+  "stdin": "4\nname=Alice\nage=abc\nemail=bad\nprice=-5\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "errors"
+    ]
+  },
+  "encouragement": "校验逻辑闭环了！"
+}

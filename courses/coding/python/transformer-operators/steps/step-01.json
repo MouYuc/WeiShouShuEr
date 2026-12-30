@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "Softmax 数值稳定版",
+  "concept": "Softmax",
+  "difficulty": "basic",
+  "instruction": "Softmax 是 transformers 里出现频率最高的算子：注意力权重、输出头的概率分布都靠它。给它一个 logits 向量，输出**数值稳定版**的 softmax 概率分布。\n\n输入格式：一行若干个浮点数 `logits`（空格分隔）。\n输出格式：对应的概率，每个保留 4 位小数，空格分隔，总和为 1。\n\n示例输入：\n```\n2.0 1.0 0.1\n```\n示例输出：\n```\n0.6590 0.2424 0.0986\n```\n\n为了让答案在本机直接可运行，我们用纯标准库 Python（只用 `math`）实现算子的数学逻辑，不依赖 torch。\n\n提示：直接 `exp(x)` 在 logits 很大时会溢出（或下溢成 0），所以必须先减去最大值：`exp(x - max)`，softmax 结果在数学上完全不变。写一个 `softmax(logits)` 函数，核心变量是 `max`。",
+  "hint": "对应 transformers 每层的注意力权重与输出 softmax。校验关键词：`max`，代码里要出现它。",
+  "starter": "import sys\nimport math\n\n\ndef softmax(logits):\n    # TODO: 减去 max 再 exp，防溢出\n    return [0.0] * len(logits)\n\n\ndef main():\n    logits = [float(v) for v in sys.stdin.read().split()]\n    probs = softmax(logits)\n    print(\" \".join(f\"{p:.4f}\" for p in probs))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nimport math\n\n\ndef softmax(logits):\n    m = max(logits)\n    exps = [math.exp(x - m) for x in logits]\n    total = sum(exps)\n    return [e / total for e in exps]\n\n\ndef main():\n    logits = [float(v) for v in sys.stdin.read().split()]\n    probs = softmax(logits)\n    print(\" \".join(f\"{p:.4f}\" for p in probs))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0.6590 0.2424 0.0986",
+  "stdin": "2.0 1.0 0.1\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "max"
+    ]
+  },
+  "encouragement": "算子黑盒打开第一步！"
+}

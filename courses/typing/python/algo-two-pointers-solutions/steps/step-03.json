@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "392 判断子序列 · 快慢双指针",
+  "concept": "子序列匹配",
+  "difficulty": "basic",
+  "instruction": "「判断子序列」（力扣 392）：pattern 是否为 source 删掉若干字符后的结果。\n\n跟敲后自动运行示例：\n```\n输入：\nabc\nahbgdc\n输出：\ntrue\n```\n\n**逐行解读：**\n- `lines = sys.stdin.read().splitlines()` — 按行切分（保留每行内容），和 split() 按空白切分不同\n- `pattern, source = lines[0], lines[1]` — 第一行是待匹配子序列，第二行是大串\n- `if i < len(pattern) and ch == pattern[i]` — 大串每来一个字符，能匹配 pattern 当前位就 `i += 1`\n- `i == len(pattern)` — pattern 全部匹配成功",
+  "hint": "pattern 是第一行，source 是第二行，别读反。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\npattern, source = lines[0], lines[1]\n\n# i is the match cursor of pattern\ni = 0\nfor ch in source:\n    if i < len(pattern) and ch == pattern[i]:\n        i += 1\nprint('true' if i == len(pattern) else 'false')",
+  "stdin": "abc\nahbgdc\n",
+  "expectedOutput": "true",
+  "encouragement": "六行搞定一道题！"
+}

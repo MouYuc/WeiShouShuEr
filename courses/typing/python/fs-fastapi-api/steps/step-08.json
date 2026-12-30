@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "删除 item:同样的归属校验",
+  "concept": "路由 · 删除资源",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/api/routes/items.py` 第 99–113 行（15 行）\n\n删除同样遵循先 404 后 403；`session.delete(item)` + `commit()` 之后，返回统一的 `Message` 响应体，而不是空响应。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "把「查找 → 判存在 → 判归属 → 执行 → 返回」五拍敲进肌肉记忆。",
+  "targetCode": "@router.delete(\"/{id}\")\ndef delete_item(\n    session: SessionDep, current_user: CurrentUser, id: uuid.UUID\n) -> Message:\n    \"\"\"\n    Delete an item.\n    \"\"\"\n    item = session.get(Item, id)\n    if not item:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    if not current_user.is_superuser and (item.owner_id != current_user.id):\n        raise HTTPException(status_code=403, detail=\"Not enough permissions\")\n    session.delete(item)\n    session.commit()\n    return Message(message=\"Item deleted successfully\")",
+  "encouragement": "增删查改，一套节奏。"
+}

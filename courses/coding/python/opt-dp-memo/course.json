@@ -1,0 +1,26 @@
+{
+  "id": "opt-dp-memo",
+  "title": "代码调优 · 05 记忆化与动态规划",
+  "description": "本课练「消除重复子问题」的调优思路：从朴素递归出发，先判断指数级瓶颈，再通过记忆化、自底向上填表、滚动变量与一维数组，把时间压到多项式级。每步含 5 组等价用例（覆盖边界）与大规模基准，提交后先验等价、再与原版和参考解同机比时，通过后可查看复杂度取舍卡。",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "代码调优",
+  "groupIndex": 4,
+  "concepts": [
+    "记忆化",
+    "动态规划",
+    "状态转移",
+    "滚动数组",
+    "二分优化"
+  ],
+  "estimatedMinutes": 45,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

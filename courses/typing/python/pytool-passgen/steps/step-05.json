@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "批量生成:N 个密码",
+  "concept": "批量生成",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n真实需求一次要**一串密码**(给新员工开账号)。第一行种子,第二行数量 N,输出 N 个互不相同的密码。\n\n要点:同一个 rng 连续调用自然产生不同结果;`set` 去重循环——**重试直到不重复**,以确定性的 seed 保证输出可验证。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "同一 rng 连续抽,set 去重循环。",
+  "targetCode": "import sys\nimport random\n\npool = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%'\nlines = sys.stdin.read().splitlines()\nseed, count = int(lines[0]), int(lines[1])\nrng = random.Random(seed)\n\npasswords = []\nwhile len(passwords) < count:\n    candidate = ''.join(rng.choice(pool) for _ in range(12))\n    if candidate not in passwords:\n        passwords.append(candidate)\n\nfor p in passwords:\n    print(p)",
+  "stdin": "42\n3\n",
+  "expectedOutput": "odJFCrnl2edl\nBD#dz1C5Jau2\nRJtBRnlWmTSH",
+  "encouragement": "批量生产!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "OR 查询:集合并",
+  "concept": "OR",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n**OR 并集**:任一词出现的文档。`|` 运算符——召回率优先的宽查询。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "set | set 就是 OR。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\na, b = 'quick', 'lazy'\nresult = index[a] | index[b]\nprint(f\"{a} OR {b}: {sorted(result)}\")",
+  "stdin": "",
+  "expectedOutput": "quick OR lazy: ['doc1', 'doc2', 'doc3']",
+  "encouragement": "OR 并集召回!"
+}

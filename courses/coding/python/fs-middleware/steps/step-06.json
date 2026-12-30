@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "中间件栈装配:从内到外包裹",
+  "concept": "中间件栈 · 洋葱模型",
+  "difficulty": "advanced",
+  "instruction": "**真实开源项目跟敲 · encode/starlette (BSD-3-Clause)**\n源文件：`starlette/applications.py` 第 74–83 行（10 行）\n\nStarlette 应用类在启动前会把中间件逐个包成 ASGI 栈。这是 `Starlette.build_middleware_stack` 的装配段：最外层固定放 `ServerErrorMiddleware`，最内层固定放 `ExceptionMiddleware`，用户中间件夹在中间（`self.user_middleware`）。\n关键是 `reversed(middleware)`：从内向外依次包裹，所以列表第一个元素最终成为最外层。配套的 `add_middleware`（同文件第 104–107 行）用 `self.user_middleware.insert(0, ...)` 把后注册的中间件放到列表最前面——因此「后加的在最外层」：请求先经过它，响应最后经过它。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`reversed` 从内向外包裹：列表第一个元素 = 最外层。",
+  "targetCode": "        middleware = [Middleware(ServerErrorMiddleware, handler=error_handler, debug=debug)]\n        if self.max_body_size is not None:\n            middleware.append(Middleware(RequestBodyLimitMiddleware, max_body_size=self.max_body_size))\n        middleware += self.user_middleware\n        middleware.append(Middleware(ExceptionMiddleware, handlers=exception_handlers, debug=debug))\n\n        app = self.router\n        for cls, args, kwargs in reversed(middleware):\n            app = cls(app, *args, **kwargs)\n        return app",
+  "encouragement": "洋葱模型：先进后出，后加的最先见到请求。"
+}

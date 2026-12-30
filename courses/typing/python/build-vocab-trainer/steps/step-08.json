@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.8 打乱顺序(shuffle)",
+  "concept": "原地修改",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 词库能进来了,但顺序永远固定。**本步增量:** 每次洗牌再考。先预测抽到第几张。\n```\n输入:5 行 CSV 词库 + -- 哨兵行(词库段结束) + 1 行答案\n输出:\nQ: runs on rails\ncorrect!\n```\n\n**逐行解读:**\n- `sep = lines.index('--')` — 输入分两段:哨兵 `--` 之前是词库段,之后是预置答案段\n- `answers = iter(lines[sep + 1:])` — **演示约定(此后各版通用):** 答题做成迭代器,程序自动跑完全流程 = 自动验收;真实交互版把 `next(answers)` 换回 `input()` 即可\n- `ans = next(answers)` — 取下一条预置答案\n- `random.shuffle(vocab)` — **原地打乱**:返回值是 None,改的是列表本身(种子固定:洗完 train 排第一)\n- `vocab[0]` — 洗完抽第一张,等价于随机抽\n- 经典坑:`vocab = vocab.shuffle()` 是**错的**——shuffle 返回 None,vocab 会变成 None!对照逻辑重建 01 的取值规则:调用后才有返回值,shuffle 的返回值是「无」\n\n**逻辑点:** choice(抽样,不改列表)和 shuffle(原地改列表)是两类操作:前者「读」,后者「写」。分清读写,一半的随机相关 bug 就消失了。",
+  "hint": "shuffle 原地改列表且返回 None,别写 vocab = vocab.shuffle()。",
+  "targetCode": "import random\nimport sys\nrandom.seed(7)\n\nlines = sys.stdin.read().splitlines()\nsep = lines.index('--')\nvocab = []\nfor line in lines[:sep]:\n    if not line:\n        continue\n    word, meaning = line.split(',')\n    vocab.append((word, meaning))\nanswers = iter(lines[sep + 1:])\nrandom.shuffle(vocab)\ncard = vocab[0]\nprint('Q:', card[1])\nans = next(answers)\nif ans == card[0]:\n    print('correct!')\nelse:\n    print('wrong, it is', card[0])",
+  "stdin": "apple,a round fruit\nriver,flowing water\nnight,time of darkness\ncloud,floats in the sky\ntrain,runs on rails\n--\ntrain\n",
+  "expectedOutput": "Q: runs on rails\ncorrect!",
+  "encouragement": "每次抽卡顺序都不一样了!"
+}

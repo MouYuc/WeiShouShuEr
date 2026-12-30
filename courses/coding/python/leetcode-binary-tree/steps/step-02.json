@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "翻转二叉树",
+  "concept": "左右互换",
+  "difficulty": "basic",
+  "instruction": "给你一棵二叉树的层序数组（`-1` 表示空节点），把整棵树**镜像翻转**——每个节点的左右子树互换——然后输出翻转后树的**前序遍历**。\n\n输入格式：第一行是数组元素个数 `n`，第二行是 `n` 个整数（层序数组，`-1` 表示空）。\n输出格式：翻转后树的前序遍历，节点值用空格分隔。\n\n示例输入：\n```\n7\n4 2 7 1 3 6 9\n```\n示例输出：\n```\n4 7 9 6 2 3 1\n```\n\n提示：递归交换：`root.left, root.right = invertTree(root.right), invertTree(root.left)`，然后返回 `root`。starter 里已给出 `preorder` 前序遍历帮手函数。",
+  "hint": "力扣题号：226。校验关键词：`root.left`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef preorder(root):\n    if not root:\n        return []\n    return [root.val] + preorder(root.left) + preorder(root.right)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n\n    # TODO: 递归翻转整棵树\n    print(\" \".join(map(str, preorder(root))))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef preorder(root):\n    if not root:\n        return []\n    return [root.val] + preorder(root.left) + preorder(root.right)\n\n\ndef invert_tree(root):\n    if not root:\n        return None\n    root.left, root.right = invert_tree(root.right), invert_tree(root.left)\n    return root\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n    print(\" \".join(map(str, preorder(invert_tree(root)))))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "4 7 9 6 2 3 1",
+  "stdin": "7\n4 2 7 1 3 6 9\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "root.left"
+    ]
+  },
+  "encouragement": "镜像翻转拿下！"
+}

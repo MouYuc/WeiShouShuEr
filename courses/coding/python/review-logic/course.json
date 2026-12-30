@@ -1,0 +1,27 @@
+{
+  "id": "review-logic",
+  "title": "AI 代码审查 · 03 隐蔽的逻辑错",
+  "description": "逐行推演才能发现的逻辑缺陷：差一错误、边界等号、累加写成覆盖、共享引用、is 与 == 混用、并列排序键。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "intermediate",
+  "group": "AI 代码审查",
+  "groupIndex": 2,
+  "concepts": [
+    "差一错误",
+    "边界等号",
+    "累加器",
+    "共享引用",
+    "is 与 ==",
+    "排序键"
+  ],
+  "estimatedMinutes": 30,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

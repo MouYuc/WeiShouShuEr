@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "Top-K:结果截断",
+  "concept": "Top-K",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n结果太多?**Top-K 截断**:分数降序后切片取前 K——搜索首页只显示十条的道理。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "降序后 [:k] 切片,首页十条的原理。",
+  "targetCode": "import sys\n\nscores = [('doc3', 0.189), ('doc1', 0.144), ('doc2', 0.050), ('doc0', 0.012)]\n\nk = 2\nfor doc_id, s in sorted(scores, key=lambda t: -t[1])[:k]:\n    print(f\"{doc_id}: {s:.3f}\")",
+  "stdin": "",
+  "expectedOutput": "doc3: 0.189\ndoc1: 0.144",
+  "encouragement": "首页只放最好的!"
+}

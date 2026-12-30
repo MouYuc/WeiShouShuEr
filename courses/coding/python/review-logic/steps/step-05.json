@@ -1,0 +1,53 @@
+{
+  "type": "review",
+  "title": "is 和 == 混用",
+  "concept": "逻辑错误 · 身份与相等",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入两行，每行是一列整数；如果两列数排序后完全相同输出 True，否则输出 False。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`a is b` 比较的是『内容』还是『是不是同一个对象』？需求里的『排序后』体现了吗？",
+  "review": {
+    "source": "AI 助手生成 · 6 行",
+    "code": "import sys\n\nlines = sys.stdin.read().splitlines()\na = list(map(int, lines[0].split()))\nb = list(map(int, lines[1].split()))\nprint(a is b)",
+    "verdict": "revise",
+    "defectLines": [
+      6
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "类型陷阱",
+      "安全漏洞",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nlines = sys.stdin.read().splitlines()\na = list(map(int, lines[0].split()))\nb = list(map(int, lines[1].split()))\nprint(a is b)",
+    "referenceFix": "import sys\n\nlines = sys.stdin.read().splitlines()\na = list(map(int, lines[0].split()))\nb = list(map(int, lines[1].split()))\nprint(sorted(a) == sorted(b))",
+    "cases": [
+      {
+        "stdin": "1 2\n2 1\n",
+        "expectedOutput": "True",
+        "note": "同样的数，顺序不同"
+      },
+      {
+        "stdin": "1 2\n1 3\n",
+        "expectedOutput": "False",
+        "note": "内容不同"
+      },
+      {
+        "stdin": "3 1 2\n1 2 3\n",
+        "expectedOutput": "True",
+        "note": "顺序不同"
+      }
+    ],
+    "repro": {
+      "stdin": "1 2\n2 1\n",
+      "expectedOutput": "True",
+      "note": "同样的数，顺序不同"
+    },
+    "lesson": "`is` 比较的是『是不是同一个对象』，`==` 才比较『内容是否相等』。AI 偶尔会把两者混用——用两个内容相同但不同来源的输入测试就能抓住。",
+    "explanation": "a 和 b 是两个独立的列表对象，`a is b` 恒为 False；而且没有排序。改成 `sorted(a) == sorted(b)`。"
+  },
+  "encouragement": "审查到位!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.3 字段提取:概要输出",
+  "concept": "字段提取",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n解析出的对象要变成**概要行**:id、language、steps 一次输出。\n\n要点:f-string 里直接下标访问 + dict.get 的默认值用法。真实 csaudit 用这一行生成审计报告的明细表。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "f-string 直接下标访问字典。",
+  "targetCode": "import sys\nimport json\n\nrows = sys.stdin.read().splitlines()\n\nfor row in rows:\n    course = json.loads(row)\n    lang = course.get('language', 'unknown')\n    steps = course.get('steps', 0)\n    print(f\"{course['id']:<24} {lang:<10} {steps:>3} steps\")",
+  "stdin": "{\"id\": \"leetcode-array-hash\", \"language\": \"python\", \"steps\": 6}\n{\"id\": \"dsh-agent-loop-heart\", \"language\": \"typescript\", \"steps\": 8}\n",
+  "expectedOutput": "leetcode-array-hash      python       6 steps\ndsh-agent-loop-heart     typescript   8 steps",
+  "encouragement": "概要表打出来了!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.2 JSON 加载:逐行解析",
+  "concept": "JSON 解析",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n审计器的核心输入是 `course.json`。样例把每个课程 JSON 压成**一行**传入,用 `json.loads` 逐行解析。\n\n要点:`json.loads` 每行一个对象;只提取 `id` 字段——真实的 course.json 里它必须与目录名一致。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "json.loads 每行一个课程对象。",
+  "targetCode": "import sys\nimport json\n\nrows = sys.stdin.read().splitlines()\n\nfor row in rows:\n    course = json.loads(row)\n    print(f\"loaded: {course['id']}\")",
+  "stdin": "{\"id\": \"leetcode-array-hash\", \"language\": \"python\", \"steps\": 6}\n{\"id\": \"dsh-agent-loop-heart\", \"language\": \"typescript\", \"steps\": 8}\n",
+  "expectedOutput": "loaded: leetcode-array-hash\nloaded: dsh-agent-loop-heart",
+  "encouragement": "JSON 引擎接上了!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "3 无重复最长子串 · 滑动窗口",
+  "concept": "滑动窗口",
+  "difficulty": "intermediate",
+  "instruction": "「无重复字符的最长子串」（力扣 3）：找不含重复字符的最长子串长度。\n\n跟敲后自动运行示例：\n```\n输入：\npwwkew\n输出：\n3\n```\n\n**逐行解读：**\n- `last_seen = {}` — 空字典；`last_seen[ch] = i` 记录每个字符最后出现的下标\n- `ch in last_seen` — 字典的 in 判断是否存在该键\n- `last_seen[ch] >= start` — 重复位置还在当前窗口内才需要收缩\n- `start = last_seen[ch] + 1` — 左端直接跳到重复位置的下一位（跳跃式收缩，O(n) 的关键）\n- `best = max(best, i - start + 1)` — 当前窗口长度与历史最优比较\n- `enumerate(s)` — 同时拿到下标 i 和字符 ch",
+  "hint": "last_seen[ch] >= start 这个条件决定 start 是否右移。",
+  "targetCode": "import sys\n\ns = sys.stdin.read().strip()\n\n# last_seen: last index of each char\nlast_seen = {}\nstart = best = 0\nfor i, ch in enumerate(s):\n    if ch in last_seen and last_seen[ch] >= start:\n        # duplicate inside window: jump start past it\n        start = last_seen[ch] + 1\n    last_seen[ch] = i\n    best = max(best, i - start + 1)\nprint(best)",
+  "stdin": "pwwkew\n",
+  "expectedOutput": "3",
+  "encouragement": "滑动窗口从此刻进手指！"
+}

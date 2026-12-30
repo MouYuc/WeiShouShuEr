@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "搜索插入位置",
+  "concept": "左边界二分",
+  "difficulty": "basic",
+  "instruction": "给定一个**升序且无重复元素**的数组 `nums` 和目标值 `target`，如果 `target` 在数组里，返回它的下标；否则返回它按顺序插入后数组仍有序的位置。要求 O(log n)。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个升序整数，第三行是 `target`。\n输出格式：下标或插入位置。\n\n示例输入：\n```\n5\n1 3 5 7 9\n4\n```\n示例输出：\n```\n2\n```\n`4` 应插入到 `3` 和 `5` 之间，即下标 `2`。\n\n提示：这就是「左边界」二分——维护 `[left, right)`，当 `nums[mid] < target` 时答案一定在右侧，否则 `mid` 可能就是答案，收缩 `right = mid`。循环结束时 `left` 就是第一个大于等于 `target` 的位置。",
+  "hint": "力扣题号：35。校验关键词：`left`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n    target = int(lines[2])\n\n    # TODO: 返回 target 的下标，或它应插入的位置\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n    target = int(lines[2])\n\n    left, right = 0, n\n    while left < right:\n        mid = (left + right) // 2\n        if nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid\n    print(left)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "2",
+  "stdin": "5\n1 3 5 7 9\n4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "left"
+    ]
+  },
+  "encouragement": "左边界模板记住它！"
+}

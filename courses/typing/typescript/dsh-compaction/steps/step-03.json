@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "brand.ts:品牌类型的最小样本",
+  "concept": "品牌类型",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/compaction/compaction/src/brand.ts` 第 1–13 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n全仓库最短的品牌样本:`Branded<'CompactionId'>` 声明品牌、工厂函数把字符串 `as CompactionId`——**零运行时成本的新类型**,防混淆字符串误用。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "全仓库最短的品牌样本:`Branded<'CompactionId'>` 声明品牌、工厂函数把字符串 `as Compa",
+  "targetCode": "import type { Branded } from '@deepseek-ai/dsh-brand'\n\n/** Stable identity shared by one compact start/summary/checkpoint/end transaction. */\nexport type CompactionId = Branded<'CompactionId'>\n\n/**\n * Brand an implementation-minted compaction identity.\n * @param id - opaque transaction identity.\n * @returns the same string, branded; no validation is performed.\n */\nexport function CompactionId(id: string): CompactionId {\n  return id as CompactionId\n}",
+  "encouragement": "真实仓库的手感,拿下!"
+}

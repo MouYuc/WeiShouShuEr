@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "合并两个有序链表",
+  "concept": "链表合并",
+  "difficulty": "basic",
+  "instruction": "将两个升序链表合并为一个新的升序链表并返回。新链表是通过拼接给定的两个链表的所有节点组成的。\n\n输入格式：第一行 `m`，第二行是链表 1 的 `m` 个值；第三行 `k`，第四行是链表 2 的 `k` 个值。\n输出格式：合并后链表的节点值，用空格分隔。\n\n示例输入：\n```\n3\n1 2 4\n3\n1 3 4\n```\n示例输出：\n```\n1 1 2 3 4 4\n```\n\n提示：创建一个虚拟头节点 `dummy`，用一个 `tail` 指针依次挂上较小的节点，最后把剩下的链表整段接上。",
+  "hint": "力扣题号：21。校验关键词：`dummy`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef merge_two_lists(a, b):\n    # TODO: 用 dummy 虚拟头节点依次拼接两条链表\n    return a\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    m = int(lines[0].strip())\n    a = list(map(int, lines[1].split())) if m > 0 else []\n    k = int(lines[2].strip())\n    b = list(map(int, lines[3].split())) if k > 0 else []\n\n    head = merge_two_lists(build(a), build(b))\n    print(\" \".join(map(str, to_list(head))) if head else \"null\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef merge_two_lists(a, b):\n    dummy = ListNode(0)\n    tail = dummy\n    while a and b:\n        if a.val <= b.val:\n            tail.next = a\n            a = a.next\n        else:\n            tail.next = b\n            b = b.next\n        tail = tail.next\n    tail.next = a if a else b\n    return dummy.next\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    m = int(lines[0].strip())\n    a = list(map(int, lines[1].split())) if m > 0 else []\n    k = int(lines[2].strip())\n    b = list(map(int, lines[3].split())) if k > 0 else []\n\n    head = merge_two_lists(build(a), build(b))\n    print(\" \".join(map(str, to_list(head))) if head else \"null\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "1 1 2 3 4 4",
+  "stdin": "3\n1 2 4\n3\n1 3 4\n",
+  "validation": {
+    "type": "contains",
+    "value": "dummy"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

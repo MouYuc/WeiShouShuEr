@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "compose 服务编排:健康依赖与必填环境变量",
+  "concept": "Docker Compose · 服务依赖",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`compose.yml` 第 49–64 行（16 行）\n\nbackend 服务的编排：`depends_on` 用 `condition: service_healthy` 等数据库真正健康后才启动；`${SECRET_KEY:?Variable not set}` 表示变量必填，缺失时 compose 直接报错；`${SMTP_USER:-}` 表示可选、缺失时为空串。数据库地址里也用了 `${POSTGRES_PASSWORD:?...}`。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`:?` 必填报错，`:-` 缺省值——两种写法长得像，语义完全不同。",
+  "targetCode": "  backend:\n    image: backend:latest\n    depends_on:\n      db:\n        condition: service_healthy\n        restart: true\n    environment:\n      PROJECT_NAME: ${PROJECT_NAME:?Variable not set}\n      SECRET_KEY: ${SECRET_KEY:?Variable not set}\n      FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Variable not set}\n      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Variable not set}\n      SMTP_HOST: ${SMTP_HOST}\n      SMTP_USER: ${SMTP_USER:-}\n      SMTP_PASSWORD: ${SMTP_PASSWORD:-}\n      EMAILS_FROM_EMAIL: ${EMAILS_FROM_EMAIL}\n      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Variable not set}@db:5432/app",
+  "encouragement": "用 compose 表达服务之间的依赖顺序。"
+}

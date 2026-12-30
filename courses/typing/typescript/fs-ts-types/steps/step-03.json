@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "JSON 值类型：递归类型别名",
+  "concept": "递归类型",
+  "difficulty": "basic",
+  "instruction": "**真实开源项目跟敲 · honojs/hono (MIT) · 面向边缘运行时的轻量 Web 框架**\n源文件：`src/utils/types.ts` 第 23–28 行（6 行）\n\nHono 用这几个类型描述 JSON 世界：`JSONPrimitive` 是四种基础值，`JSONArray` 与 `JSONObject` 互相引用，构成递归的嵌套结构；`JSONObject` 用字符串索引签名约束每个键的值，并额外允许 `object` 与 `InvalidJSONValue`，后者列出了 `undefined`、`symbol` 和函数这些 `JSON.stringify` 无法表示的值。同一文件稍后的 `JSONValue` 就是这三者的并集，供 `c.json()` 等方法约束可序列化的数据。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "三个别名互相递归引用，JSONObject 还要容纳非法 JSON 值。",
+  "targetCode": "export type JSONPrimitive = string | boolean | number | null\nexport type JSONArray = (JSONPrimitive | JSONObject | JSONArray)[]\nexport type JSONObject = {\n  [key: string]: JSONPrimitive | JSONArray | JSONObject | object | InvalidJSONValue\n}\nexport type InvalidJSONValue = undefined | symbol | ((...args: unknown[]) => unknown)",
+  "encouragement": "递归类型别怕，逐行看清引用关系。"
+}

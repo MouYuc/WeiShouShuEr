@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "index.ts:插件门面与消息源",
+  "concept": "模块门面",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 1–28 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\ntodo_write 工具的门面:module augmentation 注册 todo-reminder 消息源,defineTool 系列从 tools 包引入。门面把内部零件拢成一个包。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "看门面 import 就知道插件的朋友圈。",
+  "targetCode": "/**\n * Model-facing whole-list replacement. Each call appends a `todo/write` snapshot to the calling\n * agent's session; replay is last-write-wins, and UIs render from session events. A non-agent\n * caller has no owning list and is rejected. Named exports preserve loader injection metadata.\n * @module @deepseek-ai/dsh-tool-todo\n */\n\nimport type { Context } from '@deepseek-ai/cordis'\nimport z from '@deepseek-ai/schemastery'\nimport { z as zod } from 'zod'\nimport type { ZodType } from 'zod'\nimport type { ContextFormed } from '@deepseek-ai/dsh-llm'\ndeclare module '@deepseek-ai/dsh-llm' {\n  interface MessageSourceMap {\n    'todo-reminder': { kind: 'todo-reminder' } & ContextFormed\n  }\n}\n\nimport { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'\nimport type { TodoItem } from './types.ts'\n// Type-only: resolves the required ctx.sessionProjections service declaration.\nimport type {} from '@deepseek-ai/dsh-session-projection'\nimport {\n  DEFAULT_MAX_REMINDER_CHARS,\n  DEFAULT_REMINDER_INTERVAL_STEPS,\n  installTodoReminder,\n  MIN_REMINDER_CHARS,\n  TODO_WRITE_TOOL_NAME,",
+  "encouragement": "真实仓库的手感,拿下!"
+}

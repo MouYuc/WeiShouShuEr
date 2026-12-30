@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "704 二分查找 · 解法二：左闭右开写法",
+  "concept": "左闭右开",
+  "difficulty": "basic",
+  "instruction": "同一道题的另一种主流写法：**左闭右开 `[left, right)`**——C++ 的 `lower_bound`、Java 的 `Arrays.binarySearch` 内部都是这个骨架。\n\n跟敲后自动运行示例：\n```\n输入：\n6\n-5 -2 0 3 7 9\n-2\n输出：\n1\n```\n\n**逐行解读：**\n- 与解法一只有三处不同：`right = len(nums)`（右端取不到）、`while left < right`（区间至少一个元素时才继续）、`right = mid`（右收缩不 -1，因为 mid 本身还可能是答案）\n- 其余行（读入、mid 计算、break）与解法一完全一致，重复跟敲就是为了把两种写法的差异刻进手指",
+  "hint": "左闭右开三件套：`right=n`、`<`、`right=mid`。对比解法一感受差异。",
+  "targetCode": "import sys\n\n# same read-and-split pattern\ndata = sys.stdin.read().split()\nnums = list(map(int, data[1:-1]))\ntarget = int(data[-1])\n\n# half-open: right excluded, loop with <, shrink right = mid\nleft, right = 0, len(nums)\nwhile left < right:\n    mid = (left + right) // 2\n    if nums[mid] == target:\n        print(mid)\n        break\n    elif nums[mid] < target:\n        left = mid + 1\n    else:\n        right = mid\nelse:\n    print(-1)",
+  "stdin": "6\n-5 -2 0 3 7 9\n-2\n",
+  "expectedOutput": "1",
+  "encouragement": "两种区间写法都归你了！"
+}

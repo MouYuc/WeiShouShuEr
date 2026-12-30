@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合:三函数分解价格计算",
+  "concept": "组合函数",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【组合函数】subtotal 算小计,with_tax 加税并保留两位。`with_tax(subtotal(20, 3))` 打印什么?",
+  "hint": "20 × 3 = 60,再乘 1 + 0.1。",
+  "targetCode": "def subtotal(price, qty):\n    return price * qty\n\ndef with_tax(amount, rate=0.1):\n    return round(amount * (1 + rate), 2)\n\nprint(with_tax(subtotal(20, 3)))",
+  "stdin": "",
+  "expectedOutput": "66.0",
+  "predict": {
+    "answer": "66.0",
+    "reveal": "**逐行解读:**\n- 先算内层 `subtotal(20, 3)` = 60\n- 再调用 `with_tax(60)`:rate 没传 → 默认 0.1 → 60 × 1.1 = 66.0 → round(66.0, 2) = 66.0\n- 两个小函数各管一件事,组合起来完成「算总价」——这就是分解\n\n**状态推演:** subtotal → 60 → with_tax(60) → 66.0"
+  },
+  "encouragement": "各管一件事,组合成大事!"
+}

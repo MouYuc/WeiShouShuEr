@@ -1,0 +1,26 @@
+{
+  "id": "pyapi-response-parser",
+  "title": "API 响应解析器",
+  "description": "真实小工具 ⑧:API 响应解析——状态分流、列表提取、分页信息、字段映射与重试判定",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "接口与 API",
+  "groupIndex": 0,
+  "concepts": [
+    "状态分流",
+    "列表提取",
+    "分页信息",
+    "字段映射",
+    "重试判定"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

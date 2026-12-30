@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "快速排序:partition 灵魂",
+  "concept": "快排",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n**快排**:选 `pivot`,小的放左大的放右,递归两侧——平均最快的通用排序。\n\n要点:`partition` 单遍扫描:`j` 扫描数组,小于 pivot 的与 `i` 位置交换;最后 pivot 落位 `i`。原地完成,不需要额外数组。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "partition 把 pivot 放到它最终的位置。",
+  "targetCode": "import sys\n\nnums = [int(x) for x in sys.stdin.read().split()]\n\n\ndef quick_sort(a, lo, hi):\n    if lo >= hi:\n        return\n    pivot = a[hi]\n    i = lo\n    for j in range(lo, hi):\n        if a[j] < pivot:\n            a[i], a[j] = a[j], a[i]\n            i += 1\n    a[i], a[hi] = a[hi], a[i]\n    quick_sort(a, lo, i - 1)\n    quick_sort(a, i + 1, hi)\n\n\nquick_sort(nums, 0, len(nums) - 1)\nprint(' '.join(map(str, nums)))",
+  "stdin": "5 2 9 1 7\n",
+  "expectedOutput": "1 2 5 7 9",
+  "encouragement": "partition 灵魂入体!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "退避重试:间隔翻倍",
+  "concept": "退避重试",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n投递失败的**重试计划**:1s → 2s → 4s → 8s,指数退避,封顶后放弃。\n\n要点:`delay = min(delay * 2, cap)` 的封顶写法;每次重试累计 delay——限流友好由翻倍保证。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "delay *= 2 封顶 min(cap),限流友好。",
+  "targetCode": "import sys\n\nattempts = int(sys.stdin.read().strip())\ncap = 30\ndelay = 1\nplan = []\n\nfor n in range(1, attempts + 1):\n    plan.append(f\"attempt {n}: wait {delay}s\")\n    delay = min(delay * 2, cap)\n\nfor p in plan:\n    print(p)",
+  "stdin": "5\n",
+  "expectedOutput": "attempt 1: wait 1s\nattempt 2: wait 2s\nattempt 3: wait 4s\nattempt 4: wait 8s\nattempt 5: wait 16s",
+  "encouragement": "退避节奏出来了!"
+}

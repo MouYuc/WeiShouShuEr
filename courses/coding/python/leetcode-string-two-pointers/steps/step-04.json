@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "有效的字母异位词",
+  "concept": "哈希表",
+  "difficulty": "basic",
+  "instruction": "给定两个字符串 `s` 和 `t`，编写一个函数来判断 `t` 是否是 `s` 的字母异位词（由相同字母重新排列得到，且每个字母出现次数相同）。\n\n输入格式：第一行是 `s`，第二行是 `t`。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\nanagram\nnagaram\n```\n示例输出：\n```\ntrue\n```\n\n提示：长度不同直接返回 `false`。Python 用 `Counter` 统计两次并比较；Java 用长度 26 的计数数组，先加后减。",
+  "hint": "力扣题号：242。校验关键词：`count`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = lines[0].strip()\n    t = lines[1].strip() if len(lines) > 1 else \"\"\n\n    # TODO: 统计两个字符串的字符频次并比较\n    print(False)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nfrom collections import Counter\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = lines[0].strip()\n    t = lines[1].strip() if len(lines) > 1 else \"\"\n\n    count = Counter(s)\n    if len(s) != len(t):\n        print(False)\n        return\n    print(count == Counter(t))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "True",
+  "stdin": "anagram\nnagaram\n",
+  "validation": {
+    "type": "contains",
+    "value": "count"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

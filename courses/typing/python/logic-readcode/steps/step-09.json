@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "纸上运行:带 bug 的找最大值",
+  "concept": "坏代码推演",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 05 读代码 · 预测输出** — 先预测输出 → 再跟敲 → 运行验证。这一课把学过的规则放进真实代码里,靠纸上运行得出结果。\n\n【能跑不等于对】这段代码本意是「找列表最大值」。对全负数列表 [-5, -2, -9],它**实际**会打印什么?先别管对不对,只看它实际做什么。",
+  "hint": "best 从 0 开始:负数都比 0 小,`n > best` 会成立吗?",
+  "targetCode": "def find_max(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best\n\nprint(find_max([-5, -2, -9]))",
+  "stdin": "",
+  "expectedOutput": "0",
+  "predict": {
+    "answer": "0",
+    "reveal": "**逐行解读:**\n- 每轮比较 `n > best`,而 best 一开始是 0\n- -5 > 0 假;-2 > 0 假;-9 > 0 假 → 一次都没替换\n- 返回 0 → 打印 0。**但 0 根本不在列表里**\n- 正确写法:best 从 `nums[0]` 开始(或从 -inf 开始)\n\n**状态推演:** best=0 → -5 假 → -2 假 → -9 假 → 返回 0"
+  },
+  "encouragement": "能跑通不等于结果对——读代码时要盯初始值!"
+}

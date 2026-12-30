@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "69 x 的平方根 · 整数二分",
+  "concept": "整数二分",
+  "difficulty": "basic",
+  "instruction": "「x 的平方根」（力扣 69）：返回 `sqrt(x)` 的整数部分，禁用内置 sqrt。\n\n跟敲后自动运行示例：\n```\n输入：\n2147483647\n输出：\n46340\n```\n\n**逐行解读：**\n- `x = int(sys.stdin.read().strip())` — 单个整数输入，`strip()` 去掉首尾空白（含换行）\n- `left, right, ans = 0, x, 0` — 一次赋值三个变量（python 元组解包）\n- `if mid * mid <= x: ans = mid; left = mid + 1` — 满足就**先记答案**再往大找\n- `else: right = mid - 1` — 太大就收缩\n- 循环结束 `ans` 就是最后一个满足条件的值（即 `floor(sqrt(x))`）",
+  "hint": "记下 ans 再左移 right 是本题的关键动作。",
+  "targetCode": "import sys\n\nx = int(sys.stdin.read().strip())\n\n# last value with mid*mid <= x\nleft, right, ans = 0, x, 0\nwhile left <= right:\n    mid = (left + right) // 2\n    if mid * mid <= x:\n        ans = mid          # record answer first\n        left = mid + 1     # then search upward\n    else:\n        right = mid - 1\nprint(ans)",
+  "stdin": "2147483647\n",
+  "expectedOutput": "46340",
+  "encouragement": "溢出陷阱（Java 里）你已经知道了！"
+}

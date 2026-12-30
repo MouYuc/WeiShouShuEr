@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "字段映射:snake 转 camel",
+  "concept": "字段映射",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n后端 snake_case、前端 camelCase——**字段映射层**是跨团队接口的日常。\n\n要点:`split('_')` + `title()` + join 的驼峰化三步;首个词保持小写(`parts[0]` 不参与大写)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "split-title-join,三步驼峰化。",
+  "targetCode": "import sys\nimport json\n\n\ndef to_camel(name):\n    parts = name.split('_')\n    return parts[0] + ''.join(p.title() for p in parts[1:])\n\n\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    if rec.get('code') != 0:\n        continue\n    items = rec['data']['items']\n    for it in items:\n        camel = {to_camel(k): v for k, v in it.items()}\n        print(f\"{camel['id']}: {camel['name']}\")",
+  "stdin": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}], \"total\": 2, \"page\": 1, \"pages\": 1}}\n{\"code\": 401, \"message\": \"token expired\"}\n{\"code\": 0, \"data\": {\"items\": [], \"total\": 0, \"page\": 1, \"pages\": 1}}\n{\"code\": 0, \"data\": {\"items\": [{\"id\": 3, \"name\": \"gamma\"}], \"total\": 9, \"page\": 1, \"pages\": 9}}\n",
+  "expectedOutput": "1: alpha\n2: beta\n3: gamma",
+  "encouragement": "跨团队映射层!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Nginx 日志、传输与安全开关",
+  "concept": "Nginx · 基础开关",
+  "difficulty": "basic",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0) · 官方维护的 Docker Compose 示例合集**\n源文件：`nginx-wsgi-flask/nginx/nginx.conf` 第 22–33 行（12 行）\n\nhttp 块的常用基础开关：`access_log` / `error_log` 指定访问日志、错误日志的位置与级别（`warn` 过滤低级别噪声）；`sendfile on;` 用内核零拷贝发送静态文件；`keepalive_timeout 65;` 让长连接保持 65 秒；`gzip on;` 只打开了压缩总开关；`server_tokens off;` 隐藏响应头里的 nginx 版本号。注意这里只开了 gzip 开关，后面的审查课会看到还必须配好 `gzip_types`、`gzip_min_length`、`gzip_vary`。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "日志、`sendfile`、长连接、gzip、隐藏版本号，各管一件事。",
+  "targetCode": "    access_log  /var/log/nginx/access.log main_ext;\n    error_log  /var/log/nginx/error.log warn;\n\n    sendfile        on;\n\n    keepalive_timeout  65;\n\n    # Enable Compression\n    gzip  on;\n\n    # Disable Display of NGINX Version\n    server_tokens off;",
+  "encouragement": "日志、传输、安全：http 块的三件基础外套。"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "export 导出 Markdown",
+  "concept": "Markdown 导出",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`export`:把笔记导出成 **Markdown 文档**——`## 标题(日期)+ 正文`,可直接进笔记软件。\n\n要点:Markdown 标题 `##` 前缀 + 正文缩进;导出计数收尾——格式化输出是工具的门面。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "## 日期 + 正文,笔记变文档。",
+  "targetCode": "import sys\n\nnotes = [line[4:] for line in sys.stdin.read().splitlines() if line.startswith('add ')]\n\nfor body in notes:\n    date, text = body.split(' ', 1)\n    print(f\"## {date}\")\n    print(f\"{text}\\n\")\nprint(f\"exported {len(notes)} notes\")",
+  "stdin": "add 2026-12-12 deploy notes\nadd 2026-12-13 migrate plan\n",
+  "expectedOutput": "## 2026-12-12\ndeploy notes\n\n## 2026-12-13\nmigrate plan\n\nexported 2 notes",
+  "encouragement": "笔记变文档!"
+}

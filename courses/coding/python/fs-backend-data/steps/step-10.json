@@ -1,0 +1,100 @@
+{
+  "type": "review",
+  "title": "密码存储：明文入库与加盐哈希",
+  "concept": "密码哈希",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 程序读取若干行命令，在内存 sqlite3 的 `users(email TEXT PRIMARY KEY, password TEXT)` 表中完成注册与登录：\n- `register <email> <password>`：邮箱未注册则注册成功输出 `REGISTER <email> OK`，已存在输出 `REGISTER <email> FAIL`；\n- `login <email> <password>`：密码正确输出 `LOGIN <email> OK`，否则 `LOGIN <email> FAIL`；\n- `report`：输出一行 `REPORT PLAINTEXT=<YES|NO> SALTED=<YES|NO|NA> HASHED=<YES|NO>`。其中 PLAINTEXT 表示是否有账号把明文密码原样存进库；HASHED 表示所有已存值是否都是「32 位小写十六进制 salt + `$` + 64 位小写十六进制摘要」的格式；SALTED 在同一密码注册了多个账号时，判断这些账号的存储值是否两两不同（没有同密码多账号时为 `NA`）。\n\n**现状：** AI 给出的实现把用户提交的密码原样存入数据库，登录时直接做字符串相等比较。一旦数据库泄露，所有明文密码立即暴露；相同密码的账号存储值完全相同（无法抵御彩虹表）；字符串比较也不是恒定时间。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：先跑隐藏用例，再检查修复规则。\n\n**修复要求：**\n1. 注册时用 `secrets.token_hex(16)` 生成随机盐，用 `hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt.encode('utf-8'), 100000)` 计算摘要（迭代次数写 100000，或定义为值为 100000 的具名常量再传入），按 `salt$hash` 格式（salt + 字面量 `$` + 64 位小写十六进制摘要）入库；数据库里绝不能出现明文密码。\n2. 登录校验时从存储值中拆出 salt 与摘要，重新计算 pbkdf2 摘要，并用 `hmac.compare_digest`（或 `from hmac import compare_digest` 后直接调用 `compare_digest`）做恒定时间比较；禁止在 `login` 中用 `==` / `!=` 直接比较密码字符串。\n3. 禁止使用 `md5` 或 `sha1` 这类快速弱哈希。\n4. 输出格式与 report 的判定逻辑保持不变。",
+  "hint": "明文和相同哈希都不可取：每个账号独立随机盐，比较别用 `==`。",
+  "review": {
+    "source": "AI 生成 · 明文存密码、登录直接比较（约 95 行）",
+    "code": "import sqlite3\nimport sys\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (email TEXT PRIMARY KEY, password TEXT NOT NULL)\"\n    )\n    return conn\n\n\ndef register_user(conn, email, password):\n    exists = conn.execute(\n        \"SELECT 1 FROM users WHERE email = ?\", (email,)\n    ).fetchone()\n    if exists:\n        return \"FAIL\"\n    conn.execute(\"INSERT INTO users (email, password) VALUES (?, ?)\", (email, password))\n    conn.commit()\n    return \"OK\"\n\n\ndef login(conn, email, password):\n    row = conn.execute(\n        \"SELECT password FROM users WHERE email = ?\", (email,)\n    ).fetchone()\n    if row is None:\n        return \"FAIL\"\n    return \"OK\" if row[0] == password else \"FAIL\"\n\n\ndef is_hash_format(stored):\n    if \"$\" not in stored:\n        return False\n    salt, digest = stored.split(\"$\", 1)\n    hexchars = set(\"0123456789abcdef\")\n    return (\n        len(salt) == 32\n        and len(digest) == 64\n        and all(ch in hexchars for ch in salt + digest)\n    )\n\n\ndef report(conn, plaintexts):\n    rows = conn.execute(\"SELECT email, password FROM users\").fetchall()\n    plain = False\n    hashed = bool(rows)\n    groups = {}\n    for email, stored in rows:\n        pw = plaintexts.get(email)\n        if pw is not None:\n            if stored == pw:\n                plain = True\n            groups.setdefault(pw, []).append(stored)\n        if not is_hash_format(stored):\n            hashed = False\n    multi = [vals for vals in groups.values() if len(vals) >= 2]\n    if not multi:\n        salted = \"NA\"\n    elif all(len(set(vals)) == len(vals) for vals in multi):\n        salted = \"YES\"\n    else:\n        salted = \"NO\"\n    return (\n        f\"REPORT PLAINTEXT={'YES' if plain else 'NO'} \"\n        f\"SALTED={salted} HASHED={'YES' if hashed else 'NO'}\"\n    )\n\n\ndef main():\n    conn = open_db()\n    plaintexts = {}\n    out = []\n    for line in sys.stdin.read().splitlines():\n        parts = line.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        if cmd == \"register\":\n            email, password = parts[1], parts[2]\n            result = register_user(conn, email, password)\n            if result == \"OK\":\n                plaintexts[email] = password\n            out.append(f\"REGISTER {email} {result}\")\n        elif cmd == \"login\":\n            email, password = parts[1], parts[2]\n            out.append(f\"LOGIN {email} {login(conn, email, password)}\")\n        elif cmd == \"report\":\n            out.append(report(conn, plaintexts))\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "verdict": "revise",
+    "defectLines": [
+      19,
+      30
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "契约不一致",
+      "性能问题"
+    ],
+    "fixStarter": "import sqlite3\nimport sys\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (email TEXT PRIMARY KEY, password TEXT NOT NULL)\"\n    )\n    return conn\n\n\ndef register_user(conn, email, password):\n    exists = conn.execute(\n        \"SELECT 1 FROM users WHERE email = ?\", (email,)\n    ).fetchone()\n    if exists:\n        return \"FAIL\"\n    conn.execute(\"INSERT INTO users (email, password) VALUES (?, ?)\", (email, password))\n    conn.commit()\n    return \"OK\"\n\n\ndef login(conn, email, password):\n    row = conn.execute(\n        \"SELECT password FROM users WHERE email = ?\", (email,)\n    ).fetchone()\n    if row is None:\n        return \"FAIL\"\n    return \"OK\" if row[0] == password else \"FAIL\"\n\n\ndef is_hash_format(stored):\n    if \"$\" not in stored:\n        return False\n    salt, digest = stored.split(\"$\", 1)\n    hexchars = set(\"0123456789abcdef\")\n    return (\n        len(salt) == 32\n        and len(digest) == 64\n        and all(ch in hexchars for ch in salt + digest)\n    )\n\n\ndef report(conn, plaintexts):\n    rows = conn.execute(\"SELECT email, password FROM users\").fetchall()\n    plain = False\n    hashed = bool(rows)\n    groups = {}\n    for email, stored in rows:\n        pw = plaintexts.get(email)\n        if pw is not None:\n            if stored == pw:\n                plain = True\n            groups.setdefault(pw, []).append(stored)\n        if not is_hash_format(stored):\n            hashed = False\n    multi = [vals for vals in groups.values() if len(vals) >= 2]\n    if not multi:\n        salted = \"NA\"\n    elif all(len(set(vals)) == len(vals) for vals in multi):\n        salted = \"YES\"\n    else:\n        salted = \"NO\"\n    return (\n        f\"REPORT PLAINTEXT={'YES' if plain else 'NO'} \"\n        f\"SALTED={salted} HASHED={'YES' if hashed else 'NO'}\"\n    )\n\n\ndef main():\n    conn = open_db()\n    plaintexts = {}\n    out = []\n    for line in sys.stdin.read().splitlines():\n        parts = line.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        if cmd == \"register\":\n            email, password = parts[1], parts[2]\n            result = register_user(conn, email, password)\n            if result == \"OK\":\n                plaintexts[email] = password\n            out.append(f\"REGISTER {email} {result}\")\n        elif cmd == \"login\":\n            email, password = parts[1], parts[2]\n            out.append(f\"LOGIN {email} {login(conn, email, password)}\")\n        elif cmd == \"report\":\n            out.append(report(conn, plaintexts))\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "referenceFix": "import hashlib\nimport hmac\nimport secrets\nimport sqlite3\nimport sys\n\n\ndef open_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\n        \"CREATE TABLE users (email TEXT PRIMARY KEY, password TEXT NOT NULL)\"\n    )\n    return conn\n\n\ndef register_user(conn, email, password):\n    exists = conn.execute(\n        \"SELECT 1 FROM users WHERE email = ?\", (email,)\n    ).fetchone()\n    if exists:\n        return \"FAIL\"\n    salt = secrets.token_hex(16)\n    digest = hashlib.pbkdf2_hmac(\n        \"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), 100000\n    ).hex()\n    stored = salt + \"$\" + digest\n    conn.execute(\n        \"INSERT INTO users (email, password) VALUES (?, ?)\",\n        (email, stored),\n    )\n    conn.commit()\n    return \"OK\"\n\n\ndef login(conn, email, password):\n    row = conn.execute(\n        \"SELECT password FROM users WHERE email = ?\", (email,)\n    ).fetchone()\n    if row is None:\n        return \"FAIL\"\n    stored = row[0]\n    if \"$\" not in stored:\n        return \"FAIL\"\n    salt, expected = stored.split(\"$\", 1)\n    digest = hashlib.pbkdf2_hmac(\n        \"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), 100000\n    ).hex()\n    if hmac.compare_digest(digest, expected):\n        return \"OK\"\n    return \"FAIL\"\n\n\ndef is_hash_format(stored):\n    if \"$\" not in stored:\n        return False\n    salt, digest = stored.split(\"$\", 1)\n    hexchars = set(\"0123456789abcdef\")\n    return (\n        len(salt) == 32\n        and len(digest) == 64\n        and all(ch in hexchars for ch in salt + digest)\n    )\n\n\ndef report(conn, plaintexts):\n    rows = conn.execute(\"SELECT email, password FROM users\").fetchall()\n    plain = False\n    hashed = bool(rows)\n    groups = {}\n    for email, stored in rows:\n        pw = plaintexts.get(email)\n        if pw is not None:\n            if stored == pw:\n                plain = True\n            groups.setdefault(pw, []).append(stored)\n        if not is_hash_format(stored):\n            hashed = False\n    multi = [vals for vals in groups.values() if len(vals) >= 2]\n    if not multi:\n        salted = \"NA\"\n    elif all(len(set(vals)) == len(vals) for vals in multi):\n        salted = \"YES\"\n    else:\n        salted = \"NO\"\n    return (\n        f\"REPORT PLAINTEXT={'YES' if plain else 'NO'} \"\n        f\"SALTED={salted} HASHED={'YES' if hashed else 'NO'}\"\n    )\n\n\ndef main():\n    conn = open_db()\n    plaintexts = {}\n    out = []\n    for line in sys.stdin.read().splitlines():\n        parts = line.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        if cmd == \"register\":\n            email, password = parts[1], parts[2]\n            result = register_user(conn, email, password)\n            if result == \"OK\":\n                plaintexts[email] = password\n            out.append(f\"REGISTER {email} {result}\")\n        elif cmd == \"login\":\n            email, password = parts[1], parts[2]\n            out.append(f\"LOGIN {email} {login(conn, email, password)}\")\n        elif cmd == \"report\":\n            out.append(report(conn, plaintexts))\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "register alice secret123\nlogin alice secret123\nlogin alice wrongpass\nreport\n",
+        "expectedOutput": "REGISTER alice OK\nLOGIN alice OK\nLOGIN alice FAIL\nREPORT PLAINTEXT=NO SALTED=NA HASHED=YES",
+        "note": "注册、正确登录、错误登录与存储检查"
+      },
+      {
+        "stdin": "register alice samepass\nregister bob samepass\nreport\n",
+        "expectedOutput": "REGISTER alice OK\nREGISTER bob OK\nREPORT PLAINTEXT=NO SALTED=YES HASHED=YES",
+        "note": "相同密码两次注册：存储值必须不同（加盐）"
+      },
+      {
+        "stdin": "register alice pw_one_123\nregister alice pw_two_456\nlogin alice pw_one_123\nlogin alice pw_two_456\nreport\n",
+        "expectedOutput": "REGISTER alice OK\nREGISTER alice FAIL\nLOGIN alice OK\nLOGIN alice FAIL\nREPORT PLAINTEXT=NO SALTED=NA HASHED=YES",
+        "note": "重复邮箱注册失败且不覆盖原密码"
+      },
+      {
+        "stdin": "login ghost secret123\nregister carol p4ssw0rd\nlogin carol p4ssw0rd\nlogin carol p4ssw0rd_extra\nreport\n",
+        "expectedOutput": "LOGIN ghost FAIL\nREGISTER carol OK\nLOGIN carol OK\nLOGIN carol FAIL\nREPORT PLAINTEXT=NO SALTED=NA HASHED=YES",
+        "note": "未注册用户登录与密码前缀攻击"
+      },
+      {
+        "stdin": "register dave p@ss_w0rd!\nlogin dave p@ss_w0rd!\nlogin dave p@ss_w0rd\nreport\n",
+        "expectedOutput": "REGISTER dave OK\nLOGIN dave OK\nLOGIN dave FAIL\nREPORT PLAINTEXT=NO SALTED=NA HASHED=YES",
+        "note": "含特殊字符的密码"
+      },
+      {
+        "stdin": "report\nregister erin fresh_pass_99\nreport\n",
+        "expectedOutput": "REPORT PLAINTEXT=NO SALTED=NA HASHED=NO\nREGISTER erin OK\nREPORT PLAINTEXT=NO SALTED=NA HASHED=YES",
+        "note": "空库 report 与单条注册后的 report"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "pbkdf2_hmac\\(\\s*[\"']sha256[\"']",
+        "message": "用 hashlib.pbkdf2_hmac(\"sha256\", ...) 计算密码摘要"
+      },
+      {
+        "pattern": "pbkdf2_hmac\\([\\s\\S]{0,300}?,\\s*(?:[0-9][0-9_]*|[A-Za-z_][A-Za-z0-9_]*)\\s*\\)",
+        "message": "pbkdf2_hmac 的第 4 个参数是迭代次数：直接写 100000，或传入值为 100000 的常量"
+      },
+      {
+        "pattern": "\\b100_?000\\b",
+        "message": "pbkdf2_hmac 的迭代次数必须是 100000（直接写数字或定义具名常量 = 100000）"
+      },
+      {
+        "pattern": "secrets\\.token_hex\\(\\s*16\\s*\\)",
+        "message": "每个账号用 secrets.token_hex(16) 生成独立的 16 字节随机盐"
+      },
+      {
+        "pattern": "\\bcompare_digest\\(",
+        "message": "登录校验必须用 compare_digest（hmac.compare_digest 或 from hmac import compare_digest）做恒定时间比较"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "hashlib\\.(md5|sha1)\\b|[\"'](md5|sha1)[\"']",
+        "message": "禁止使用 md5 / sha1 这类快速弱哈希"
+      },
+      {
+        "pattern": "def login\\([^\\n]*\\n(?:(?!\\ndef )[\\s\\S])*?(?:(?:==|!=)\\s*(?:raw_)?password\\b|\\b(?:raw_)?password\\s*(?:==|!=))",
+        "message": "禁止在 login 中用 == / != 直接比较明文密码，请用 compare_digest 比较摘要"
+      }
+    ],
+    "repro": {
+      "stdin": "register alice secret123\nregister bob secret123\nlogin alice secret123\nlogin alice wrongpass\nreport\n",
+      "expectedOutput": "REGISTER alice OK\nREGISTER bob OK\nLOGIN alice OK\nLOGIN alice FAIL\nREPORT PLAINTEXT=NO SALTED=YES HASHED=YES",
+      "note": "相同密码的两个账号应因随机盐得到不同存储值；原代码明文入库，报告 PLAINTEXT=YES SALTED=NO HASHED=NO"
+    },
+    "lesson": "根因：密码只能存「加盐的慢哈希」——随机盐让相同密码的存储值不同（抵御彩虹表），pbkdf2_hmac 的高迭代次数让暴力破解变慢，`hmac.compare_digest` 避免逐字节比较泄漏时间信息。AI 常这么写是因为「先跑通功能」时把密码当成普通字符串字段存起来，或为省事用 md5 一行搞定。下次让 AI 写认证功能时直接指定：`secrets.token_hex` 生成盐、`pbkdf2_hmac('sha256', ..., 100000)` 或 bcrypt/argon2、存 `salt$hash`、校验用 `hmac.compare_digest`，禁止 md5/sha1 和明文存储。",
+    "explanation": "原代码第 19 行把 `(email, password)` 直接写进表，第 30 行用 `row[0] == password` 做字符串比较。修复后注册时用 `secrets.token_hex(16)` 生成 32 位十六进制随机盐，`hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt.encode('utf-8'), 100000).hex()` 得到 64 位摘要，拼成 `salt$hash` 入库；登录时按 `$` 拆出 salt 与摘要，用同样参数重算，再用 `hmac.compare_digest(digest, expected)` 比较。相同密码两次注册会因 salt 不同得到不同的存储值，因此 report 输出 `PLAINTEXT=NO SALTED=YES HASHED=YES`。"
+  },
+  "encouragement": "审查到位！"
+}

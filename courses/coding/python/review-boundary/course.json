@@ -1,0 +1,27 @@
+{
+  "id": "review-boundary",
+  "title": "AI 代码审查 · 02 能跑不代表对 · 边界",
+  "description": "边界与异常输入专项：空列表、除零、元素不足、全负数的初始值、多个空格、规则里的例外条款——用隐藏用例验证你的修复。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "basic",
+  "group": "AI 代码审查",
+  "groupIndex": 1,
+  "concepts": [
+    "空输入",
+    "零值",
+    "越界下标",
+    "初始值",
+    "空白分隔",
+    "规则例外"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

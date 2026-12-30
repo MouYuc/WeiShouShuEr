@@ -1,0 +1,72 @@
+{
+  "type": "review",
+  "title": "gzip 配置不当:什么都压",
+  "concept": "Nginx 审查 · gzip",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 在 `http` 块里正确开启 gzip：只压缩文本类响应，小响应不压缩，并让代理缓存能按 `Accept-Encoding` 区分压缩与未压缩版本。\n\n**现状：** AI 写了 `gzip on; gzip_types *; gzip_min_length 0;`：`gzip_types *` 连图片、字体、视频等已经压缩过的格式也要再压一遍，`gzip_min_length 0` 连几十字节的小响应都不放过，CPU 被大量浪费在收益极低的压缩上；同时缺少 `gzip_vary on`，压缩响应不带 `Vary: Accept-Encoding`，代理缓存可能把 gzip 版本发给不支持它的客户端。这类配置没有按响应类型和响应大小区分压缩策略，CPU 开销被白白放大。\n\n**你的任务：**\n1. 先读懂这段 nginx 配置，判断题中现象是否由配置缺陷导致；\n2. 回答审查四问：① 结论（可直接合并 merge / 需修改 revise / 必须重写 rewrite）② 缺陷行（只点选真正有缺陷的行）③ 缺陷类型 ④ 写修复；\n3. 按下面的「修复要求」直接在原配置上改写后提交：本题是配置审查，没有可运行用例，提交后按静态规则逐条校验修复代码。\n\n**缺陷行说明：** 缺少 `gzip_vary on;` 没有独立代码行；请只点选真正写错配置的两行——第 3 行（`gzip_types *;`）与第 4 行（`gzip_min_length 0;`），不要把 `gzip on;` 这一行选进去。\n\n**修复要求：**\n- 保留 `gzip on;`；\n- 加上 `gzip_vary on;`；\n- 把 `gzip_min_length` 改为 `1024`（不压缩小于 1KB 的响应）；\n- `gzip_types` 只列文本类 MIME 类型，至少包含 `text/plain`、`text/css`、`application/json`、`application/javascript`（顺序不限、空白不限，可再加其他文本类型）；\n- 禁止使用 `gzip_types *`，也禁止 `gzip_min_length 0`。",
+  "hint": "哪些类型已经压缩过？多小的响应不值得压？缓存还要靠哪个头区分？",
+  "review": {
+    "source": "AI 助手生成 · 5 行（对照 awesome-compose 的 nginx.conf）",
+    "code": "http {\n    gzip on;\n    gzip_types *;\n    gzip_min_length 0;\n}",
+    "verdict": "revise",
+    "defectLines": [
+      3,
+      4
+    ],
+    "defectTypes": [
+      "性能问题"
+    ],
+    "typeOptions": [
+      "性能问题",
+      "安全漏洞",
+      "逻辑错误",
+      "可维护性"
+    ],
+    "fixStarter": "http {\n    gzip on;\n    gzip_types *;\n    gzip_min_length 0;\n}",
+    "referenceFix": "http {\n    gzip on;\n    gzip_vary on;\n    gzip_min_length 1024;\n    gzip_types text/plain text/css application/json application/javascript;\n}",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "^[ \\t]*gzip[ \\t]+on[ \\t]*;",
+        "message": "保留 gzip on; 开启压缩"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_vary[ \\t]+on[ \\t]*;",
+        "message": "加上 gzip_vary on;：让代理缓存按 Accept-Encoding 区分响应"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_min_length[ \\t]+1024[ \\t]*;",
+        "message": "把 gzip_min_length 改为 1024：小响应不值得压缩"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_types\\b[^;]*\\btext/plain\\b[^;]*;",
+        "message": "gzip_types 至少包含 text/plain（只压文本类 MIME 类型）"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_types\\b[^;]*\\btext/css\\b[^;]*;",
+        "message": "gzip_types 至少包含 text/css"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_types\\b[^;]*\\bapplication/json\\b[^;]*;",
+        "message": "gzip_types 至少包含 application/json"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_types\\b[^;]*\\bapplication/javascript\\b[^;]*;",
+        "message": "gzip_types 至少包含 application/javascript"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^[ \\t]*gzip_types[ \\t]+[^;\\n]*\\*",
+        "message": "不能用 gzip_types *：图片、字体等已压缩格式不需要再压缩"
+      },
+      {
+        "pattern": "^[ \\t]*gzip_min_length[ \\t]+0[ \\t]*;",
+        "message": "gzip_min_length 不能是 0：小响应压缩收益极低"
+      }
+    ],
+    "lesson": "gzip 只对文本类内容有收益：图片（jpeg / png / webp）、字体、压缩包本身已经压过，再压只会白烧 CPU；小于 1KB 的响应压缩后体积收益也微乎其微。另外必须开 `gzip_vary on`，让压缩响应带上 `Vary: Accept-Encoding`，否则中间缓存可能把 gzip 版本错发给不支持 gzip 的客户端。AI 常把 `gzip_types *` 当成「全都压最省事」，却忘了 `gzip_types` 默认只压 `text/html`，应显式列出需要的文本类型。",
+    "explanation": "第 3 行 `gzip_types *;` 把已压缩格式也纳入压缩，第 4 行 `gzip_min_length 0;` 让极小响应也走压缩，都是浪费 CPU 的性能问题；同时全文缺少 `gzip_vary on;`。修复后保留 `gzip on;`，新增 `gzip_vary on;`，`gzip_min_length` 改为 `1024`，`gzip_types` 列出文本类 MIME 类型。"
+  },
+  "encouragement": "gzip 要压得巧，不是压得全。"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.4 步骤统计:总量·均值·峰值",
+  "concept": "统计三件套",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n每个审计工具都要回答三个数:总步骤数、平均每课、单课最大。\n\n要点:`sum` / `total / len` / `max` 统计三件套;除零保护(`if steps else 0`)是空输入的兜底。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "total / average / max,统计三件套。",
+  "targetCode": "import sys\n\nsteps = [int(x) for x in sys.stdin.read().split() if x.strip()]\ntotal = sum(steps)\naverage = total / len(steps) if steps else 0\nbest = max(steps) if steps else 0\n\nprint(f\"total: {total} steps\")\nprint(f\"average: {average:.1f}\")\nprint(f\"max: {best}\")",
+  "stdin": "6 6 8 12 10\n",
+  "expectedOutput": "total: 42 steps\naverage: 8.4\nmax: 12",
+  "encouragement": "三件套到手!"
+}

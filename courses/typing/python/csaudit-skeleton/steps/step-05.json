@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.4 错误处理:坏行不崩程序",
+  "concept": "错误处理",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n真实数据永远不干净:混入坏行时,`try/except` 保证解析器**报错但不崩**。\n\n要点:except json.JSONDecodeError 精确捕获;enumerate 从 1 计数(报告用行号)。这是所有 CLI 的第一课。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "except 只捕获 JSONDecodeError,别吞其他异常。",
+  "targetCode": "import sys\nimport json\n\nrows = sys.stdin.read().splitlines()\n\nfor lineno, row in enumerate(rows, start=1):\n    try:\n        course = json.loads(row)\n        print(f\"OK: {course['id']}\")\n    except json.JSONDecodeError as e:\n        print(f\"ERROR at line {lineno}: invalid JSON\")",
+  "stdin": "{\"id\": \"python-list\", \"steps\": 12}\nnot-a-json-line\n{\"id\": \"dsh-agent-loop-turn\"}\n",
+  "expectedOutput": "OK: python-list\nERROR at line 2: invalid JSON\nOK: dsh-agent-loop-turn",
+  "encouragement": "坏行拦下了!"
+}

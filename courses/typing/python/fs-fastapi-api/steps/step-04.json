@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "权限依赖:超级用户校验",
+  "concept": "鉴权 · 权限依赖",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/api/deps.py` 第 52–57 行（6 行）\n\n在「已登录用户」的基础上再包一层：`get_current_active_superuser` 校验 `is_superuser`，不满足直接抛 403。把权限做成依赖，路由只要声明它，就自动受保护。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "依赖可以依赖另一个依赖：`current_user: CurrentUser`。",
+  "targetCode": "def get_current_active_superuser(current_user: CurrentUser) -> User:\n    if not current_user.is_superuser:\n        raise HTTPException(\n            status_code=403, detail=\"The user doesn't have enough privileges\"\n        )\n    return current_user",
+  "encouragement": "权限做成依赖，路由自动受保护。"
+}

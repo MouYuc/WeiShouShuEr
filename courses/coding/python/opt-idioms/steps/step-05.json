@@ -1,0 +1,63 @@
+{
+  "type": "optimize",
+  "title": "统计重复文本中的元音个数",
+  "concept": "内置计数",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 06 惯用法与惰性**\n\n**需求：** 第一行一个整数 n（1 ≤ n ≤ 1000000），第二行一个只含英文字母的非空字符串 s（不超过 100 个字符）。程序先把 s 重复 n 次拼接成长文本 t，再统计 t 中元音字母（a、e、i、o、u，不区分大小写）的总个数并输出。基准中 n 很大，展开后的文本可达上千万字符。\n\n**现状：** AI 给出了下面的实现——功能正确，但在展开后的长文本上明显变慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "同是 O(L)，谁在控制循环、每次处理一个字符还是一整块内存？",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 11 行）",
+    "code": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\ns = data[1]\ntext = s * n\ncount = 0\nfor ch in text:\n    if ch.lower() in \"aeiou\":\n        count += 1\nprint(count)\n",
+    "referenceFix": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\ns = data[1]\ntext = s.lower() * n\nprint(sum(text.count(v) for v in \"aeiou\"))\n",
+    "cases": [
+      {
+        "stdin": "3\nAbcDe\n",
+        "expectedOutput": "6",
+        "note": "普通输入：AbcDe 有 2 个元音，重复 3 次"
+      },
+      {
+        "stdin": "5\nrhythm\n",
+        "expectedOutput": "0",
+        "note": "没有元音：答案 0"
+      },
+      {
+        "stdin": "2\naeiouAEIOU\n",
+        "expectedOutput": "20",
+        "note": "大小写元音各 5 个，重复 2 次"
+      },
+      {
+        "stdin": "1\nA\n",
+        "expectedOutput": "1",
+        "note": "单字符、单次重复的边界"
+      },
+      {
+        "stdin": "2\nHelloWorld\n",
+        "expectedOutput": "6",
+        "note": "混合大小写文本"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：设展开后文本长为 L，原版的时间主要花在哪里？",
+      "options": [
+        "逐字符的 Python 循环：每个字符都调用 lower() 并做成员判断",
+        "s * n 每重复一次就复制整段，总时间复杂度 O(n²)",
+        "int(data[0]) 解析大整数，时间复杂度 O(L²)",
+        "print(count) 输出十进制整数，时间复杂度 O(L²)"
+      ],
+      "answer": "逐字符的 Python 循环：每个字符都调用 lower() 并做成员判断"
+    },
+    "complexity": {
+      "timeBefore": "O(L) · 逐字符 Python 循环",
+      "timeAfter": "O(L) · C 级整串扫描"
+    },
+    "lesson": "原版和参考解都是 O(L)（L 为展开后文本长度），差距全在常数：原版每个字符都要进一次 Python 字节码循环，还要调用 `lower()` 生成临时字符串、再做一次成员判断，几十纳秒才处理一个字符；`str.lower()` 与 `str.count()` 是 C 实现，按块扫内存，每个字符只要一两纳秒，实测快十几倍。`sum(s.count(v) for v in \"aeiou\")` 只需把 5 个一元音的计数加起来。AI 常逐字符判断，是因为它把规则『是 a/e/i/o/u 之一』直译成循环，而且在小文本上完全无感。取舍：多个 count 会把文本扫描 5 遍，模式（元音）数量很少时很划算；如果模式有上百个，就该改成一次扫描加哈希判断，并且先做一次 `lower()` 归一化，避免对每个字符重复转换大小写。",
+    "explanation": "1) 先把 s 展开：原版 `s * n` 之后逐字符处理，每个字符都要 `ch.lower()`。\n2) 参考解先对短串做一次 `s.lower()` 再乘以 n，整段文本只归一化一次，也避免逐字符分配临时字符串。\n3) `text.count(v)` 在 C 层连续扫描内存，统计子串 v 出现的次数；这里 v 是单个字符，即该字母出现次数。\n4) `sum(...)` 把 5 个计数值相加，完成统计。",
+    "benchmark": {
+      "stdin": "500000 AbCdEfGhIjKlMnOpQrStUvWxYzQwRt\n",
+      "note": "n = 500000，|s| = 30，展开后约 1500 万字符"
+    }
+  },
+  "encouragement": "同是 O(L)，让 C 替你跑循环就是十几倍！"
+}

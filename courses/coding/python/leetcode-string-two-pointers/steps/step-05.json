@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "最长公共前缀",
+  "concept": "字符串",
+  "difficulty": "basic",
+  "instruction": "编写一个函数来查找字符串数组中的最长公共前缀。如果不存在公共前缀，返回空字符串（`\"\"`）。\n\n输入格式：一行包含若干个单词，用空格分隔。\n输出格式：最长公共前缀；没有公共前缀时输出空行。\n\n示例输入：\n```\nflower flow flight\n```\n示例输出：\n```\nfl\n```\n\n提示：以第一个单词为基准，逐列（第 `j` 个字符）检查后面的单词是否都有同样的字符。",
+  "hint": "力扣题号：14。校验关键词：`prefix`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    words = sys.stdin.readline().split()\n    if not words:\n        print(\"\")\n        return\n\n    prefix = words[0]\n    # TODO: 逐列检查所有单词的共同前缀\n    print(prefix)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    words = sys.stdin.readline().split()\n    if not words:\n        print(\"\")\n        return\n\n    prefix = words[0]\n    for i in range(1, len(words)):\n        j = 0\n        while j < len(prefix) and j < len(words[i]) and prefix[j] == words[i][j]:\n            j += 1\n        prefix = prefix[:j]\n        if not prefix:\n            break\n    print(prefix)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "fl",
+  "stdin": "flower flow flight\n",
+  "validation": {
+    "type": "contains",
+    "value": "prefix"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

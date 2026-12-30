@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "带花费的爬楼梯",
+  "concept": "状态转移",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 05 记忆化与动态规划**\n\n**需求：** 有 n 阶楼梯，第 i 阶（0 ≤ i < n）有一个非负花费 cost[i]。你可以从第 0 阶或第 1 阶开始（踏上该阶即付出该阶花费；下标 ≥ n 视为已经到达楼顶，无需再付费），每次向上爬 1 阶或 2 阶，求到达楼顶的最小总花费。\n\n输入：第一行整数 n（0 ≤ n ≤ 30），第二行 n 个非负整数（n = 0 时第二行可为空）。\n输出：一个整数，最小总花费（n = 0 或 n = 1 时可以直接一步到顶，答案为 0）。\n\n**现状：** AI 给出了下面的实现——功能正确，但楼梯稍多就非常慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，保持相同的输入输出格式，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "站在某一阶的最优花费，被上层多条路线反复重算",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 22 行）",
+    "code": "import sys\n\ndef min_cost(i, cost, n):\n    if i >= n:\n        return 0\n    take1 = cost[i] + min_cost(i + 1, cost, n)\n    take2 = cost[i] + min_cost(i + 2, cost, n)\n    return take1 if take1 < take2 else take2\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    cost = [int(x) for x in data[1:1 + n]]\n    if n == 0:\n        print(0)\n        return\n    a = min_cost(0, cost, n)\n    b = min_cost(1, cost, n)\n    print(a if a < b else b)\n\nmain()\n",
+    "referenceFix": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    cost = [int(x) for x in data[1:1 + n]]\n    if n == 0:\n        print(0)\n        return\n    prev2 = 0\n    prev1 = cost[0]\n    for i in range(1, n):\n        cur = cost[i] + (prev1 if prev1 < prev2 else prev2)\n        prev2, prev1 = prev1, cur\n    print(prev1 if prev1 < prev2 else prev2)\n\nmain()\n",
+    "cases": [
+      {
+        "stdin": "0\n\n",
+        "expectedOutput": "0",
+        "note": "边界：n = 0"
+      },
+      {
+        "stdin": "1\n5\n",
+        "expectedOutput": "0",
+        "note": "边界：n = 1，可直接跨到顶"
+      },
+      {
+        "stdin": "3\n10 15 20\n",
+        "expectedOutput": "15",
+        "note": "从第 1 阶直接跨两格到顶"
+      },
+      {
+        "stdin": "5\n1 100 1 100 1\n",
+        "expectedOutput": "3",
+        "note": "需要跳过昂贵台阶"
+      },
+      {
+        "stdin": "6\n4 2 7 1 9 3\n",
+        "expectedOutput": "6",
+        "note": "普通输入"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：原版对每个位置都分出「爬 1 阶 / 爬 2 阶」两条递归分支，时间复杂度是？",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(2^n)"
+      ],
+      "answer": "O(2^n)"
+    },
+    "complexity": {
+      "timeBefore": "O(2^n)",
+      "timeAfter": "O(n)",
+      "spaceBefore": "O(n)",
+      "spaceAfter": "O(1)"
+    },
+    "lesson": "从某一阶楼梯出发到达楼顶的最优花费，只取决于两个更小的子问题：踏上一阶或踏两阶之后的最优值。原版按定义递归，同一阶会被上层多条路线反复计算：从第 0 阶出发算过一遍第 2、3、4 阶，从第 1 阶出发时又全部重算——调用树是指数级 O(2^n)。\n\n状态转移：dp[i] = cost[i] + min(dp[i-1], dp[i-2])，其中 dp[i] 表示“站在第 i 阶并付出该阶花费后，到达楼顶的最小总花费”。因为 dp[i] 只依赖前两个状态，可以用两个变量滚动保存，时间 O(n)、额外空间 O(1)。\n\n为什么 AI 常写原版：递推式和递归定义几乎逐字对应，代码短、容易验证。\n\n取舍：这类“第 i 个状态只依赖前 k 个状态”的问题，滚动变量比整张表更省内存；但如果之后需要输出具体走法，就必须保留 dp 数组或前驱指针。注意边界语义：第 0 阶和第 1 阶都可以作为起点，所以 n = 1 时直接跨到楼顶，花费为 0。",
+    "explanation": "关键优化点：\n- `prev2 = 0` 可以看作“再往前一步就是楼顶”的虚拟状态 dp[-1]，用来处理从第 0 阶一步跨到顶的情况；\n- `prev1 = cost[0]` 是站在第 0 阶的花费；\n- 循环 i 从 1 到 n-1：`cur = cost[i] + min(prev1, prev2)`，即站在第 i 阶时，上一站只能是 i-1 或 i-2，取代价更小的那个；\n- 每轮 `prev2, prev1 = prev1, cur` 把状态向前滚动，只保留最近两个值；\n- 最终答案是 `min(prev1, prev2)`：最后一步可以从第 n-1 阶爬 1 阶到顶，也可以从第 n-2 阶直接跨 2 阶到顶；\n- 每个状态只计算一次，不再有任何重复子问题。",
+    "benchmark": {
+      "stdin": "30\n6 19 12 5 18 11 4 17 10 3 16 9 2 15 8 1 14 7 20 13 6 19 12 5 18 11 4 17 10 3\n",
+      "note": "规模：n = 30（原版展开约百万级调用），cost 取 1~20"
+    }
+  },
+  "encouragement": "把递归树折叠成两个滚动变量，这就是状态压缩！"
+}

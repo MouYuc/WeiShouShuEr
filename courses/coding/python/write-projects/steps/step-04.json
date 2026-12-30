@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "词频 Top-N 报表",
+  "concept": "正则提取 / 字典排序",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 统计一段英文文本中每个单词出现的次数，输出出现次数最多的前 N 个单词组成的排行榜。\n\n**输入格式：**\n- 第一行是一个整数 `N`（1 ≤ N ≤ 50），表示排行榜最多输出 `N` 个单词。\n- 第一行之后是若干行英文文本（可以为 0 行），一直读到输入结束。\n- 单词的定义：由连续 ASCII 英文字母（`A-Z` 或 `a-z`）组成的片段。数字、标点、空格、换行等其他所有字符都只是分隔符。\n- 统计时不区分大小写：`The`、`THE`、`the` 都算同一个单词，输出时统一写成小写 `the`。\n- 像 `don't` 这样的文本，撇号是分隔符，会被拆成 `don` 和 `t` 两个单词。\n\n**输出格式：**\n- 把不同单词按出现次数从高到低排序；次数相同的，按单词的小写 ASCII 字典序（即字母表顺序）升序排列。\n- 最多输出前 `N` 名；若不同单词总数不足 `N`，有多少输出多少。\n- 每行格式为：`<名次>. <单词> <次数>`，名次从 1 开始，例如 `1. the 5`；名次后是一个英文句点和一个空格，单词与次数之间一个空格。\n- 如果整段文本中一个单词都没有，则只输出一行 `NO WORDS`。\n\n**示例输入：**\n```\n3\nThe cat and the hat.\nThe cat sat on the mat; the cat!\n```\n\n**示例输出：**\n```\n1. the 5\n2. cat 3\n3. and 1\n```\n\n**注意/约束：**\n- 输出单词一律小写，原始文本中的大小写不影响计数。\n- 换行符也是分隔符，两行相邻的字母不会被拼成一个单词。\n- 次数并列时一定按单词字典序升序输出，保证结果唯一。\n- 只输出排行榜（或 `NO WORDS`），不要额外输出总词数、表头或空行。",
+  "hint": "提取连续字母转小写计数，按次数降序、单词升序排序取前 N 个。",
+  "starter": "",
+  "answer": "import re\nimport sys\n\ndata = sys.stdin.read().splitlines()\ntop_n = int(data[0].strip()) if data and data[0].strip() else 0\n\ntext = \"\\n\".join(data[1:])\ncounts = {}\nfor word in re.findall(r\"[A-Za-z]+\", text):\n    word = word.lower()\n    counts[word] = counts.get(word, 0) + 1\n\nif not counts or top_n <= 0:\n    print(\"NO WORDS\")\nelse:\n    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    for rank, (word, count) in enumerate(ranked[:top_n], 1):\n        print(f\"{rank}. {word} {count}\")\n",
+  "stdin": "3\nThe cat and the hat.\nThe cat sat on the mat; the cat!",
+  "expectedOutput": "1. the 5\n2. cat 3\n3. and 1",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "3\n",
+      "expectedOutput": "NO WORDS",
+      "note": "空语料"
+    },
+    {
+      "stdin": "2\n123 --- !!! ...",
+      "expectedOutput": "NO WORDS",
+      "note": "无字母文本"
+    },
+    {
+      "stdin": "5\nAlpha beta beta GAMMA gamma gamma",
+      "expectedOutput": "1. gamma 3\n2. beta 2\n3. alpha 1",
+      "note": "大小写合并"
+    },
+    {
+      "stdin": "4\nb a c a b c d",
+      "expectedOutput": "1. a 2\n2. b 2\n3. c 2\n4. d 1",
+      "note": "并列按字典序"
+    },
+    {
+      "stdin": "3\nDon't stop; can't stop. STOP!",
+      "expectedOutput": "1. stop 3\n2. t 2\n3. can 1",
+      "note": "撇号拆词与标点"
+    }
+  ],
+  "explanation": "**思路**：用 `re.findall(r\"[A-Za-z]+\", text)` 提取所有单词，逐个 `lower()` 后累加进字典。排序时用 `sorted(counts.items(), key=lambda item: (-item[1], item[0]))`：次数取负实现降序，次数相同时自然按单词升序。最后用 `enumerate(..., 1)` 输出前 `N` 名；字典为空时输出 `NO WORDS`。\n\n**边界**：只有 `N` 没有正文、正文里只有数字和符号，都要输出 `NO WORDS`；不同单词少于 `N` 时全部输出；并列次数用字典序打破；撇号、连字符、分号、句号都是分隔符，`don't` 拆成 `don` 和 `t`，所以 `t` 会出现两次。",
+  "encouragement": "把一篇文章浓缩成 Top-N 榜单，你已经会做真正的文本分析了！"
+}

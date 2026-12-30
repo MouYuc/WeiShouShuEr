@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "二分查找",
+  "concept": "二分模板",
+  "difficulty": "basic",
+  "instruction": "给定一个按**升序**排列的整数数组 `nums` 和一个目标值 `target`，请用二分查找返回 `target` 在数组中的下标，找不到返回 `-1`。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个升序整数，第三行是 `target`。\n输出格式：`target` 的下标；不存在则输出 `-1`。\n\n示例输入：\n```\n6\n-5 -2 0 3 7 9\n7\n```\n示例输出：\n```\n4\n```\n`nums[4] == 7`。\n\n提示：维护闭区间 `[left, right]`，每轮取 `mid = (left + right) // 2` 与 `target` 比较，一半一半地缩小范围，时间复杂度 O(log n)。",
+  "hint": "力扣题号：704。校验关键词：`mid`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n    target = int(lines[2])\n\n    # TODO: 用二分查找返回 target 的下标，找不到返回 -1\n    print(-1)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n    target = int(lines[2])\n\n    left, right = 0, n - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            print(mid)\n            return\n        elif nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    print(-1)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "4",
+  "stdin": "6\n-5 -2 0 3 7 9\n7\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "mid"
+    ]
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

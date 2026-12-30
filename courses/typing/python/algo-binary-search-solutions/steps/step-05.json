@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "153 寻找旋转数组最小值 · 与右端点比较",
+  "concept": "旋转数组",
+  "difficulty": "intermediate",
+  "instruction": "「旋转数组最小值」（力扣 153）：升序数组在某点被旋转，找最小值，要求 O(log n)。\n\n跟敲后自动运行示例：\n```\n输入：\n7\n4 5 6 7 0 1 2\n输出：\n0\n```\n\n**逐行解读：**\n- `nums = list(map(int, data[1:]))` — 输入没有 target，数组从下标 1 取到末尾\n- `lo, hi = 0, len(nums) - 1` — 闭区间\n- `if nums[mid] > nums[hi]` — mid 比右端点还大，说明 mid 在「左坡」，最小值必在 mid 右侧\n- `else: hi = mid` — mid 在右坡或就是最小值，收缩到 mid 本身\n- `while lo < hi` — 收缩到只剩一个元素，`nums[lo]` 即最小值",
+  "hint": "只跟 nums[hi] 比较，别跟 nums[0] 比。",
+  "targetCode": "import sys\n\ndata = sys.stdin.read().split()\nnums = list(map(int, data[1:]))\n\n# rotated array: compare mid with right end only\nlo, hi = 0, len(nums) - 1\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] > nums[hi]:\n        # mid on left slope: min is to the right\n        lo = mid + 1\n    else:\n        # mid on right slope: min at mid or left\n        hi = mid\nprint(nums[lo])",
+  "stdin": "7\n4 5 6 7 0 1 2\n",
+  "expectedOutput": "0",
+  "encouragement": "旋转数组的精髓进手指了！"
+}

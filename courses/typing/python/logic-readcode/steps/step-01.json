@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "列表索引:正数与负数",
+  "concept": "索引",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 05 读代码 · 预测输出** — 先预测输出 → 再跟敲 → 运行验证。这一课把学过的规则放进真实代码里,靠纸上运行得出结果。\n\n【正索引与负索引】nums 有 4 个元素。`nums[1]` 和 `nums[-1]` 分别是几?",
+  "hint": "索引从 0 开始;负数从末尾数,-1 是最后一个。",
+  "targetCode": "nums = [10, 20, 30, 40]\nprint(nums[1], nums[-1])",
+  "stdin": "",
+  "expectedOutput": "20 40",
+  "predict": {
+    "answer": "20 40",
+    "reveal": "**逐行解读:**\n- 索引从 **0** 开始:nums[0]=10, nums[1]=20\n- `nums[-1]` 从末尾数第一个 → 40\n- print 用空格分隔两个值\n\n**状态推演:** nums[1]=20, nums[-1]=40 → 打印 20 40"
+  },
+  "encouragement": "索引从 0 开始,-1 是最后一个!"
+}

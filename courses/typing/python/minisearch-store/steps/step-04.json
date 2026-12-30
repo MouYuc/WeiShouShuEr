@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "增量更新:新文档入索引",
+  "concept": "增量更新",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n已有索引**增量追加**新文档:新词插入、旧词 postings 合并——不用重建全索引。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "增量追加,旧 postings 合并新词插入。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\nloaded = json.loads('{\"quick\": [\"doc1\"], \"fox\": [\"doc1\"]}')\nindex = defaultdict(set, {w: set(v) for w, v in loaded.items()})\n\nnew_doc_id, new_body = 'doc2', 'the lazy fox'\nfor w in new_body.split():\n    index[w].add(new_doc_id)\n\nfor w in ('quick', 'lazy'):\n    print(f\"{w}: {sorted(index[w])}\")",
+  "stdin": "",
+  "expectedOutput": "quick: ['doc1']\nlazy: ['doc2']",
+  "encouragement": "增量更新无缝!"
+}

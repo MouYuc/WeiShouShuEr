@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "无重复字符的最长子串",
+  "concept": "滑动窗口",
+  "difficulty": "intermediate",
+  "instruction": "给定一个字符串 `s`，请你找出其中不含有重复字符的最长子串的长度。\n\n输入格式：一行字符串（不含空格）。\n输出格式：一个整数，表示最长不重复子串的长度。\n\n示例输入：\n```\nabcabcbb\n```\n示例输出：\n```\n3\n```\n最长子串是 `abc`，长度为 3。\n\n提示：滑动窗口。`left` 是窗口左边界，用字典记录每个字符「最近出现的下标」。遇到重复字符时，把 `left` 移到「上次出现位置 + 1」和当前 `left` 中较大的那个。窗口长度是 `i - left + 1`。",
+  "hint": "力扣题号：3。校验关键词：`left`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    s = sys.stdin.readline().strip()\n\n    last = {}\n    left = 0\n    best = 0\n    # TODO: 滑动窗口，遇到重复字符时移动左边界\n    print(best)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    s = sys.stdin.readline().strip()\n\n    last = {}\n    left = 0\n    best = 0\n    for i, ch in enumerate(s):\n        if ch in last and last[ch] >= left:\n            left = last[ch] + 1\n        last[ch] = i\n        best = max(best, i - left + 1)\n\n    print(best)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "3",
+  "stdin": "abcabcbb\n",
+  "validation": {
+    "type": "contains",
+    "value": "left"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

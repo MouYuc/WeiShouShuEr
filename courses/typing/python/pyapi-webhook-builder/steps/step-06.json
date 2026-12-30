@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "通知管道:一次跑通",
+  "concept": "通知管道",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**通知管道全流程**——事件去重 → payload 构造 → 签名 → 汇总,真实 Webhook 系统的浓缩版。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "去重、构造、签名、汇总,一气呵成。",
+  "targetCode": "import sys\nimport json\nimport hashlib\nimport hmac\n\nSECRET = b'webhook-secret-key'\nlines = sys.stdin.read().splitlines()\nseen = set()\nsigned = 0\n\nfor i in range(0, len(lines), 2):\n    event = lines[i]\n    actor, repo = lines[i + 1].split(',')\n    key = f\"{event}:{actor}\"\n    if key in seen:\n        print(f\"skip duplicate: {key}\")\n        continue\n    seen.add(key)\n    body = json.dumps({'event': event, 'actor': actor}, sort_keys=True)\n    sig = hmac.new(SECRET, body.encode('utf-8'), hashlib.sha256).hexdigest()\n    signed += 1\n    print(f\"{body} sig={sig[:12]}\")\n\nprint(f\"events processed: {signed}/{len(lines) // 2}\")",
+  "stdin": "push\nalice,repo1\ndeploy\nbob,repo2\n",
+  "expectedOutput": "{\"actor\": \"alice\", \"event\": \"push\"} sig=182d8fd5a4cc\n{\"actor\": \"bob\", \"event\": \"deploy\"} sig=9cc54d778224\nevents processed: 2/2",
+  "encouragement": "通知管道 v1.0!"
+}

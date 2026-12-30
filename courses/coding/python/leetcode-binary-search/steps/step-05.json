@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "寻找旋转排序数组中的最小值",
+  "concept": "旋转数组",
+  "difficulty": "intermediate",
+  "instruction": "已知一个长度为 `n` 的数组原本按升序排序，但在某个未知下标处被「旋转」了，例如 `[0,1,2,4,5,6,7]` 旋转后变成 `[4,5,6,7,0,1,2]`。请找出其中的**最小元素**，要求 O(log n)。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个互不相同的整数（旋转后的升序数组）。\n输出格式：数组中的最小值。\n\n示例输入：\n```\n7\n4 5 6 7 0 1 2\n```\n示例输出：\n```\n0\n```\n\n提示：把 `nums[mid]` 与 `nums[hi]` 比较——若 `nums[mid] > nums[hi]`，最小值一定在 `mid` 右侧（`lo = mid + 1`）；否则最小值在 `mid` 及其左侧（`hi = mid`）。区间收缩到只剩一个元素时就是答案。",
+  "hint": "力扣题号：153。校验关键词：`hi`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    # TODO: 二分找旋转数组里的最小值\n    print(nums[0])\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    lo, hi = 0, n - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] > nums[hi]:\n            lo = mid + 1\n        else:\n            hi = mid\n    print(nums[lo])\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0",
+  "stdin": "7\n4 5 6 7 0 1 2\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "hi"
+    ]
+  },
+  "encouragement": "旋转数组的精髓！"
+}

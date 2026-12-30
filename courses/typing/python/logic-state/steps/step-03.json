@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "同名再赋值 = 覆盖",
+  "concept": "覆盖与自增",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 01 变量与状态** — 跟手感课不同:每步都要求**先预测输出 → 再跟敲 → 运行验证**。猜对了,逻辑在线;猜错了,那个瞬间就是你的逻辑断点,答完后盯着「逐行解读」把它补上。\n\n【覆盖】同一个名字再次赋值,旧值会怎样?两次 print 分别打印什么?",
+  "hint": "score = score + 10:先算右边,再放回左边。",
+  "targetCode": "score = 60\nscore = score + 10\nprint(score)\nscore += 5\nprint(score)",
+  "stdin": "",
+  "expectedOutput": "70\n75",
+  "predict": {
+    "answer": "70\n75",
+    "reveal": "**逐行解读:**\n- `score = score + 10` — 读法:**先算右边**(60+10=70),**再放回左边**;左边旧值 60 在这一瞬间消失\n- `score += 5` — 上一行的缩写,同一个动作:右算左存\n- 程序没有记忆:变量里永远只有**最近一次放进去的值**\n\n**状态推演:** 60 → 70 → 75"
+  },
+  "encouragement": "旧值在覆盖瞬间消失!"
+}

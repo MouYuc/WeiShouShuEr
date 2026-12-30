@@ -1,0 +1,25 @@
+{
+  "id": "leetcode-dynamic-programming",
+  "title": "力扣·动态规划",
+  "description": "把大问题拆成小问题：爬楼梯、打家劫舍、最大子数组、零钱兑换、LIS 与最小路径",
+  "language": "java",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 6,
+  "concepts": [
+    "状态定义",
+    "转移方程",
+    "边界初始化",
+    "空间优化"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

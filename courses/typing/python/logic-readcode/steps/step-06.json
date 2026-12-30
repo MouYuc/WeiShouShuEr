@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "字典 get 与计数",
+  "concept": "dict 计数",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 05 读代码 · 预测输出** — 先预测输出 → 再跟敲 → 运行验证。这一课把学过的规则放进真实代码里,靠纸上运行得出结果。\n\n【字典计数】counts 一开始只有 'a'。两次 get 分别返回什么?最后打印什么?",
+  "hint": "get(key, 默认值):key 不存在时返回默认值 0。",
+  "targetCode": "counts = {'a': 2}\nprint(counts.get('a', 0), counts.get('b', 0))\ncounts['b'] = counts.get('b', 0) + 1\nprint(counts)",
+  "stdin": "",
+  "expectedOutput": "2 0\n{'a': 2, 'b': 1}",
+  "predict": {
+    "answer": "2 0\n{'a': 2, 'b': 1}",
+    "reveal": "**逐行解读:**\n- `get('a', 0)` → 'a' 存在 → 返回 2\n- `get('b', 0)` → 'b' 不存在 → 返回默认值 0(而不是报错)\n- `counts['b'] = 0 + 1` → 新增 'b': 1\n- 打印字典 → {'a': 2, 'b': 1}\n\n**状态推演:** {'a':2} → 'b' 不存在得 0 → 新增 'b':1 → {'a': 2, 'b': 1}"
+  },
+  "encouragement": "get 不存在就返回默认值!"
+}

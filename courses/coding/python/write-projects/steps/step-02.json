@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "CSV 清洗统计",
+  "concept": "CSV 解析 / 数据校验",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 清洗一份商品记录 CSV：跳过表头与空行，剔除坏行，并统计有效记录数、空行数、坏行数以及所有有效记录的金额合计。\n\n**输入格式：**\n- 输入是一段 CSV 文本，可能为空（没有任何行）。\n- 第一行永远视为表头（例如 `id,name,amount`），直接跳过，表头内容不做校验。\n- 表头之后每行是一条记录，字段之间用英文逗号 `,` 分隔，标准格式是 3 个字段：`id,name,amount`。\n- 判断每条记录前，先去掉整行首尾空白；再按逗号拆分，并把每个字段各自去掉首尾空白。\n- 一条记录有效，当且仅当同时满足：\n  - 恰好有 3 个字段；\n  - `id` 非空，且只由 ASCII 数字 `0-9` 组成（允许前导 0）；\n  - `name` 非空（可以包含内部空格）；\n  - `amount` 非空，且只由 ASCII 数字 `0-9` 组成（允许前导 0，不允许负号、正号、小数点）。\n- 去掉空白后为空的行称为空行；非空但不满足上述条件的行称为坏行。\n\n**输出格式：**\n- 固定输出 4 行，顺序与格式如下（冒号后恰好一个空格）：\n  - `valid: <有效记录数>`\n  - `empty: <空行数>`\n  - `bad: <坏行数>`\n  - `sum: <所有有效记录 amount 的整数之和>`（没有有效记录时为 0）\n\n**示例输入：**\n```\nid,name,amount\n1,apple,10\n2,,5\n\n3,banana,20\n4,orange,abc\n5, green tea ,15\n6,pear\n```\n\n**示例输出：**\n```\nvalid: 3\nempty: 1\nbad: 3\nsum: 45\n```\n\n**注意/约束：**\n- 只有第一行被当作表头；即使表头只有两列、带额外空格或看起来像数据，也不计入任何统计。\n- 空输入（0 行）和「只有表头」都要正常输出，四项全为 0。\n- 空行与坏行互不重叠：空行只计入 `empty`，坏行只计入 `bad`。\n- 字段数不是 3、空 `id`、空 `name`、空 `amount`、负号、小数、正号都属于坏行。\n- 只输出这 4 行，不要输出清洗后的数据。",
+  "hint": "逐行拆分三列，先判空行再校验字段数量与数字格式。",
+  "starter": "",
+  "answer": "import sys\n\nlines = sys.stdin.read().splitlines()\n\nvalid = 0\nempty = 0\nbad = 0\ntotal = 0\n\nfor raw in lines[1:]:\n    row = raw.strip()\n    if not row:\n        empty += 1\n        continue\n    parts = [field.strip() for field in row.split(\",\")]\n    if len(parts) != 3:\n        bad += 1\n        continue\n    rid, name, amount = parts\n    if not (rid.isascii() and rid.isdigit()):\n        bad += 1\n        continue\n    if not name:\n        bad += 1\n        continue\n    if not (amount.isascii() and amount.isdigit()):\n        bad += 1\n        continue\n    valid += 1\n    total += int(amount)\n\nprint(f\"valid: {valid}\")\nprint(f\"empty: {empty}\")\nprint(f\"bad: {bad}\")\nprint(f\"sum: {total}\")\n",
+  "stdin": "id,name,amount\n1,apple,10\n2,,5\n\n3,banana,20\n4,orange,abc\n5, green tea ,15\n6,pear",
+  "expectedOutput": "valid: 3\nempty: 1\nbad: 3\nsum: 45",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "id,name,amount\n",
+      "expectedOutput": "valid: 0\nempty: 0\nbad: 0\nsum: 0",
+      "note": "仅表头"
+    },
+    {
+      "stdin": "",
+      "expectedOutput": "valid: 0\nempty: 0\nbad: 0\nsum: 0",
+      "note": "空输入"
+    },
+    {
+      "stdin": "id, name, amount\n   \n1,tea,5\n\n2,cake,12\n  \n3,pie,8",
+      "expectedOutput": "valid: 3\nempty: 3\nbad: 0\nsum: 25",
+      "note": "空白行与表头空格"
+    },
+    {
+      "stdin": "id,name,amount\n1,book,25\n2,pen,-3\n3,bag,7.5\n4,cup,8\n5,note\n,ghost,10\n6,zero,0",
+      "expectedOutput": "valid: 3\nempty: 0\nbad: 4\nsum: 33",
+      "note": "负号小数与空id"
+    },
+    {
+      "stdin": "id,name,amount\n007,candy,03\n8,,4\n9,juice,6\n010, milk ,004\n11, cheese ,x\n12, iced tea ,10",
+      "expectedOutput": "valid: 4\nempty: 0\nbad: 2\nsum: 23",
+      "note": "前导零与名称空格"
+    }
+  ],
+  "explanation": "**思路**：`splitlines()` 后从第二行开始遍历（`lines[1:]`）。每行先 `strip()`：空串计入 `empty` 并跳过；否则按逗号拆分并对每个字段 `strip()`，字段数不是 3 就计入 `bad`。接着依次检查 `id` 是纯 ASCII 数字、`name` 非空、`amount` 是纯 ASCII 数字，全部满足才 `valid += 1` 并累加 `int(amount)`，否则 `bad += 1`。\n\n**边界**：空输入时 `lines[1:]` 为空，四项都是 0；只有表头同理；字段两侧的空格要先去掉再校验（如 `5, green tea , 15` 是有效的）；`-3`、`7.5`、`+5`、空 `id`、只有两个字段的行都算坏行；`isdigit()` 对全角数字也会返回真，配合 `isascii()` 判断更稳妥。",
+  "encouragement": "数据清洗是数据工程的第一道关，你已经能自己把关了！"
+}

@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "综合：Top-K 高频词",
+  "concept": "词频统计 / Top-K 与并列排序",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 给定 `n` 个英文单词和一个整数 `k`，统计每个不同单词出现的次数，选出出现次数最多的前 `k` 个不同单词（Top-K）。排序规则：出现次数多的排前面；次数相同时，单词字典序小的排前面。\n\n**输入格式：** 第一行是两个整数 `n` 和 `k`（`1 <= n <= 100000`，`1 <= k <= 100000`）；第二行是 `n` 个小写英文单词，用单个空格分隔，每个单词长度 `1 <= len <= 20`，只包含 `a`-`z`。同一个单词可以出现多次。\n\n**输出格式：** 第一行输出一个整数 `t`，表示实际输出的不同单词个数，`t = min(k, 不同单词总数)`；接下来 `t` 行，每行输出 `单词 次数`（恰好一个空格），按上述规则排序。\n\n**示例输入：**\n```\n7 3\nred blue red green blue red yellow\n```\n\n**示例输出：**\n```\n3\nred 3\nblue 2\ngreen 1\n```\n\n**注意/约束：**\n- 统计的是不同单词，同一个单词无论出现多少次只占一个名次。\n- 并列时按单词字典序升序，不是按输入中首次出现的顺序。例如 `green` 和 `yellow` 都出现 1 次时，`green` 排在前面。\n- 如果不同单词的总数少于 `k`，就把所有不同单词都输出，第一行的 `t` 等于不同单词总数。\n- 单词只含小写字母，输出全部为 ASCII，行尾不要有空格。",
+  "hint": "先统计词频，再按 (-次数, 单词) 排序后取前 k 个",
+  "starter": "",
+  "answer": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nk = int(data[1])\nwords = data[2:2 + n]\n\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n\nranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\ntop = ranked[:k]\n\nlines = [str(len(top))]\nfor word, cnt in top:\n    lines.append(f\"{word} {cnt}\")\n\nsys.stdout.write(\"\\n\".join(lines) + \"\\n\")\n",
+  "stdin": "7 3\nred blue red green blue red yellow\n",
+  "expectedOutput": "3\nred 3\nblue 2\ngreen 1",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "4 5\nb a b a\n",
+      "expectedOutput": "2\na 2\nb 2",
+      "note": "k大于不同词数"
+    },
+    {
+      "stdin": "5 3\ndelta alpha charlie bravo echo\n",
+      "expectedOutput": "3\nalpha 1\nbravo 1\ncharlie 1",
+      "note": "全部并列取字典序小"
+    },
+    {
+      "stdin": "6 1\nzoo apple zoo apple apple zoo\n",
+      "expectedOutput": "1\napple 3",
+      "note": "k=1并列取小"
+    },
+    {
+      "stdin": "9 4\nc b a c b c d d a\n",
+      "expectedOutput": "4\nc 3\na 2\nb 2\nd 2",
+      "note": "多档并列取全"
+    },
+    {
+      "stdin": "10 2\ncat dog cat bird cat bird fish fish cat bird\n",
+      "expectedOutput": "2\ncat 4\nbird 3",
+      "note": "Top-K截断"
+    }
+  ],
+  "explanation": "**思路**：先用字典统计每个不同单词的次数，再按 `(-次数, 单词)` 排序，取前 `k` 个；先输出实际数量 `min(k, 不同单词数)`，再逐行输出单词与次数。\n\n**边界**：`k` 大于不同单词数时只输出全部不同单词；并列时按字典序而不是首次出现顺序；`k = 1` 且出现并列时同样取字典序小者。",
+  "encouragement": "能独立写出 Top-K，你已经具备小项目的数据处理能力！"
+}

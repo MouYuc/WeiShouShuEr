@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "search 命令:打分输出",
+  "concept": "search 命令",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`search fox`:倒排取 postings → TF-IDF 打分 → 降序输出——搜索引擎的主路径全走一遍。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "postings → 打分 → 排序,主路径三连。",
+  "targetCode": "import sys\nimport math\nfrom collections import Counter\n\nindex = {'quick': ['doc1', 'doc3'], 'fox': ['doc1', 'doc3'], 'lazy': ['doc2', 'doc3']}\ndocs = {'doc1': 'the quick brown fox', 'doc2': 'the lazy dog', 'doc3': 'quick fox jumps over the lazy dog'}\nN = len(docs)\n\nfor line in sys.stdin.read().splitlines():\n    cmd, _, query = line.partition(' ')\n    if cmd != 'search':\n        continue\n    postings = index.get(query, [])\n    scores = []\n    for doc_id in postings:\n        toks = docs[doc_id].split()\n        tf = Counter(toks)[query] / len(toks)\n        scores.append((doc_id, tf * math.log(N / len(postings))))\n    for doc_id, s in sorted(scores, key=lambda t: -t[1]):\n        print(f\"{doc_id}: {s:.3f}\")",
+  "stdin": "search fox\n",
+  "expectedOutput": "doc1: 0.101\ndoc3: 0.058",
+  "encouragement": "主路径三连通!"
+}

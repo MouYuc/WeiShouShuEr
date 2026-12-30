@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "150 逆波兰表达式求值 · 栈",
+  "concept": "表达式求值",
+  "difficulty": "intermediate",
+  "instruction": "逆波兰表达式求值（力扣 150）：后缀表达式求值，运算符紧跟两个操作数。\n\n跟敲后自动运行示例：\n```\n输入：\n2 1 + 3 *\n输出：\n9\n```\n`(2 + 1) * 3 = 9`。\n\n**逐行解读：**\n- `if tok in '+-*/'` — 字符串 in：tok 是运算符吗（单字符 in 字符串）\n- `b = stack.pop(); a = stack.pop()` — **顺序关键**：后弹的是左操作数 a\n- `stack.append(int(a / b))` — 除法用 `int(a / b)` 向零截断（`//` 是向下取整，负数会错）\n- `stack.append(int(tok))` — 数字直接转 int 入栈\n- 栈把「人脑递归解析」变成「顺序处理」——编译器、虚拟机都这么做。",
+  "hint": "先弹 b 后弹 a，除法 int(a / b) 截断向零。",
+  "targetCode": "import sys\n\ntokens = sys.stdin.read().split()\n\n# postfix: push numbers, pop two on operator\nstack = []\nfor tok in tokens:\n    if tok in '+-*/':\n        # order: first pop is the right operand\n        b = stack.pop()\n        a = stack.pop()\n        if tok == '+':\n            stack.append(a + b)\n        elif tok == '-':\n            stack.append(a - b)\n        elif tok == '*':\n            stack.append(a * b)\n        else:\n            stack.append(int(a / b))  # truncate toward zero\n    else:\n        stack.append(int(tok))\nprint(stack[-1])",
+  "stdin": "2 1 + 3 *\n",
+  "expectedOutput": "9",
+  "encouragement": "后缀表达式的手感到手！"
+}

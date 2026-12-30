@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "存储统计:存了多少",
+  "concept": "存储统计",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n持久化收官:**存储统计**——词条数、postings 总数、平均长度,存盘前后心里有数。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "词条数 + postings 总数,存盘统计。",
+  "targetCode": "import sys\nimport json\n\nindex = {'quick': ['doc1', 'doc3'], 'fox': ['doc1', 'doc3'], 'lazy': ['doc3']}\n\npostings_total = sum(len(v) for v in index.values())\nprint(f\"terms: {len(index)}, postings: {postings_total}, avg: {postings_total / len(index):.1f}\")",
+  "stdin": "",
+  "expectedOutput": "terms: 3, postings: 5, avg: 1.7",
+  "encouragement": "阶段 5 收官!"
+}

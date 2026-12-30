@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "155 最小栈 · 辅助栈设计",
+  "concept": "辅助栈",
+  "difficulty": "intermediate",
+  "instruction": "「最小栈」（力扣 155）：push/pop/top 之外还要 O(1) 取 min。\n\n跟敲后自动运行示例：\n```\n输入：\npush -2\npush 0\npush -3\nmin\ntop\npop\nmin\n输出：\n-3\n-3\n-2\n```\n\n**逐行解读：**\n- `stack, min_stack = [], []` — 一个列表字面量同时建两个栈\n- `op, *args = cmd.split()` — **星号解包**：第一个词给 op，剩下的收进 args 列表\n- `min_stack.append(x if not min_stack else min(x, min_stack[-1]))` — 同步压入「截至当前的最小值」：辅助栈空就压 x，否则取 x 与栈顶较小者\n- `pop` 时两个栈一起弹；`min` 直接读辅助栈顶\n- 每次操作 O(1)——用空间换时间的设计模板。",
+  "hint": "三目压栈那行是灵魂：x if not min_stack else min(x, min_stack[-1])。",
+  "targetCode": "import sys\n\nstack, min_stack = [], []\nfor cmd in sys.stdin.read().splitlines():\n    op, *args = cmd.split()\n    if op == 'push':\n        x = int(args[0])\n        stack.append(x)\n        # push current min along the way\n        min_stack.append(x if not min_stack else min(x, min_stack[-1]))\n    elif op == 'pop':\n        stack.pop()\n        min_stack.pop()\n    elif op == 'top':\n        print(stack[-1])\n    elif op == 'min':\n        print(min_stack[-1])",
+  "stdin": "push -2\npush 0\npush -3\nmin\ntop\npop\nmin\n",
+  "expectedOutput": "-3\n-3\n-2",
+  "encouragement": "辅助栈设计一遍过！"
+}

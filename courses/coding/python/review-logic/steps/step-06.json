@@ -1,0 +1,58 @@
+{
+  "type": "review",
+  "title": "并列时取谁：max 的默认规则",
+  "concept": "逻辑错误 · 并列与排序键",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一行单词（空格分隔），输出出现次数最多的词；若并列，输出字典序最小的那个。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "输入 `b a b a` 时 b 和 a 都是 2 次。`max` 并列时会选谁？需求要的是谁？",
+  "review": {
+    "source": "AI 助手生成 · 8 行",
+    "code": "import sys\n\nwords = sys.stdin.read().split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nbest = max(counts, key=counts.get)\nprint(best)",
+    "verdict": "revise",
+    "defectLines": [
+      7
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "类型陷阱",
+      "安全漏洞",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nwords = sys.stdin.read().split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nbest = max(counts, key=counts.get)\nprint(best)",
+    "referenceFix": "import sys\n\nwords = sys.stdin.read().split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nbest = min(counts, key=lambda w: (-counts[w], w))\nprint(best)",
+    "cases": [
+      {
+        "stdin": "a b a\n",
+        "expectedOutput": "a",
+        "note": "a 出现两次"
+      },
+      {
+        "stdin": "b a b a\n",
+        "expectedOutput": "a",
+        "note": "并列取字典序最小"
+      },
+      {
+        "stdin": "x y y x z\n",
+        "expectedOutput": "x",
+        "note": "并列取字典序最小"
+      },
+      {
+        "stdin": "cat dog\n",
+        "expectedOutput": "cat",
+        "note": "全部并列"
+      }
+    ],
+    "repro": {
+      "stdin": "b a b a\n",
+      "expectedOutput": "a",
+      "note": "并列时取字典序最小"
+    },
+    "lesson": "`max`/`min` 遇到并列时只返回最先遇到的那个。需求里出现『并列怎么办』时，必须把规则显式写进排序键：`(-次数, 词)`。",
+    "explanation": "b a b a 中 b 和 a 各 2 次，max 返回先出现的 b。改成按 `(-counts[w], w)` 取最小：次数多的在前，并列时字典序小的在前。"
+  },
+  "encouragement": "审查到位!"
+}

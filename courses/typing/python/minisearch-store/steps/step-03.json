@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "版本头:元数据先行",
+  "concept": "元数据",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n存盘文件带**版本头**:格式版本、文档数、时间——升级格式的安全网。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "版本头是格式升级的安全网。",
+  "targetCode": "import sys\nimport json\n\nmeta = {'version': 1, 'doc_count': 2, 'format': 'minisearch-index'}\nindex = {'quick': ['doc1'], 'fox': ['doc1', 'doc2']}\n\nprint(json.dumps({'meta': meta, 'index': index}, indent=1))",
+  "stdin": "",
+  "expectedOutput": "{\n \"meta\": {\n  \"version\": 1,\n  \"doc_count\": 2,\n  \"format\": \"minisearch-index\"\n },\n \"index\": {\n  \"quick\": [\n   \"doc1\"\n  ],\n  \"fox\": [\n   \"doc1\",\n   \"doc2\"\n  ]\n }\n}",
+  "encouragement": "元数据先行!"
+}

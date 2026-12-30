@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "batch.ts:模块契约与并发上限",
+  "concept": "模块契约",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/tools/src/batch.ts` 第 1–17 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n工具批处理的模块头:所有 import 都是 type-only(零运行时开销),唯一一个**值导出**就是并发上限 `DEFAULT_MAX_PARALLEL_TOOL_CALLS = 10`——批次未显式声明时的默认并发。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "工具批处理的模块头:所有 import 都是 type-only(零运行时开销),唯一一个**值导出**就是并发上限 `",
+  "targetCode": "/**\n * Schedules one assistant step's tool calls. Exclusive calls form barriers;\n * parallel calls use a bounded rolling pool and are reclassified before start.\n * Dispatch may overlap, while policy, results, and result context remain\n * model-ordered. Abort or an internal scheduler failure stops replenishment\n * and drains started calls.\n *\n * Abort records synthetic error results for skipped calls so replay stays\n * valid. A terminal scheduler failure rejects after draining; the owning step\n * records conservative recovery results before closing.\n * @module dsh-tools/batch\n */\n\nimport { ToolBatchExecutionError } from './registry.ts'\nimport { TOOL_ABORTED_BEFORE_DISPATCH } from './contracts.ts'\nimport type { ToolBatchInput, ToolBatchResult, ToolCallResult } from './registry.ts'\nimport { createToolResultMessage, type ToolCallBlock } from '@deepseek-ai/dsh-llm'",
+  "encouragement": "真实仓库的手感,拿下!"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pyapp-expense-tracker",
+  "title": "记账小工具",
+  "description": "真实小工具 ⑫:记账工具——消费解析、类目汇总、占比、预算预警与月度报表",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "应用小项目",
+  "groupIndex": 2,
+  "concepts": [
+    "消费解析",
+    "类目汇总",
+    "预算预警",
+    "月度报表"
+  ],
+  "estimatedMinutes": 22,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合:词频统计",
+  "concept": "词频",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【综合】统计 'to be or not to be' 里每个词出现几次。最后打印的两个数是什么?",
+  "hint": "先用 dict 累计,再按键取值。",
+  "targetCode": "text = 'to be or not to be'\ncounts = {}\nfor w in text.split():\n    counts[w] = counts.get(w, 0) + 1\nprint(counts['to'], counts['be'])",
+  "stdin": "",
+  "expectedOutput": "2 2",
+  "predict": {
+    "answer": "2 2",
+    "reveal": "**逐行解读:**\n- text.split() → ['to', 'be', 'or', 'not', 'to', 'be']\n- 逐个累计:to=1, be=1, or=1, not=1, to=2, be=2\n- counts['to']=2, counts['be']=2 → 打印 2 2\n\n**状态推演:** to:1→2, be:1→2, or:1, not:1 → 打印 2 2"
+  },
+  "encouragement": "词频统计:split + dict 累计!"
+}

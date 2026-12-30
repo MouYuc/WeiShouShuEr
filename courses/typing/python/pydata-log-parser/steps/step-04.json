@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "ERROR 定位:整行提取",
+  "concept": "错误定位",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n排障场景:**把 ERROR 行全部拎出来**——带时间戳原样输出,方便贴给同事。\n\n要点:条件过滤 + 原样输出(日志行本身就是最好的上下文);统计 ERROR 总数收尾。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "原样输出 ERROR 行,时间戳就是上下文。",
+  "targetCode": "import sys\n\nerrors = [line for line in sys.stdin.read().splitlines() if ' ERROR ' in line]\n\nfor e in errors:\n    print(e)\nprint(f\"total errors: {len(errors)}\")",
+  "stdin": "2026-12-12 09:00:01 INFO user=alice action=login\n2026-12-12 09:05:14 WARN user=bob action=upload\n2026-12-12 09:12:33 ERROR user=alice action=query\n2026-12-12 10:20:00 INFO user=carol action=login\n",
+  "expectedOutput": "2026-12-12 09:12:33 ERROR user=alice action=query\ntotal errors: 1",
+  "encouragement": "排障第一步!"
+}

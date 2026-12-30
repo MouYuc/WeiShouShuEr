@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "回文链表",
+  "concept": "快慢指针",
+  "difficulty": "intermediate",
+  "instruction": "给你一个单链表的头节点 `head`，请你判断该链表是否为回文链表。\n\n输入格式：第一行 `n`，第二行 `n` 个节点值。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\n4\n1 2 2 1\n```\n示例输出：\n```\ntrue\n```\n\n提示：先用快慢指针找到中间结点，把后半段反转，再和前半段逐个比较。`slow` 指针用来定位中间位置。",
+  "hint": "力扣题号：234。校验关键词：`dummy`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    static class ListNode {\n        int val;\n        ListNode next;\n        ListNode(int val) { this.val = val; }\n    }\n\n    static ListNode build(int[] values) {\n        ListNode head = null;\n        for (int i = values.length - 1; i >= 0; i--) {\n            ListNode node = new ListNode(values[i]);\n            node.next = head;\n            head = node;\n        }\n        return head;\n    }\n\n    static boolean isPalindrome(ListNode head) {\n        // TODO: 快慢指针找中点，反转后半段，再逐位比较\n        return false;\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        int[] values = n > 0 ? parseInts(br.readLine().trim()) : new int[0];\n        System.out.println(isPalindrome(build(values)));\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    static class ListNode {\n        int val;\n        ListNode next;\n        ListNode(int val) { this.val = val; }\n    }\n\n    static ListNode build(int[] values) {\n        ListNode head = null;\n        for (int i = values.length - 1; i >= 0; i--) {\n            ListNode node = new ListNode(values[i]);\n            node.next = head;\n            head = node;\n        }\n        return head;\n    }\n\n    static boolean isPalindrome(ListNode head) {\n        ListNode slow = head;\n        ListNode fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n\n        ListNode dummy = null;\n        while (slow != null) {\n            ListNode nxt = slow.next;\n            slow.next = dummy;\n            dummy = slow;\n            slow = nxt;\n        }\n\n        ListNode left = head;\n        ListNode right = dummy;\n        while (right != null) {\n            if (left.val != right.val) return false;\n            left = left.next;\n            right = right.next;\n        }\n        return true;\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        int[] values = n > 0 ? parseInts(br.readLine().trim()) : new int[0];\n        System.out.println(isPalindrome(build(values)));\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "expectedOutput": "true",
+  "stdin": "4\n1 2 2 1\n",
+  "validation": {
+    "type": "contains",
+    "value": "dummy"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

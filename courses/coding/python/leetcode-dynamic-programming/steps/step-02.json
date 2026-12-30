@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "打家劫舍",
+  "concept": "不偷相邻",
+  "difficulty": "basic",
+  "instruction": "你是一个小偷，沿街有一排房屋，每间房里有一定现金 `money[i]`。**相邻两间房不能同时偷**（会触发警报）。求一晚上能偷到的最高金额。\n\n输入格式：第一行是房屋数 `n`；第二行是 `n` 个非负整数。\n输出格式：能偷到的最高金额。\n\n示例输入：\n```\n5\n2 7 9 3 1\n```\n示例输出：\n```\n12\n```\n偷第 1、3、5 间：`2 + 9 + 1 = 12`。\n\n提示：`dp[i]` 表示考虑前 `i+1` 间房能偷到的最高金额。对每间房只有两种选择：不偷它（`dp[i-1]`），或偷它（`dp[i-2] + money[i]`），取较大者。",
+  "hint": "力扣题号：198。校验关键词：`dp`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    money = list(map(int, lines[1].split()))\n\n    # TODO: dp[i] = 考虑前 i+1 间房能偷到的最高金额\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    money = list(map(int, lines[1].split()))\n\n    if n == 1:\n        print(money[0])\n        return\n    dp = [0] * n\n    dp[0] = money[0]\n    dp[1] = max(money[0], money[1])\n    for i in range(2, n):\n        dp[i] = max(dp[i - 1], dp[i - 2] + money[i])\n    print(dp[n - 1])\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "12",
+  "stdin": "5\n2 7 9 3 1\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "dp"
+    ]
+  },
+  "encouragement": "偷或不偷，想清楚！"
+}

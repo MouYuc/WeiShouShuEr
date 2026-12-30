@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "参数按位置一一对应",
+  "concept": "位置参数",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【位置参数】两次调用 sub 的实参顺序不同,结果分别是什么?",
+  "hint": "第一个实参进 a,第二个进 b。",
+  "targetCode": "def sub(a, b):\n    return a - b\n\nprint(sub(10, 3))\nprint(sub(3, 10))",
+  "stdin": "",
+  "expectedOutput": "7\n-7",
+  "predict": {
+    "answer": "7\n-7",
+    "reveal": "**逐行解读:**\n- `sub(10, 3)`:a=10, b=3 → 10 - 3 = 7\n- `sub(3, 10)`:a=3, b=10 → 3 - 10 = -7\n- 位置参数**按顺序**赋值,顺序换了结果就可能变\n\n**状态推演:** (10,3) → 7;(3,10) → -7"
+  },
+  "encouragement": "位置参数,按顺序对号入座!"
+}

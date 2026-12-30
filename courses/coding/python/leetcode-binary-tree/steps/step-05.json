@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "二叉树的最小深度",
+  "concept": "叶子边界",
+  "difficulty": "intermediate",
+  "instruction": "给你一棵二叉树的层序数组（`-1` 表示空节点），求**最小深度**——从根节点到**最近叶子节点**的最短路径上的节点数。注意：叶子节点是没有左右子节点的节点；只有左孩子或只有右孩子的节点**不是**叶子，要沿它继续往下走。\n\n输入格式：第一行是数组元素个数 `n`，第二行是 `n` 个整数（层序数组，`-1` 表示空）。\n输出格式：最小深度。\n\n示例输入：\n```\n7\n3 9 20 -1 -1 15 7\n```\n示例输出：\n```\n2\n```\n节点 `9` 是叶子且在第 2 层，虽然另一侧 `20` 还有孩子。\n\n提示：空节点深度 0；若某节点没有左孩子，最小深度 = 右子树最小深度 + 1（反之亦然）；两个孩子都有时取 `min` 再加 1。这是本题唯一的陷阱，别把只有一个孩子的节点当叶子。",
+  "hint": "力扣题号：111。校验关键词：`root.left`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n\n    # TODO: 注意：单孩子节点不是叶子，最小深度的递归写法\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef min_depth(root):\n    if not root:\n        return 0\n    if not root.left:\n        return min_depth(root.right) + 1\n    if not root.right:\n        return min_depth(root.left) + 1\n    return min(min_depth(root.left), min_depth(root.right)) + 1\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n    print(min_depth(root))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "2",
+  "stdin": "7\n3 9 20 -1 -1 15 7\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "root.left"
+    ]
+  },
+  "encouragement": "叶子的定义是陷阱！"
+}

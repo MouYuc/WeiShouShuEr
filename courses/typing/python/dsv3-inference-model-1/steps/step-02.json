@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "ModelArgs:模型超参",
+  "concept": "超参定义",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 19–42 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\ndataclass 定义全部超参:max_batch_size、max_seq_len、dtype、vocab_size、dim…… 看一遍就知道 V3 的体型怎么配。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "读模型先读它的 Args。",
+  "targetCode": "@dataclass\nclass ModelArgs:\n    \"\"\"\n    Data class for defining model arguments and hyperparameters.\n\n    Attributes:\n        max_batch_size (int): Maximum batch size.\n        max_seq_len (int): Maximum sequence length.\n        dtype (Literal[\"bf16\", \"fp8\"]): Data type for computations.\n        scale_fmt (Optional[str]): Format for quantization scale.\n        vocab_size (int): Vocabulary size.\n        dim (int): Model dimension.\n        inter_dim (int): Intermediate dimension for MLP layers.\n        moe_inter_dim (int): Intermediate dimension for MoE layers.\n        n_layers (int): Number of transformer layers.\n        n_dense_layers (int): Number of dense layers in the model.\n        n_heads (int): Number of attention heads.\n        n_routed_experts (int): Number of routed experts for MoE layers.\n        n_shared_experts (int): Number of shared experts for MoE layers.\n        n_activated_experts (int): Number of activated experts in MoE layers.\n        n_expert_groups (int): Number of expert groups.\n        n_limited_groups (int): Number of limited groups for MoE routing.\n        score_func (Literal[\"softmax\", \"sigmoid\"]): Scoring function for MoE routing.\n        route_scale (float): Scaling factor for routing scores.",
+  "encouragement": "真实仓库的手感,拿下!"
+}

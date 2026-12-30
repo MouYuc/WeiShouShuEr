@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "在排序数组中查找元素的第一个和最后一个位置",
+  "concept": "上下界二分",
+  "difficulty": "intermediate",
+  "instruction": "给你一个**非递减**的整数数组 `nums` 和目标值 `target`，返回 `target` 在数组中出现的**第一个**和**最后一个**位置；如果不存在，输出 `-1 -1`。要求 O(log n)。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个非递减整数，第三行是 `target`。\n输出格式：两个下标，用空格分隔；不存在输出 `-1 -1`。\n\n示例输入：\n```\n8\n1 2 3 4 4 4 5 6\n4\n```\n示例输出：\n```\n3 5\n```\n\n提示：写两个二分——`lower_bound` 找第一个 `>= target` 的位置，`upper_bound` 找第一个 `> target` 的位置；`last = upper_bound - 1`。当 `first > last` 说明 `target` 不存在。",
+  "hint": "力扣题号：34。校验关键词：`first`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef lower_bound(nums, target):\n    # TODO: 第一个 >= target 的下标\n    return 0\n\n\ndef upper_bound(nums, target):\n    # TODO: 第一个 > target 的下标\n    return 0\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n    target = int(lines[2])\n\n    first = lower_bound(nums, target)\n    last = upper_bound(nums, target) - 1\n    if first <= last:\n        print(first, last)\n    else:\n        print(-1, -1)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef lower_bound(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\ndef upper_bound(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] <= target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n    target = int(lines[2])\n\n    first = lower_bound(nums, target)\n    last = upper_bound(nums, target) - 1\n    if first <= last:\n        print(first, last)\n    else:\n        print(-1, -1)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "3 5",
+  "stdin": "8\n1 2 3 4 4 4 5 6\n4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "first"
+    ]
+  },
+  "encouragement": "双二分一次写对！"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "leetcode-binary-search",
+  "title": "力扣·二分查找",
+  "description": "有序世界里一击命中：二分模板、边界处理、旋转数组与二维搜索",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 1,
+  "concepts": [
+    "二分模板",
+    "边界处理",
+    "旋转数组",
+    "二维搜索"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

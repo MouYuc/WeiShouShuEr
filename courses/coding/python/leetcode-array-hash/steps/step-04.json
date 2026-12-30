@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "有序数组的平方",
+  "concept": "双指针",
+  "difficulty": "intermediate",
+  "instruction": "给你一个按「非递减顺序」排序的整数数组 `nums`，返回每个数字的平方组成的新数组，要求新数组同样按非递减顺序排序。\n\n输入格式：第一行是 `n`，第二行是 `n` 个升序整数（可能含负数）。\n输出格式：`n` 个平方值，按升序用空格分隔。\n\n示例输入：\n```\n5\n-4 -1 0 3 10\n```\n示例输出：\n```\n0 1 9 16 100\n```\n\n提示：平方后最大的值一定来自两端（最左的负数或最右的正数）。用左右两个指针从两端往中间走，把较大的平方从结果数组末尾往前填。",
+  "hint": "力扣题号：977。校验关键词：`left`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    nums = list(map(int, lines[1].split()))\n\n    # TODO: 左右双指针，从两端向中间填平方值\n    left, right, pos = 0, n - 1, n - 1\n    res = [0] * n\n    print(\" \".join(map(str, res)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    nums = list(map(int, lines[1].split()))\n\n    res = [0] * n\n    left, right, pos = 0, n - 1, n - 1\n    while left <= right:\n        if nums[left] * nums[left] > nums[right] * nums[right]:\n            res[pos] = nums[left] * nums[left]\n            left += 1\n        else:\n            res[pos] = nums[right] * nums[right]\n            right -= 1\n        pos -= 1\n    print(\" \".join(map(str, res)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0 1 9 16 100",
+  "stdin": "5\n-4 -1 0 3 10\n",
+  "validation": {
+    "type": "contains",
+    "value": "left"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

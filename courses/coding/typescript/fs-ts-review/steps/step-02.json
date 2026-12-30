@@ -1,0 +1,91 @@
+{
+  "type": "review",
+  "title": "判别联合缺穷尽收窄",
+  "concept": "判别联合",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一行 JSON，表示一条支付结果。合法形态只有两种：`{\"status\":\"paid\",\"amount\":<非负有限数字>}` 输出 `PAID <amount 保留两位小数>`（如 12.5 → `PAID 12.50`）；`{\"status\":\"failed\",\"reason\":<非空字符串>}` 输出 `FAILED reason=<reason>`。其它任何输入（JSON 解析失败、`status` 不是这两个值、字段缺失或类型不对、`amount` 为负数等）输出 `INVALID_PAYLOAD`。\n\n**现状：** AI 给出了一个「类型签名看起来没问题」的实现，但它没有按 `status` 收窄联合类型：`failed` 分支读的是 `amount`，会直接崩溃；未知 `status` 也被带进错误分支。\n\n**你的任务：**\n1. 点「复现问题」先确认缺陷（隐藏用例会在提交后逐一运行）；\n2. 回答审查四问：① 结论：可直接合并 / 需修改 / 必须重写；② 缺陷行：点选有问题的代码行；③ 缺陷类型：选标签；④ 修复：在原代码上改成正确版本；\n3. 写完修复后提交审查：同时通过全部隐藏用例与类型规则才算完成。\n\n**修复要求：**\n1. 用 `switch (<变量>.status)` 对 `PaymentResult` 判别联合做穷尽收窄，在各自的 `case` 里直接访问该分支字段。\n2. 在 `switch` 末尾用 `never` 兜底（如 `const _exhaustive: never = result;`），保证新增分支时编译期能报错。\n3. 用 `unknown` 接收 `JSON.parse` 的结果，进入 `switch` 前校验运行时形态；不合法输出 `INVALID_PAYLOAD`。\n4. 禁止 `as any` 和 `: any`。",
+  "hint": "paid 之外全按 failed 读 amount，未知 status 去哪？",
+  "review": {
+    "source": "AI 生成 · 类型看着对但判别联合没收窄（约 25 行）",
+    "code": "type PaymentResult =\n  | { status: 'paid'; amount: number }\n  | { status: 'failed'; reason: string }\n\nfunction formatPayment(result: PaymentResult): string {\n  const data = result as any\n  if (result.status === 'paid') {\n    return `PAID ${data.amount.toFixed(2)}`\n  }\n  return `FAILED ${data.amount.toFixed(2)}`\n}\n\nfunction main(): void {\n  const raw = require('fs').readFileSync(0, 'utf8').trim()\n  let parsed: unknown\n  try {\n    parsed = JSON.parse(raw)\n  } catch {\n    console.log('INVALID_PAYLOAD')\n    return\n  }\n  console.log(formatPayment(parsed as PaymentResult))\n}\n\nmain()",
+    "verdict": "revise",
+    "defectLines": [
+      6,
+      10,
+      22
+    ],
+    "defectTypes": [
+      "类型安全",
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "类型安全",
+      "边界条件",
+      "契约不一致",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "type PaymentResult =\n  | { status: 'paid'; amount: number }\n  | { status: 'failed'; reason: string }\n\nfunction formatPayment(result: PaymentResult): string {\n  const data = result as any\n  if (result.status === 'paid') {\n    return `PAID ${data.amount.toFixed(2)}`\n  }\n  return `FAILED ${data.amount.toFixed(2)}`\n}\n\nfunction main(): void {\n  const raw = require('fs').readFileSync(0, 'utf8').trim()\n  let parsed: unknown\n  try {\n    parsed = JSON.parse(raw)\n  } catch {\n    console.log('INVALID_PAYLOAD')\n    return\n  }\n  console.log(formatPayment(parsed as PaymentResult))\n}\n\nmain()",
+    "referenceFix": "type PaymentResult =\n  | { status: 'paid'; amount: number }\n  | { status: 'failed'; reason: string }\n\nfunction isPaymentResult(v: unknown): v is PaymentResult {\n  if (typeof v !== 'object' || v === null || Array.isArray(v)) {\n    return false\n  }\n  const rec = v as Record<string, unknown>\n  if (rec.status === 'paid') {\n    return typeof rec.amount === 'number' && Number.isFinite(rec.amount) && rec.amount >= 0\n  }\n  if (rec.status === 'failed') {\n    return typeof rec.reason === 'string' && rec.reason.length > 0\n  }\n  return false\n}\n\nfunction formatPayment(result: PaymentResult): string {\n  switch (result.status) {\n    case 'paid':\n      return `PAID ${result.amount.toFixed(2)}`\n    case 'failed':\n      return `FAILED reason=${result.reason}`\n    default: {\n      const _exhaustive: never = result\n      return _exhaustive\n    }\n  }\n}\n\nfunction main(): void {\n  const raw = require('fs').readFileSync(0, 'utf8').trim()\n  let parsed: unknown\n  try {\n    parsed = JSON.parse(raw)\n  } catch {\n    console.log('INVALID_PAYLOAD')\n    return\n  }\n  if (!isPaymentResult(parsed)) {\n    console.log('INVALID_PAYLOAD')\n    return\n  }\n  console.log(formatPayment(parsed))\n}\n\nmain()",
+    "cases": [
+      {
+        "stdin": "{\"status\":\"paid\",\"amount\":12.5}\n",
+        "expectedOutput": "PAID 12.50",
+        "note": "paid 分支保留两位小数"
+      },
+      {
+        "stdin": "{\"status\":\"paid\",\"amount\":-5}\n",
+        "expectedOutput": "INVALID_PAYLOAD",
+        "note": "amount 为负数"
+      },
+      {
+        "stdin": "{\"status\":\"failed\",\"reason\":\"card_declined\"}\n",
+        "expectedOutput": "FAILED reason=card_declined",
+        "note": "failed 分支只读 reason"
+      },
+      {
+        "stdin": "{\"status\":\"failed\",\"reason\":\"\"}\n",
+        "expectedOutput": "INVALID_PAYLOAD",
+        "note": "reason 为空字符串"
+      },
+      {
+        "stdin": "{\"status\":\"refunded\",\"amount\":5}\n",
+        "expectedOutput": "INVALID_PAYLOAD",
+        "note": "未知 status"
+      },
+      {
+        "stdin": "{\"status\":\"paid\",\"amount\":\"12.5\"}\n",
+        "expectedOutput": "INVALID_PAYLOAD",
+        "note": "amount 是字符串"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "switch\\s*\\(\\s*[A-Za-z_$][\\w$]*\\.status\\s*\\)",
+        "message": "用 switch (result.status) 对判别联合做穷尽收窄"
+      },
+      {
+        "pattern": ":\\s*never\\b",
+        "message": "在 switch 末尾用 never 兜底（如 const _exhaustive: never = result;）"
+      },
+      {
+        "pattern": "\\bunknown\\b",
+        "message": "用 unknown 接收 JSON.parse 的结果并做运行时校验"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "(?::\\s*any\\b|\\bas\\s+any\\b)",
+        "message": "禁止使用 any 类型（: any / as any）"
+      }
+    ],
+    "repro": {
+      "stdin": "{\"status\":\"failed\",\"reason\":\"card_declined\"}\n",
+      "expectedOutput": "FAILED reason=card_declined",
+      "note": "failed 结果读错了字段"
+    },
+    "lesson": "根因：判别联合只有按 `status` 分支收窄后，TypeScript 才知道每个分支有哪些字段；先 `as any` 再读 `amount`，既绕过了类型检查，也漏掉了 `failed` 分支和未知 `status`。AI 常这么写是因为懒得逐个列分支，顺手用 `as any` 抹平了联合差异。下次要求它用 `switch (result.status)` 列出每个 case，并在末尾写 `const _exhaustive: never = result`，将来新增状态时编译期就会提醒。\n\n真实项目对照：`colinhacks/zod (MIT)` · `packages/zod/src/v4/classic/parse.ts` 第 4–6 行（3 行）\n```ts\nexport type ZodSafeParseResult<T> = ZodSafeParseSuccess<T> | ZodSafeParseError<T>;\nexport type ZodSafeParseSuccess<T> = { success: true; data: T; error?: never; issues?: never };\nexport type ZodSafeParseError<T> = { success: false; data?: never; issues: core.$ZodIssue[]; error: ZodError<T> };\n```",
+    "explanation": "第 6 行 `as any` 把联合类型擦掉了；第 10 行在 `failed` 分支读的是 `amount`，`reason` 从未被使用；第 22 行把 `unknown` 直接断言成 `PaymentResult`，未知 `status` 也能进场。修复先写 `isPaymentResult` 在运行时校验两种合法形态，再用 `switch (result.status)` 在 `paid` 分支读 `amount`、`failed` 分支读 `reason`，最后用 `never` 兜底保证分支穷尽。"
+  },
+  "encouragement": "穷尽每一个分支。"
+}

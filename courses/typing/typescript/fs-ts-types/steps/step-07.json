@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "请求泛型：四类输入可选契约",
+  "concept": "接口契约",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · fastify/fastify (MIT) · 高性能 Node.js Web 框架**\n源文件：`types/request.d.ts` 第 10–16 行（7 行）\n\nFastify 把一次请求的输入拆成四个部件，`RequestGenericInterface` 为它们各留了一个可选属性：`Body`、`Querystring`、`Params`、`Headers`，类型分别落到对应的默认类型别名上。路由只需覆盖自己关心的部件（例如 `FastifyRequest<{ Params: { id: string } }>`），其余保持默认；上面的 `HTTPRequestPart` 则用字面量联合列出校验函数可指定的五个部件名，把请求部件的取值限制在固定集合内。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "四个可选属性各带默认类型，路由只覆盖自己用到的那个。",
+  "targetCode": "type HTTPRequestPart = 'body' | 'query' | 'querystring' | 'params' | 'headers'\nexport interface RequestGenericInterface {\n  Body?: RequestBodyDefault;\n  Querystring?: RequestQuerystringDefault;\n  Params?: RequestParamsDefault;\n  Headers?: RequestHeadersDefault;\n}",
+  "encouragement": "请求泛型：一行接口统一四类输入。"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "类目汇总:Counter 金额",
+  "concept": "类目汇总",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n按类目汇总:food 花了多少、shopping 花了多少——Counter 换成 **defaultdict(float) 累加金额**。\n\n要点:defaultdict(float) 累加;降序输出——花得最多的类目排最前。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "defaultdict(float) 累加金额,降序出榜。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nby_cat = defaultdict(float)\nfor line in sys.stdin.read().splitlines():\n    cat, amount = line.split()\n    by_cat[cat] += float(amount)\n\nfor cat, amount in sorted(by_cat.items(), key=lambda t: -t[1]):\n    print(f\"{cat}: {amount:.2f}\")",
+  "stdin": "food 12.5\ntransport 3.0\nfood 8.0\nshopping 45.9\n",
+  "expectedOutput": "shopping: 45.90\nfood: 20.50\ntransport: 3.00",
+  "encouragement": "类目榜单出炉!"
+}

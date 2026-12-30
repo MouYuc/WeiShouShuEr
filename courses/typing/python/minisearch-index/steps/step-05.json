@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "文档频率:df 值",
+  "concept": "文档频率",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n**df(document frequency)**= 含某词的文档数 = postings 长度——IDF 打分的原料。\n\n要点:`len(index[w])` 即 df;df 越大词越常见,越不重要。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "len(postings) 即 df。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\nfor w in ('quick', 'the', 'fox'):\n    print(f\"{w}: df={len(index[w])}\")",
+  "stdin": "",
+  "expectedOutput": "quick: df=2\nthe: df=3\nfox: df=2",
+  "encouragement": "df 是 IDF 的原料!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "payload 构造:事件转 JSON",
+  "concept": "payload 构造",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\nWebhook 的第一步:**把事件变成 JSON payload**。输入两行一组(事件类型 + 参数),输出标准 JSON。\n\n要点:`json.dumps(payload, indent=2)` 缩进输出;字段顺序固定——payload 的 diff 才稳定。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "dumps + indent=2,payload 结构化。",
+  "targetCode": "import sys\nimport json\n\nlines = sys.stdin.read().splitlines()\n\nfor i in range(0, len(lines), 2):\n    event = lines[i]\n    actor, repo = lines[i + 1].split(',')\n    payload = {'event': event, 'actor': actor, 'repo': repo}\n    print(json.dumps(payload, sort_keys=True))",
+  "stdin": "push\nalice,repo1\ndeploy\nbob,repo2\n",
+  "expectedOutput": "{\"actor\": \"alice\", \"event\": \"push\", \"repo\": \"repo1\"}\n{\"actor\": \"bob\", \"event\": \"deploy\", \"repo\": \"repo2\"}",
+  "encouragement": "payload 结构化!"
+}

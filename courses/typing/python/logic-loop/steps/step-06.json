@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "break 提前终止",
+  "concept": "break",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【break】遇到第一个偶数就停下。程序一共会打印几行?分别是什么?",
+  "hint": "break 会立刻结束整个循环,后面的元素不再看。",
+  "targetCode": "for n in [5, 8, 12, 9]:\n    if n % 2 == 0:\n        print('found', n)\n        break\nprint('done')",
+  "stdin": "",
+  "expectedOutput": "found 8\ndone",
+  "predict": {
+    "answer": "found 8\ndone",
+    "reveal": "**逐行解读:**\n- n=5:5 % 2 == 0 为假 → 跳过\n- n=8:为真 → 打印 found 8 → 遇到 **break,整个循环立刻结束**\n- 后面的 12、9 都不再看 → 循环外的 print('done') 照常执行\n\n**状态推演:** 5 跳过 → 8 命中 → break → done"
+  },
+  "encouragement": "break 一出,整个循环立刻结束!"
+}

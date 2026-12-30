@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "判断平方余数：是否存在解",
+  "concept": "惰性短路",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 06 惯用法与惰性**\n\n**需求：** 输入一行三个整数 n、m、r（1 ≤ n ≤ 10^7，1 ≤ m ≤ 10^9，0 ≤ r < m）。判断是否存在整数 x（1 ≤ x ≤ n）使得 x * x 除以 m 的余数恰好等于 r：存在输出一行 YES，否则输出一行 NO。\n\n**现状：** AI 给出了下面的实现——功能正确，但在 n 很大时明显变慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "一定要把 1..n 全跑完，才能回答「是否存在」吗？命中结果需要全存下来吗？",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 8 行）",
+    "code": "import sys\n\nn, m, r = map(int, sys.stdin.read().split())\nhits = []\nfor x in range(1, n + 1):\n    if x * x % m == r:\n        hits.append(x)\nprint(\"YES\" if len(hits) > 0 else \"NO\")\n",
+    "referenceFix": "import sys\n\nn, m, r = map(int, sys.stdin.read().split())\nprint(\"YES\" if any(x * x % m == r for x in range(1, n + 1)) else \"NO\")\n",
+    "cases": [
+      {
+        "stdin": "10 7 2\n",
+        "expectedOutput": "YES",
+        "note": "普通输入：x = 3 时 9 % 7 = 2"
+      },
+      {
+        "stdin": "10 4 3\n",
+        "expectedOutput": "NO",
+        "note": "无解：平方数除以 4 的余数只可能是 0 或 1"
+      },
+      {
+        "stdin": "1 1 0\n",
+        "expectedOutput": "YES",
+        "note": "n = 1 且 m = 1 的边界：任何数除以 1 余 0"
+      },
+      {
+        "stdin": "1 2 0\n",
+        "expectedOutput": "NO",
+        "note": "n = 1 的最小范围无解"
+      },
+      {
+        "stdin": "500 101 49\n",
+        "expectedOutput": "YES",
+        "note": "稍大的范围：x = 7 时 49 % 101 = 49"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：设 n 为范围上限，原版在基准输入上的主要问题是？",
+      "options": [
+        "即使答案很早就出现，也要把 1..n 扫完，并把每个命中都存进列表",
+        "每轮都重新判断 len(hits) > 0，整体退化为 O(n²)",
+        "x * x % m 在每轮循环里重复计算，可以提前缓存成表",
+        "range(1, n + 1) 每次迭代都会重新构造整个范围"
+      ],
+      "answer": "即使答案很早就出现，也要把 1..n 扫完，并把每个命中都存进列表"
+    },
+    "complexity": {
+      "timeBefore": "O(n)",
+      "timeAfter": "O(n) 最坏，命中即停",
+      "spaceBefore": "O(n)",
+      "spaceAfter": "O(1)"
+    },
+    "lesson": "问题只问『是否存在』，原版却把 1..n 全部扫完，并且把每个命中的 x 都存进列表。`any()` 拿到第一个为真的元素就立刻返回，它消费的生成器表达式按需逐个计算，不会先建完整中间列表——这就是惰性求值 + 短路带来的加速：基准里 x = 3 就命中，原版要跑 900 万轮，参考解只算 3 个。AI 常写原版，是因为『先把满足条件的都找出来，再看有没有』更像人话，也不容易写错。取舍：最坏情况（不存在解）仍要检查完 n 个数，复杂度同为 O(n)；如果还需要知道全部解，就省不掉全扫描。另外生成器里的表达式应保持无副作用——短路会跳过后面的计算。",
+    "explanation": "1) 原版用 `hits.append(x)` 收集所有解，内存 O(n)，而且循环里没有 break，无法提前结束。\n2) 参考解把条件直接写进生成器表达式 `x * x % m == r`，它本身不占列表空间，只在被请求时才算下一个 x。\n3) `any(...)` 从左到右取元素，遇到第一个真值立即停止并返回 True，剩余元素根本不会计算；全部为假才返回 False。\n4) 空间从 O(n) 的 hits 列表降到 O(1)；等价写法还有 `next((x for x in ...), None) is not None`。",
+    "benchmark": {
+      "stdin": "9000000 7 2\n",
+      "note": "n = 9000000，m = 7，r = 2（x = 3 即命中）"
+    }
+  },
+  "encouragement": "问「有没有」时，不必把所有答案都找出来！"
+}

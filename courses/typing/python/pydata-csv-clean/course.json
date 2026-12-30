@@ -1,0 +1,26 @@
+{
+  "id": "pydata-csv-clean",
+  "title": "CSV 数据清洗器",
+  "description": "真实小工具 ④:CSV 数据清洗——csv 解析、去重、字段校验、类型规范化与四类标签清洗报告",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "文件与数据脚本",
+  "groupIndex": 1,
+  "concepts": [
+    "csv 解析",
+    "去重",
+    "字段校验",
+    "类型规范化",
+    "清洗报告"
+  ],
+  "estimatedMinutes": 22,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

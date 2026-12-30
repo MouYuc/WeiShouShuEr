@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "最小的可行速度",
+  "concept": "整数二分",
+  "difficulty": "intermediate",
+  "instruction": "**代码调优 · 04 前缀和与二分**\n\n**需求：** 有 n 堆香蕉，第 i 堆有 piles[i] 根。你每个小时只能选一堆来吃，吃速为每小时 k 根：如果这堆剩余不足 k 根，吃完它之后这个小时剩余的时间可以休息，不能再吃别的堆。第一行两个整数 n、h（1 ≤ n ≤ 100000，n ≤ h ≤ 10^9）；第二行 n 个整数 piles[i]（1 ≤ piles[i] ≤ 10^9）。求能在 h 小时内吃完所有香蕉的最小整数速度 k，输出这个 k。\n\n**现状：** AI 给出了下面的实现——从速度 1 开始逐个尝试，功能正确，但在大规模输入下太慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "越快越容易按时吃完：可行性随速度单调变化，答案落在哪一侧？",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 21 行）",
+    "code": "import sys\n\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    h = int(data[1])\n    piles = list(map(int, data[2:2 + n]))\n    best = max(piles)\n    for speed in range(1, max(piles) + 1):\n        total = 0\n        for p in piles:\n            total += (p + speed - 1) // speed\n        if total <= h:\n            best = speed\n            break\n    print(best)\n\n\nmain()\n",
+    "referenceFix": "import sys\n\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    h = int(data[1])\n    piles = list(map(int, data[2:2 + n]))\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        total = 0\n        for p in piles:\n            total += (p + mid - 1) // mid\n        if total <= h:\n            hi = mid\n        else:\n            lo = mid + 1\n    print(lo)\n\n\nmain()\n",
+    "cases": [
+      {
+        "stdin": "4 8\n3 6 7 11\n",
+        "expectedOutput": "4",
+        "note": "经典样例：速度 3 要 10 小时，速度 4 刚好 8 小时"
+      },
+      {
+        "stdin": "4 4\n5 2 9 3\n",
+        "expectedOutput": "9",
+        "note": "h = n，每小时只能吃一堆，答案是最大堆"
+      },
+      {
+        "stdin": "1 3\n8\n",
+        "expectedOutput": "3",
+        "note": "单堆且需要向上取整"
+      },
+      {
+        "stdin": "3 1000000000\n1 2 3\n",
+        "expectedOutput": "1",
+        "note": "时间极其充裕，速度 1 即可"
+      },
+      {
+        "stdin": "4 10\n10 10 10 10\n",
+        "expectedOutput": "5",
+        "note": "重复值，答案恰好落在整除边界"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：设 m = max(piles)，原版最坏情况下的时间复杂度是？",
+      "options": [
+        "O(n log m)",
+        "O(n * m)",
+        "O(n²)",
+        "O(n + m)"
+      ],
+      "answer": "O(n * m)"
+    },
+    "complexity": {
+      "timeBefore": "O(n * max(piles))",
+      "timeAfter": "O(n log max(piles))",
+      "spaceBefore": "O(1)",
+      "spaceAfter": "O(1)"
+    },
+    "lesson": "速度 k 越慢越可能超时，越快越容易吃完——「能否在 h 小时内吃完」对 k 是单调的：k 可行，则所有比 k 大的速度都可行。单调性意味着可以对答案二分：下界 lo = 1，上界 hi = max(piles)（每堆 1 小时，共 n 小时 ≤ h，一定可行）；每次取 mid 计算总小时数 total = Σ ceil(piles[i] / mid)，若 total <= h 就让 hi = mid（保留 mid 并继续找更小的），否则 lo = mid + 1，直到 lo == hi。每次检查 O(n)，二分 O(log max(piles)) 次，总复杂度 O(n log max(piles))；原版逐个速度尝试，最坏 O(n·max(piles))。AI 常写原版，是因为从 1 开始枚举最符合直觉，「答案单调」这一层洞察需要转个弯。另外向上取整用整数 (p + mid - 1) // mid，不要用浮点 ceil，避免精度问题。",
+    "explanation": "1) 二分答案：lo = 1，hi = max(piles)，区间内一定有可行解（速度 = hi 时每堆只需 1 小时）。\n2) 每轮取 mid = (lo + hi) // 2，模拟总时间 total = Σ (p + mid - 1) // mid。\n3) 若 total <= h，说明 mid 可行，但可能还有更小的可行速度，于是 hi = mid；否则 mid 太小，lo = mid + 1。\n4) 循环到 lo == hi 时，lo 就是最小可行速度。\n5) 可选剪枝：累加过程中一旦 total > h 就可以提前 break，因为已经不可能按时吃完。\n6) 全程只用 O(1) 额外空间。",
+    "benchmark": {
+      "stdin": "80 160\n165744 129558 189863 144507 116460 189150 111947 187133 179790 103540 153470 117862 144713 163862 187200 158459 189334 199466 179690 178434 155305 185866 173398 179512 174441 134036 175811 113317 124136 126995 190329 156137 109128 175724 193249 132932 188962 118687 193317 106824 105673 136196 148497 104980 195570 151951 103933 137298 134429 186172 151783 114451 108442 103766 194511 103380 185481 168503 199179 173401 126945 142923 199473 144226 136959 147850 194818 141176 142840 146719 198716 140137 149638 112450 140896 196585 150928 173693 145598 174051\n",
+      "note": "n = 80, h = 160，每堆 100000–200000 根（答案约 10 万）"
+    }
+  },
+  "encouragement": "会「二分答案」了，这是调优的高阶武器！"
+}

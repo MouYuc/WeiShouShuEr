@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "print 在循环里 vs 循环外",
+  "concept": "缩进决定时机",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【缩进的位置】这次 print 缩进在循环体里面。程序会打印几行?每行是什么?",
+  "hint": "print 每轮循环都会执行一次。",
+  "targetCode": "total = 0\nfor n in [3, 1, 4]:\n    total += n\n    print(total)",
+  "stdin": "",
+  "expectedOutput": "3\n4\n8",
+  "predict": {
+    "answer": "3\n4\n8",
+    "reveal": "**逐行解读:**\n- print 缩进在循环体内 → **每一轮**都执行\n- 第 1 轮 total=3 → 打印 3;第 2 轮 total=4 → 打印 4;第 3 轮 total=8 → 打印 8\n- 上一步 print 在循环外只打印一次;这里在循环内打印三次——**差异全在缩进**\n\n**状态推演:** 3 → 4 → 8"
+  },
+  "encouragement": "print 缩进差一格,打印次数就不同!"
+}

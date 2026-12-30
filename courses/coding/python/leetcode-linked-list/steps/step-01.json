@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "反转链表",
+  "concept": "链表指针",
+  "difficulty": "basic",
+  "instruction": "给你单链表的头节点 `head`，请你反转链表，并输出反转后的链表。\n\n输入格式：第一行是节点个数 `n`，第二行是 `n` 个整数；`n = 0` 时表示空链表。\n输出格式：反转后链表的节点值，用空格分隔；空链表输出 `null`。\n\n示例输入：\n```\n5\n1 2 3 4 5\n```\n示例输出：\n```\n5 4 3 2 1\n```\n\n提示：用三个指针 `prev`、`curr`、`next` 在遍历中逐个调转 `curr.next` 的方向，最后 `prev` 就是新的头节点。",
+  "hint": "力扣题号：206。校验关键词：`prev`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef reverse_list(head):\n    # TODO: 用 prev / curr / next 三个指针反转链表\n    return head\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split())) if n > 0 else []\n\n    head = reverse_list(build(values))\n    print(\" \".join(map(str, to_list(head))) if head else \"null\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef reverse_list(head):\n    prev = None\n    curr = head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev = curr\n        curr = nxt\n    return prev\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split())) if n > 0 else []\n\n    head = reverse_list(build(values))\n    print(\" \".join(map(str, to_list(head))) if head else \"null\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "5 4 3 2 1",
+  "stdin": "5\n1 2 3 4 5\n",
+  "validation": {
+    "type": "contains",
+    "value": "prev"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

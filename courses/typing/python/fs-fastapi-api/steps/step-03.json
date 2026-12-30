@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "鉴权核心:解析 JWT 拿到当前用户",
+  "concept": "鉴权 · JWT 校验",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT)**\n源文件：`backend/app/api/deps.py` 第 30–49 行（20 行）\n\n鉴权的核心依赖：`jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])` 验签并解出载荷；`TokenPayload(**payload)` 用 pydantic 校验字段；失败统一 403。再用 `session.get(User, token_data.sub)` 查出用户，检查存在与激活状态。`CurrentUser` 是路由里声明登录依赖的固定写法。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "签名不对、过期、载荷字段不对——全都在 try 里被拦下并转成 403。",
+  "targetCode": "def get_current_user(session: SessionDep, token: TokenDep) -> User:\n    try:\n        payload = jwt.decode(\n            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]\n        )\n        token_data = TokenPayload(**payload)\n    except InvalidTokenError, ValidationError:\n        raise HTTPException(\n            status_code=status.HTTP_403_FORBIDDEN,\n            detail=\"Could not validate credentials\",\n        )\n    user = session.get(User, token_data.sub)\n    if not user:\n        raise HTTPException(status_code=404, detail=\"User not found\")\n    if not user.is_active:\n        raise HTTPException(status_code=400, detail=\"Inactive user\")\n    return user\n\n\nCurrentUser = Annotated[User, Depends(get_current_user)]",
+  "encouragement": "先验签，再查人。"
+}

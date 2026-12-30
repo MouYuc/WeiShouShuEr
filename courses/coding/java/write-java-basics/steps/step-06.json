@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "综合：按分数排序与名次",
+  "concept": "类与对象、Comparator 排序、并列名次",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入 n 名学生的姓名和分数，按分数从高到低输出名次；分数相同时并列同一名次，并按姓名升序（字典序）输出。\n\n**输入格式：** 第一行一个整数 n（1 <= n <= 100），表示学生人数。接下来 n 行，每行包含一个学生姓名和一个整数分数，用空格分隔：姓名只含小写英文字母（不含空格），分数为 0 到 100 的整数。\n\n**输出格式：** 共 n 行，每行依次输出「名次、姓名、分数」三部分（输出中只有数字和英文姓名，不含中文），三部分之间恰好用一个空格分隔，行首行尾不要有空格。排序规则：(1) 分数高的排在前面；(2) 分数相同的，姓名按字典序（英文字母表顺序）小的排在前面；(3) 名次 = 分数严格高于自己的人数 + 1，因此分数相同的学生名次相同，并列后名次顺延（例如 90、90、80 的名次依次为 1、1、3，而不是 1、1、2）。\n\n**示例输入：**\n```\n5\nalice 90\nbob 85\ncarol 90\ndave 70\nerin 85\n```\n\n**示例输出：**\n```\n1 alice 90\n1 carol 90\n3 bob 85\n3 erin 85\n5 dave 70\n```\n\n**注意：** 文件为 Main.java，主类名必须写 `Main`，入口写 `main` 方法，不要写 `package`。分数相同的同学名次相同，下一名次按「分数严格高于自己的人数 + 1」顺延，不是密集排名；分数相同的学生按姓名字典序升序输出，可用 `String.compareTo` 比较（姓名均为小写字母，结果与英文字母表顺序一致）；分数 0 和 100 都是合法值；只输出 n 行结果，每行末尾不要加空格。",
+  "hint": "定义学生类，排序先比分数再比名字，用前一名分数判断并列名次。",
+  "starter": "",
+  "answer": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\nimport java.util.Scanner;\n\npublic class Main {\n    static class Student {\n        String name;\n        int score;\n\n        Student(String name, int score) { this.name = name; this.score = score; }\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        List<Student> list = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            list.add(new Student(sc.next(), sc.nextInt()));\n        }\n        Collections.sort(list, (a, b) -> a.score != b.score\n                ? b.score - a.score : a.name.compareTo(b.name));\n        int lastRank = 0;\n        for (int i = 0; i < list.size(); i++) {\n            Student cur = list.get(i);\n            if (i == 0 || cur.score != list.get(i - 1).score) {\n                lastRank = i + 1;\n            }\n            System.out.println(lastRank + \" \" + cur.name + \" \" + cur.score);\n        }\n        sc.close();\n    }\n}\n",
+  "stdin": "5\nalice 90\nbob 85\ncarol 90\ndave 70\nerin 85\n",
+  "expectedOutput": "1 alice 90\n1 carol 90\n3 bob 85\n3 erin 85\n5 dave 70",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "3\nzoe 100\namy 100\nbob 100\n",
+      "expectedOutput": "1 amy 100\n1 bob 100\n1 zoe 100",
+      "note": "全部并列"
+    },
+    {
+      "stdin": "1\nsolo 0\n",
+      "expectedOutput": "1 solo 0",
+      "note": "单个学生"
+    },
+    {
+      "stdin": "4\ndan 100\nann 0\nben 100\ncat 0\n",
+      "expectedOutput": "1 ben 100\n1 dan 100\n3 ann 0\n3 cat 0",
+      "note": "0分与满分"
+    },
+    {
+      "stdin": "5\na 50\nb 60\nc 60\nd 50\ne 70\n",
+      "expectedOutput": "1 e 70\n2 b 60\n2 c 60\n4 a 50\n4 d 50",
+      "note": "末位并列"
+    },
+    {
+      "stdin": "3\nc 60\na 80\nb 70\n",
+      "expectedOutput": "1 a 80\n2 b 70\n3 c 60",
+      "note": "无并列"
+    }
+  ],
+  "explanation": "**思路**：定义一个内部类 `Student` 保存 `name` 和 `score`，读入所有学生放进 `ArrayList<Student>`。用 `Collections.sort(list, (a, b) -> ...)` 排序：分数不同时用 `b.score - a.score` 实现降序，分数相同时用 `a.name.compareTo(b.name)` 实现姓名升序。排序后一次遍历输出：用变量 `lastRank` 记住当前名次，若当前学生是第一个或分数与前一名的分数不同，就把 `lastRank` 设为 `i + 1`（下标从 0 开始，恰好等于「分数严格高于自己的人数 + 1」），否则沿用上一名的名次。\n\n**边界**：所有人同分时，全部并列第 1，并按姓名升序输出；中间或末尾出现并列时名次会跳号（如 1、2、2、4、4）；单个学生输出 `1 姓名 分数`；分数 0 和 100 都是合法值；姓名用 `compareTo` 比较（全是小写字母，结果等同于英文字母表顺序）。\n\n**并列规则**：这是「标准竞赛排名」（1, 1, 3），不是密集排名（1, 1, 2）；因为排序后同分的人一定相邻，所以每次只需与紧邻的前一名比较分数。",
+  "encouragement": "排序、并列名次一次搞定，Java 入门通关！"
+}

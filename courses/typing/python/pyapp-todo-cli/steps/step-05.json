@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "未知命令:友好报错",
+  "concept": "错误处理",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n用户会打错命令。未知命令输出 UNKNOWN + 建议可用命令——**报错也是 UX**。\n\n要点:`else` 兜底分支;报错里列出可用命令,用户不需要查文档。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "报错时列出可用命令,别让用户查文档。",
+  "targetCode": "import sys\n\ntodos = []\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add':\n        todos.append(arg)\n        print(f\"added: {arg}\")\n    elif cmd == 'list':\n        print(f\"todos: {todos}\")\n    else:\n        print(f\"UNKNOWN: {cmd} (try: add/list)\")",
+  "stdin": "add milk\nfoo bar\nlist\n",
+  "expectedOutput": "added: milk\nUNKNOWN: foo (try: add/list)\ntodos: ['milk']",
+  "encouragement": "报错也是 UX!"
+}

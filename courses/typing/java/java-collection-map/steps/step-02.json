@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "HashMap 获取和删除",
+  "concept": "HashMap",
+  "difficulty": "intermediate",
+  "instruction": "使用 get(key) 获取值，remove(key) 删除键值对。\n\n照着敲，学习获取和删除操作。",
+  "hint": "get() 返回对应的值，如果不存在返回 null",
+  "targetCode": "import java.util.HashMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        HashMap<String, Integer> scores = new HashMap<>();\n        scores.put(\"Chinese\", 85);\n        scores.put(\"Math\", 92);\n        System.out.println(scores.get(\"Math\"));\n        scores.remove(\"Chinese\");\n        System.out.println(scores.size());\n    }\n}",
+  "encouragement": "获取和删除，掌握了！"
+}

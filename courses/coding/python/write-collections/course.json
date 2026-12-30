@@ -1,0 +1,27 @@
+{
+  "id": "write-collections",
+  "title": "从零手写 · 02 列表字典与排序",
+  "description": "不给 starter、从空白文件写出完整程序：去重保序、矩阵转置、频次排序、按首字母分组、合并计数表与 Top-K 高频词。提交后逐条运行公开样例与隐藏边界用例判定，全部通过才算过关，并记录一次通过率。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "basic",
+  "group": "从零手写",
+  "groupIndex": 1,
+  "concepts": [
+    "列表去重",
+    "字典计数",
+    "二维列表",
+    "分组",
+    "合并",
+    "Top-K 排序"
+  ],
+  "estimatedMinutes": 40,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

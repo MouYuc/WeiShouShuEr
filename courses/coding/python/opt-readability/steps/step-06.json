@@ -1,0 +1,100 @@
+{
+  "type": "optimize",
+  "title": "报销清单：破解晦涩单行",
+  "concept": "解包与命名",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 07 可读性重构 · 破解晦涩单行**\n\n**需求：** 读入报销清单并输出明细与合计。输入每行一条记录：\n- 空行和以 `#` 开头的注释行忽略；\n- 有效记录格式为 `名称;数量;单价`（分号分隔，三个字段，数量与单价为整数，字段内不含空格）；字段数不是 3 的行、数量 ≤ 0 的行都忽略；\n- 小计 = 数量 * 单价；\n- 输出：先按小计从高到低、小计相同按名称字典序升序输出 `名称 小计`，最后输出 `TOTAL <所有有效记录小计之和>`（没有有效记录时只输出 `TOTAL 0`）。\n\n**现状：** AI 给出的实现功能正确，但把过滤、解析、排序、汇总和拼接全压进两条超长表达式，还混用 `p[0]`、`x[0]`、`t[1]`、`l.strip()` 这类单字母变量；读者要拆括号、数下标才能看出数据长什么样。\n\n**你的任务：**\n1. 读懂原版的过滤规则、排序规则与输出格式（等价用例会逐字符比对输出）；\n2. 回答下方问题，判断原版最影响阅读的是什么；\n3. 按下面的重构要求改写代码，提交后先跑等价用例，再检查静态规则。\n\n**重构要求：**\n- 提取 `parse_line(line)` 负责校验并解析单行：字段数不是 3 或数量 ≤ 0 时返回 `None`，否则返回 `(name, subtotal)` 二元组；\n- 在 `parse_line` 中用元组解包 `name, qty_text, price_text = parts` 取出三个字段，再用有名字的中间变量（如 `qty`、`price`、`subtotal`）分步计算，不要再用 `parts[0]` 这类下标访问；\n- `main()` 按「过滤空行/注释 → 逐行调用 `parse_line` → 排序 → 求和 → 输出」分步书写，输出循环使用元组解包 `for name, subtotal in entries:`；\n- 禁止使用 `map(lambda ...)`、禁止嵌套推导式（同一行出现两个及以上 `for`）、禁止使用 `p`、`x`、`t`、`l`、`v` 这类单字母变量名；\n- 任意一行不得超过 100 个字符；\n- 排序规则和输出格式与原版完全一致。",
+  "hint": "把一行拆成几步：每步起个名字，读起来就像讲故事。",
+  "optimize": {
+    "source": "AI 生成 · 正确但压成两条超长表达式（约 5 行）",
+    "code": "import sys\n\ndef main():\n    out = sorted([(p[0], int(p[1]) * int(p[2])) for p in [x.split(\";\") for x in [l.strip() for l in sys.stdin.read().splitlines()] if x and x[0] != \"#\"] if len(p) == 3 and int(p[1]) > 0], key=lambda t: (-t[1], t[0]))\n    print(\"\\n\".join(map(lambda t: \"%s %d\" % t, out + [(\"TOTAL\", sum([v for _, v in out]))])))\n\nmain()\n",
+    "referenceFix": "import sys\n\n\ndef parse_line(line):\n    parts = line.split(\";\")\n    if len(parts) != 3:\n        return None\n    name, qty_text, price_text = parts\n    qty = int(qty_text)\n    price = int(price_text)\n    if qty <= 0:\n        return None\n    subtotal = qty * price\n    return name, subtotal\n\n\ndef main():\n    entries = []\n    for raw_line in sys.stdin.read().splitlines():\n        line = raw_line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        entry = parse_line(line)\n        if entry is not None:\n            entries.append(entry)\n    entries.sort(key=lambda item: (-item[1], item[0]))\n    total = sum(subtotal for _, subtotal in entries)\n    for name, subtotal in entries:\n        print(name, subtotal)\n    print(\"TOTAL\", total)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "2\napple;3;10\nbanana;2;5\n",
+        "expectedOutput": "apple 30\nbanana 10\nTOTAL 40",
+        "note": "普通数据：按小计降序输出明细，最后输出合计"
+      },
+      {
+        "stdin": "# monthly report\napple;3;10\n\nbad line\npear;0;7\ntea;4;8\nbroken;a\n",
+        "expectedOutput": "tea 32\napple 30\nTOTAL 62",
+        "note": "注释行、空行、缺字段行、数量为 0 的行都被忽略"
+      },
+      {
+        "stdin": "3\nkiwi;2;5\napple;5;2\nmango;1;10\n",
+        "expectedOutput": "apple 10\nkiwi 10\nmango 10\nTOTAL 30",
+        "note": "小计并列 10：按名称字典序升序"
+      },
+      {
+        "stdin": "# only comments\n\nx;0;3\n",
+        "expectedOutput": "TOTAL 0",
+        "note": "边界：没有任何有效记录，只输出 TOTAL 0"
+      },
+      {
+        "stdin": "3\npen;10;3\nink;-2;5\nbag;1;0\n",
+        "expectedOutput": "pen 30\nbag 0\nTOTAL 30",
+        "note": "边界：数量为负被忽略，单价为 0 但数量 > 0 仍保留（小计 0）"
+      },
+      {
+        "stdin": "",
+        "expectedOutput": "TOTAL 0",
+        "note": "边界：空输入"
+      }
+    ],
+    "timeGate": false,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版最影响阅读的是什么？",
+      "options": [
+        "把过滤、解析、排序、汇总全压进长表达式，还混用 p/x/t 这类单字母变量",
+        "缺少异常处理",
+        "时间复杂度过高",
+        "输出顺序与原需求不一致"
+      ],
+      "answer": "把过滤、解析、排序、汇总全压进长表达式，还混用 p/x/t 这类单字母变量"
+    },
+    "complexity": {
+      "timeBefore": "O(n log n)",
+      "timeAfter": "O(n log n)"
+    },
+    "lesson": "「一行流」不是炫技：把过滤、解析、排序、汇总压进一个表达式，阅读者必须同时追踪括号、下标和推导式作用域，出错时也很难定位是哪一步错了。拆成命名清晰的步骤后，每一行都是一个可以单独验证的小事实（这一行在过滤、这一行在解析、这一行在排序），命名和元组解包还顺手消除了 `p[0]`、`p[1]` 之类「靠数下标才知道含义」的代码。AI 常写这种压缩表达式，因为它在优化「行数」而不是「可读性」。代价是多几行代码——但读代码的时间远比写代码多。",
+    "explanation": "1. `parse_line(line)` 把单行解析收拢到一个函数：先 `split(\";\")` 并检查字段数，再用 `name, qty_text, price_text = parts` 一次解包出三个有名字的字段，`parts[0]` 这种下标访问随之消失。\n2. 中间变量 `qty`、`price`、`subtotal` 让「数量 ≤ 0 过滤」和「小计 = 数量 × 单价」读起来就是业务语言。\n3. `main()` 分五步：逐行 `strip` 并跳过空行/注释；调用 `parse_line` 收集有效记录；按 `(-subtotal, name)` 排序；用生成器表达式求和；用 `for name, subtotal in entries:` 解包输出。\n4. 过滤职责集中在 `parse_line`，主循环只保留「跳过空行与注释」这一件展示层的事，层次清楚。\n5. 每行都在 100 字符以内，没有 `map(lambda ...)`，也没有同一行多个 `for` 的嵌套推导式。",
+    "staticChecks": [
+      {
+        "pattern": "^def parse_line\\([^\\n]*\\):",
+        "message": "缺少函数 parse_line(line)：单行校验与解析应单独封装"
+      },
+      {
+        "pattern": "^    [a-z][a-z0-9_]*, [a-z][a-z0-9_]*, [a-z][a-z0-9_]* = [a-z][a-z0-9_]*$",
+        "message": "在 parse_line 中用元组解包（如 name, qty_text, price_text = parts）取出三个字段，而不是 parts[0]/parts[1]/parts[2]"
+      },
+      {
+        "pattern": "^    for [a-z][a-z0-9_]*, [a-z][a-z0-9_]* in [a-z][a-z0-9_]*:$",
+        "message": "输出循环请使用元组解包（如 for name, subtotal in entries:）"
+      },
+      {
+        "pattern": "^        [^\\n]*parse_line\\(",
+        "message": "main() 的循环里应逐行调用 parse_line(line)"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^.{101,}$",
+        "message": "存在超过 100 个字符的长行：把复杂表达式拆成多条有名字的步骤"
+      },
+      {
+        "pattern": "\\bmap\\s*\\(\\s*lambda\\b",
+        "message": "不要用 map(lambda ...) 这种晦涩写法：改成清晰的 for 循环或命名函数"
+      },
+      {
+        "pattern": "^.*\\bfor\\b.*\\bfor\\b.*$",
+        "message": "一行里出现了多个 for（嵌套推导式）：拆成多步语句，每行只做一件事"
+      },
+      {
+        "pattern": "\\b(?:p|x|t|l|v)\\b",
+        "message": "不要使用 p / x / t / l / v 这类单字母变量名，改用有描述性的命名"
+      }
+    ]
+  },
+  "encouragement": "两条天书变五步流水账，这才是能 review 的代码。"
+}

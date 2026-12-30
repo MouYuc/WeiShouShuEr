@@ -1,0 +1,64 @@
+{
+  "type": "review",
+  "title": "路径能跳出 uploads 目录",
+  "concept": "安全漏洞 · 路径穿越",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一个文件名 name，目标位置是 uploads 目录。做一次路径安全检查：目标路径仍在 uploads 目录内输出 ok，否则输出 invalid。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "如果 name 是 `../secret.txt`，`'uploads/' + name` 指向哪里？",
+  "review": {
+    "source": "AI 助手生成 · 4 行",
+    "code": "import sys\n\nname = sys.stdin.readline().strip()\npath = \"uploads/\" + name\nprint(path)",
+    "verdict": "revise",
+    "defectLines": [
+      4
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "需求误解",
+      "边界条件",
+      "逻辑错误",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nname = sys.stdin.readline().strip()\npath = \"uploads/\" + name\nprint(path)",
+    "referenceFix": "import sys, os\n\nname = sys.stdin.readline().strip()\nbase = os.path.abspath(\"uploads\")\npath = os.path.abspath(os.path.join(base, name))\nif os.path.commonpath([base, path]) != base:\n    print(\"invalid\")\nelse:\n    print(\"ok\")",
+    "cases": [
+      {
+        "stdin": "report.txt\n",
+        "expectedOutput": "ok",
+        "note": "普通文件名"
+      },
+      {
+        "stdin": "../secret.txt\n",
+        "expectedOutput": "invalid",
+        "note": "跳出目录"
+      },
+      {
+        "stdin": "sub/data.csv\n",
+        "expectedOutput": "ok",
+        "note": "子目录"
+      },
+      {
+        "stdin": "..\n",
+        "expectedOutput": "invalid",
+        "note": "上一层目录"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "commonpath|startswith",
+        "message": "修复：规范化路径后判断是否仍在 uploads 目录内（commonpath / startswith）"
+      }
+    ],
+    "repro": {
+      "stdin": "../secret.txt\n",
+      "expectedOutput": "invalid",
+      "note": "向上跳出 uploads"
+    },
+    "lesson": "`name` 来自用户，`../` 就能跳出 uploads 目录读到别的文件。拼接路径后必须规范化并校验前缀（commonpath / realpath + startswith）。",
+    "explanation": "`'uploads/' + '../secret.txt'` 指向 uploads 的上一级目录。用 `os.path.abspath` 规范化，再比较公共前缀是否仍是 uploads。"
+  },
+  "encouragement": "审查到位!"
+}

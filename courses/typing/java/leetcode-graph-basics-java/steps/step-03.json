@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "图像渲染(Flood Fill)",
+  "concept": "Flood Fill",
+  "difficulty": "intermediate",
+  "instruction": "**图像渲染**(Flood Fill)：从起点 `(sr, sc)` 开始,把与起点同色的连通块全部染成 `newColor`。\n\n输入格式：若干行 0/1 网格 + 最后一行 `sr sc newColor`。\n输出格式：染色后的网格,每行一行。\n\n示例输入：\n```\n111\n100\n100\n1 1 2\n```\n示例输出：\n```\n222\n222\n222\n```\n\n提示：与岛屿同款 DFS——只染与起点**同色**的连通块。",
+  "hint": "力扣题号：733。校验关键词：`fill`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static char[][] grid;\n    static int rows, cols;\n\n    static void fill(int r, int c, char oldColor, char newColor) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n        if (grid[r][c] != oldColor) return;\n        grid[r][c] = newColor;\n        fill(r + 1, c, oldColor, newColor);\n        fill(r - 1, c, oldColor, newColor);\n        fill(r, c + 1, oldColor, newColor);\n        fill(r, c - 1, oldColor, newColor);\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        List<String> lines = new ArrayList<>();\n        String line;\n        while ((line = br.readLine()) != null) lines.add(line);\n        String[] last = lines.get(lines.size() - 1).split(\" \");\n        int sr = Integer.parseInt(last[0]), sc = Integer.parseInt(last[1]);\n        char color = last[2].charAt(0);\n        rows = lines.size() - 1;\n        cols = lines.get(0).length();\n        grid = new char[rows][cols];\n        for (int r = 0; r < rows; r++) grid[r] = lines.get(r).toCharArray();\n        char oldColor = grid[sr][sc];\n        if (oldColor != color) fill(sr, sc, oldColor, color);\n        for (int r = 0; r < rows; r++) System.out.println(new String(grid[r]));\n    }\n}",
+  "stdin": "110\n111\n001\n1 1 2\n",
+  "expectedOutput": "220\n222\n002",
+  "encouragement": "染色连通块!"
+}

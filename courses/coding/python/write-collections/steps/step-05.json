@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "合并两份计数表",
+  "concept": "字典合并 / get 累加",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 有两个用多行「物品名 数量」表示的计数表，请把它们合并成一张表：同一个物品名在两表中的数量相加；只出现在一张表中的物品保留原数量。\n\n**输入格式：** 第一行是一个整数 `m`（`0 <= m <= 100000`）；接下来 `m` 行，每行是 `物品名 数量`，物品名是不含空格的小写英文单词（长度 `1 <= len <= 20`），数量是整数（可为负，范围 `-10^9` 到 `10^9`），同一个表内物品名互不相同；接着一行是整数 `k`（`0 <= k <= 100000`）；接下来 `k` 行，每行是 `物品名 数量`，格式同上，同一个表内物品名互不相同。保证 `m + k >= 1`，即两张表中至少有一条记录。\n\n**输出格式：** 按物品名字典序升序，每个物品输出一行 `物品名 合并后的数量`（恰好一个空格）。如果某物品合并后的数量为 0，也要输出该行。\n\n**示例输入：**\n```\n3\napple 5\nbanana 2\ncherry 7\n3\nbanana 3\ncherry -7\ndate 4\n```\n\n**示例输出：**\n```\napple 5\nbanana 5\ncherry 0\ndate 4\n```\n\n**注意/约束：**\n- 同一物品名可能只出现在一张表中，也可能两张表都出现。\n- 数量可能为负数；合并结果为 0 时仍要输出该物品，不能省略。\n- 输出按物品名字典序升序（ASCII 字母序），不要按输入顺序或数量排序。\n- 某一张表可能为空（`m = 0` 或 `k = 0`），此时它不提供任何记录，只处理另一张表即可。\n- 每行末尾不要有空格，输出全部为 ASCII。",
+  "hint": "两份表依次读入同一个字典，用 get 累加同键的值",
+  "starter": "",
+  "answer": "import sys\n\ntokens = sys.stdin.read().split()\ni = 0\nmerged = {}\nfor _ in range(2):\n    count = int(tokens[i])\n    i += 1\n    for _ in range(count):\n        name = tokens[i]\n        value = int(tokens[i + 1])\n        i += 2\n        merged[name] = merged.get(name, 0) + value\n\nlines = [f\"{name} {merged[name]}\" for name in sorted(merged)]\nsys.stdout.write(\"\\n\".join(lines) + \"\\n\")\n",
+  "stdin": "3\napple 5\nbanana 2\ncherry 7\n3\nbanana 3\ncherry -7\ndate 4\n",
+  "expectedOutput": "apple 5\nbanana 5\ncherry 0\ndate 4",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n2\nx 1\ny 2\n",
+      "expectedOutput": "x 1\ny 2",
+      "note": "第一张表为空"
+    },
+    {
+      "stdin": "2\nb -1\na 3\n0\n",
+      "expectedOutput": "a 3\nb -1",
+      "note": "第二张表为空"
+    },
+    {
+      "stdin": "2\na 5\nb -2\n3\na -5\nc 7\nb 2\n",
+      "expectedOutput": "a 0\nb 0\nc 7",
+      "note": "合并为0仍输出"
+    },
+    {
+      "stdin": "2\nz 1\na 2\n2\nm 3\nb -4\n",
+      "expectedOutput": "a 2\nb -4\nm 3\nz 1",
+      "note": "无重叠按键排序"
+    },
+    {
+      "stdin": "3\nk 10\nx -5\nm 3\n2\nk -3\nx 5\n",
+      "expectedOutput": "k 7\nm 3\nx 0",
+      "note": "部分重叠与负值"
+    }
+  ],
+  "explanation": "**思路**：把两张表读入同一个字典，每次用 `merged[name] = merged.get(name, 0) + value` 累加；两张表读完后对键排序输出。\n\n**边界**：某一张表为空（`0` 条记录）时只处理另一张表；同一物品在两个表中数量相加为 0 仍要输出 `name 0`；数量可以为负，不能假设总数为正。",
+  "encouragement": "字典合并看似简单，边界全对才算真会。"
+}

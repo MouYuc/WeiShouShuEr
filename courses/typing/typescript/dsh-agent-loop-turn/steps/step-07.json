@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "kick:驱动器",
+  "concept": "驱动循环",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/agent.ts` 第 271–285 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nkick 是 Agent 的心脏起搏:`while (await this.turn()) {}` 一行就是整个驱动循环;finally 里收尾 phase 并处理 wake 遗求。异常在这里被吞——因为失败已在 driver 边界上报。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "一行 while 承载全部心跳。",
+  "targetCode": "  private async kick(): Promise<void> {\n    try {\n      while (await this.turn()) {}\n    } catch (_error) {\n      // Reported failures and cancellation are contained at the driver boundary.\n    } finally {\n      /* v8 ignore next -- kick owns a running phase until this driver boundary */\n      if (this.phase.kind === 'running') {\n        const { turn, wakeRequested } = this.phase\n        this.setPhase({ kind: 'idle', lastTurn: turn })\n        if (wakeRequested && this.inbox.hasPending) this.wakeDriver()\n      }\n    }\n  }",
+  "encouragement": "真实仓库的手感,拿下!"
+}

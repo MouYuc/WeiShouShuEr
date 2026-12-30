@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "无重叠区间",
+  "concept": "右端点贪心",
+  "difficulty": "intermediate",
+  "instruction": "给你 `n` 个区间，选出并删除尽量少的区间，使剩下的区间**互不重叠**（仅端点相触不算重叠）。返回最少需要移除的区间数。\n\n输入格式：第一行是区间数 `n`；接下来 `n` 行，每行两个整数 `start end`。\n输出格式：最少移除数。\n\n示例输入：\n```\n4\n1 2\n2 3\n3 4\n1 3\n```\n示例输出：\n```\n1\n```\n移除 `[1,3]` 后，剩下的 `[1,2] [2,3] [3,4]` 互不重叠。\n\n提示：这是「最多保留多少不重叠区间」的镜像问题。按**右端点**升序排序，能保留就保留：若当前区间 `start >= keep_end`，保留它并更新 `keep_end`；否则它与已保留区间冲突，计入 `removed`。右端点贪心给后面留的空间最大。",
+  "hint": "力扣题号：435。校验关键词：`removed`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        List<int[]> intervals = new ArrayList<>();\n        for (int i = 0; i < n; i++) intervals.add(parseInts(br.readLine().trim()));\n\n        // TODO: 按右端点排序，能保留就保留\n        System.out.println(0);\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        List<int[]> intervals = new ArrayList<>();\n        for (int i = 0; i < n; i++) intervals.add(parseInts(br.readLine().trim()));\n\n        intervals.sort((a, b) -> a[1] - b[1]);\n        long keepEnd = Long.MIN_VALUE;\n        int removed = 0;\n        for (int[] p : intervals) {\n            if (p[0] >= keepEnd) {\n                keepEnd = p[1];\n            } else {\n                removed++;\n            }\n        }\n        System.out.println(removed);\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "expectedOutput": "1",
+  "stdin": "4\n1 2\n2 3\n3 4\n1 3\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "removed"
+    ]
+  },
+  "encouragement": "右端点排序的真谛！"
+}

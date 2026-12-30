@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "分词管道:一气呵成",
+  "concept": "管道",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n阶段收官:把解析、分词、过滤、词频**串成一条管道**——所有文档一次处理完。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "解析→分词→过滤→TF,一条管道。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nSTOPWORDS = frozenset({'the', 'a', 'an', 'is', 'over'})\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        continue\n    doc_id, body = line.partition('|')[::2]\n    tokens = [w for w in body.strip().lower().split() if w not in STOPWORDS]\n    tf = Counter(tokens)\n    top = ', '.join(f\"{w}x{n}\" for w, n in tf.most_common(2))\n    print(f\"{doc_id}: {len(tokens)} tokens, top=[{top}]\")",
+  "stdin": "doc1|the quick brown fox\ndoc2|the lazy dog\ndoc3|quick fox jumps over the lazy dog\n",
+  "expectedOutput": "doc1: 3 tokens, top=[quickx1, brownx1]\ndoc2: 2 tokens, top=[lazyx1, dogx1]\ndoc3: 5 tokens, top=[quickx1, foxx1]",
+  "encouragement": "阶段 1 收官!"
+}

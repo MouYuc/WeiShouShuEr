@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "RMSNorm（LLaMA 系）",
+  "concept": "RMSNorm",
+  "difficulty": "intermediate",
+  "instruction": "LLaMA / Qwen 等主流开源模型已全面用 **RMSNorm** 取代 LayerNorm：不做均值减法，只按「均方根」缩放：`y_i = x_i / sqrt(mean(x²) + eps)`，再乘可学习权重 `γ`（本题省略 `γ`）。\n\n输入格式：第一行是若干个浮点数 `x`；第二行是浮点数 `eps`。\n输出格式：归一化后的向量，每个分量保留 4 位小数，空格分隔。\n\n示例输入：\n```\n3.0 4.0\n1e-6\n```\n示例输出：\n```\n0.8485 1.1314\n```\n均方 `mean(x²) = (9 + 16) / 2 = 12.5`，`sqrt(12.500001) ≈ 3.5355`。\n\n为了让答案在本机直接可运行，我们用纯标准库 Python（只用 `math`）实现算子的数学逻辑，不依赖 torch。\n\n提示：写 `rms_norm(x, eps)`：先算均方 `ms`，再取 `rms = sqrt(ms + eps)`，逐个分量除以 `rms`。变量命名为 `rms`。对比 LayerNorm 省掉了均值/中心化，计算更快。",
+  "hint": "对应 LLaMA 系的 RMSNorm 归一化。校验关键词：`rms`，代码里要出现它。",
+  "starter": "import sys\nimport math\n\n\ndef rms_norm(x, eps):\n    # TODO: 均方 -> sqrt -> 逐分量缩放\n    return [0.0] * len(x)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    x = [float(v) for v in lines[0].split()]\n    eps = float(lines[1])\n    out = rms_norm(x, eps)\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nimport math\n\n\ndef rms_norm(x, eps):\n    n = len(x)\n    ms = sum(v * v for v in x) / n\n    rms = math.sqrt(ms + eps)\n    return [v / rms for v in x]\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    x = [float(v) for v in lines[0].split()]\n    eps = float(lines[1])\n    out = rms_norm(x, eps)\n    print(\" \".join(f\"{v:.4f}\" for v in out))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0.8485 1.1314",
+  "stdin": "3.0 4.0\n1e-6\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "rms"
+    ]
+  },
+  "encouragement": "LLaMA 的归一化你懂了！"
+}

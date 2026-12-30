@@ -1,0 +1,57 @@
+{
+  "type": "review",
+  "title": "多个空格：split(' ') 的坑",
+  "concept": "边界条件 · 空白分隔",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一行文本，输出其中单词的个数（单词之间可能有一个或多个空格，行首行尾也可能有空格；空行输出 0）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`'a  b'.split(' ')` 会得到什么？试试用无参数的 `split()`。",
+  "review": {
+    "source": "AI 助手生成 · 2 行",
+    "code": "line = input()\nprint(len(line.split(' ')))",
+    "verdict": "revise",
+    "defectLines": [
+      2
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "边界条件",
+      "逻辑错误",
+      "性能问题",
+      "类型陷阱"
+    ],
+    "fixStarter": "line = input()\nprint(len(line.split(' ')))",
+    "referenceFix": "line = input()\nprint(len(line.split()))",
+    "cases": [
+      {
+        "stdin": "hello world\n",
+        "expectedOutput": "2",
+        "note": "单个空格"
+      },
+      {
+        "stdin": "  a   b \n",
+        "expectedOutput": "2",
+        "note": "首尾和连续空格"
+      },
+      {
+        "stdin": "\n",
+        "expectedOutput": "0",
+        "note": "空行"
+      },
+      {
+        "stdin": "one\n",
+        "expectedOutput": "1",
+        "note": "单个单词"
+      }
+    ],
+    "repro": {
+      "stdin": "a  b\n",
+      "expectedOutput": "2",
+      "note": "中间两个空格"
+    },
+    "lesson": "`split(' ')` 和 `split()` 差很远：前者按单个空格切、会留下空串；后者把连续空白当一个分隔符，还自动忽略首尾空白。",
+    "explanation": "`'a  b'.split(' ')` → ['a', '', 'b']，长度 3；`'a  b'.split()` → ['a', 'b']，长度 2。"
+  },
+  "encouragement": "审查到位!"
+}

@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "0-1 背包最大价值",
+  "concept": "一维滚动数组",
+  "difficulty": "intermediate",
+  "instruction": "**代码调优 · 05 记忆化与动态规划**\n\n**需求：** 第一行两个整数 n 和 cap（0 ≤ n ≤ 24，0 ≤ cap ≤ 200），接下来 n 行每行两个整数 w 和 v，表示一件物品的重量和价值（w 为正整数，v ≥ 0）。每件物品最多只能选一次，求在总重量不超过 cap 的前提下能获得的最大总价值；可以一件都不选（价值为 0）。\n\n**现状：** AI 给出了下面的实现——功能正确，但物品到 22 件左右时明显变慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，保持相同的输入输出格式，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "「选 / 不选」的分支树里，很多相同的 (件数, 剩余容量) 被算了多次",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 27 行）",
+    "code": "import sys\n\ndef best(i, cap, items):\n    if i == len(items):\n        return 0\n    w, v = items[i]\n    res = best(i + 1, cap, items)\n    if w <= cap:\n        cand = v + best(i + 1, cap - w, items)\n        if cand > res:\n            res = cand\n    return res\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n, cap = int(data[0]), int(data[1])\n    items = []\n    idx = 2\n    for _ in range(n):\n        items.append((int(data[idx]), int(data[idx + 1])))\n        idx += 2\n    print(best(0, cap, items))\n\nmain()\n",
+    "referenceFix": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n, cap = int(data[0]), int(data[1])\n    items = []\n    idx = 2\n    for _ in range(n):\n        items.append((int(data[idx]), int(data[idx + 1])))\n        idx += 2\n    dp = [0] * (cap + 1)\n    for w, v in items:\n        for c in range(cap, w - 1, -1):\n            cand = dp[c - w] + v\n            if cand > dp[c]:\n                dp[c] = cand\n    print(dp[cap])\n\nmain()\n",
+    "cases": [
+      {
+        "stdin": "3 5\n5 10\n4 40\n6 30\n",
+        "expectedOutput": "40",
+        "note": "经典样例：只选重量 4 的物品"
+      },
+      {
+        "stdin": "0 10\n\n",
+        "expectedOutput": "0",
+        "note": "边界：没有物品"
+      },
+      {
+        "stdin": "3 0\n1 5\n2 6\n3 7\n",
+        "expectedOutput": "0",
+        "note": "边界：容量为 0"
+      },
+      {
+        "stdin": "4 7\n1 1\n3 4\n4 5\n5 7\n",
+        "expectedOutput": "9",
+        "note": "重量 3 + 4，价值 4 + 5"
+      },
+      {
+        "stdin": "2 10\n11 100\n12 200\n",
+        "expectedOutput": "0",
+        "note": "所有物品都超重"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：原版对每件物品分成「选 / 不选」两条分支，最坏情况下的时间复杂度是？",
+      "options": [
+        "O(n × cap)",
+        "O(n log n)",
+        "O(2^n)",
+        "O(n²)"
+      ],
+      "answer": "O(2^n)"
+    },
+    "complexity": {
+      "timeBefore": "O(2^n)",
+      "timeAfter": "O(n × cap)",
+      "spaceBefore": "O(n)",
+      "spaceAfter": "O(cap)"
+    },
+    "lesson": "原版对每件物品做“选 / 不选”的二叉决策，递归树最坏有 2^n 个叶子，所以时间复杂度是 O(2^n)。很多分支其实到达了相同的状态——处理完第 i 件物品后、剩余容量相同时，后续的最优值完全一样，却一遍遍地被重算。\n\n用 DP 表示：dp[c] 表示容量为 c 时能获得的最大价值。处理每件物品 (w, v) 时，dp[c] = max(dp[c], dp[c - w] + v)。因为一维数组会被反复复用，必须让容量 c 从大到小遍历——这样 dp[c - w] 还是“没考虑当前物品”的旧值，保证每件物品只用一次。\n\n对比第 3 题零钱兑换：那是完全背包（硬币无限用），dp[a - c] 允许包含当前硬币，所以从 1 到 amount 正向遍历；这里是 0-1 背包，反向遍历。\n\n为什么 AI 常写原版：选 / 不选的递归最贴合定义，n ≤ 20 时也能跑。\n\n取舍：O(n × cap) 时间、O(cap) 空间是“按容量做状态”的典型空间换时间；若 cap 极大（如 10^9）而 n 很小，伪多项式 DP 反而不可行，需要 meet-in-the-middle 或分支限界。",
+    "explanation": "关键优化点：\n- `dp = [0] * (cap + 1)`：dp[c] 表示容量不超过 c 时的最大价值，容量为 0 时价值为 0；\n- 外层遍历每件物品 (w, v)，内层 `for c in range(cap, w - 1, -1)` 从大到小枚举容量；\n- 反向遍历的原因：计算 dp[c] 时用到的 dp[c - w] 必须还是上一件物品处理后的旧值；如果正向遍历，dp[c - w] 可能已经被当前物品更新过，同一件物品就会被重复选入（退化成完全背包）；\n- `cand = dp[c - w] + v`，与 `dp[c]`（不选当前物品的最优值）取较大者；\n- 容量小于 w 的格子无需更新，所以循环下界是 w；\n- 最终 `dp[cap]` 即答案，时间 O(n × cap)，空间 O(cap)。",
+    "benchmark": {
+      "stdin": "22 85\n5 5\n12 10\n8 15\n4 20\n11 8\n7 13\n3 18\n10 6\n6 11\n2 16\n9 4\n5 9\n12 14\n8 19\n4 7\n11 12\n7 17\n3 5\n10 10\n6 15\n2 20\n9 8\n",
+      "note": "规模：n = 22 件物品，cap = 85（原版展开约 2^22 条分支）"
+    }
+  },
+  "encouragement": "一维数组反向遍历，0-1 背包的经典收尾！"
+}

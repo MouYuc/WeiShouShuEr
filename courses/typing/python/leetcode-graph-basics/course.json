@@ -1,0 +1,26 @@
+{
+  "id": "leetcode-graph-basics",
+  "title": "力扣·图论基础(DFS/BFS)",
+  "description": "岛屿系列与连通块:DFS 沉岛、Flood Fill、多源 BFS、邻接矩阵与周长计数",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法训练",
+  "groupIndex": 7,
+  "concepts": [
+    "DFS 沉岛",
+    "Flood Fill",
+    "多源 BFS",
+    "连通块",
+    "周长计数"
+  ],
+  "estimatedMinutes": 28,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

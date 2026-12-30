@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "ParallelEmbedding.forward:掩码与归约",
+  "concept": "分布式通信",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 113–130 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\nforward 的分布式套路:越界 token 置 0 → 查本进程词表 → 结果清零 → all_reduce 求和。掩码变量 mask 在两个 world_size 分支间共享。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "all_reduce 一次通信完成跨进程嵌入。",
+  "targetCode": "\n        Returns:\n            torch.Tensor: Embedded representations.\n\n        Raises:\n            ValueError: If `world_size` is not defined.\n        \"\"\"\n        if world_size > 1:\n            mask = (x < self.vocab_start_idx) | (x >= self.vocab_end_idx)\n            x = x - self.vocab_start_idx\n            x[mask] = 0\n        y = F.embedding(x, self.weight)\n        if world_size > 1:\n            y[mask] = 0\n            dist.all_reduce(y)\n        return y",
+  "encouragement": "真实仓库的手感,拿下!"
+}

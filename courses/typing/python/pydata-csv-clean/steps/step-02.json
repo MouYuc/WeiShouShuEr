@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "去重:完全相同的行",
+  "concept": "去重",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n数据里最常见的问题:**整行重复**。用一个 seen 集合记录见过的原始行,第二次出现直接丢弃。\n\n要点:`seen` 集合 + 条件 continue;**保留首次出现**、丢弃后续——去重的标准语义。空行也跳过。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "seen 集合记住见过的行。",
+  "targetCode": "import sys\n\nseen = set()\nkept = 0\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip() or line in seen:\n        continue\n    seen.add(line)\n    kept += 1\n    print(line)\n\nprint(f\"kept {kept} rows\")",
+  "stdin": "1,Alice,30,Shanghai\n2,Bob,25,\n3,Carol,28,Beijing\n1,Alice,30,Shanghai\n\n4,Dave,notanumber,Xian\n",
+  "expectedOutput": "1,Alice,30,Shanghai\n2,Bob,25,\n3,Carol,28,Beijing\n4,Dave,notanumber,Xian\nkept 4 rows",
+  "encouragement": "重复行无处遁形!"
+}

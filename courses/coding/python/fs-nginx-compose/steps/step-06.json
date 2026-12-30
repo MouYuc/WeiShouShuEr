@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "SPA 部署:try_files 回退",
+  "concept": "Nginx · try_files",
+  "difficulty": "basic",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0) · 官方维护的 Docker Compose 示例合集**\n源文件：`react-nginx/.nginx/nginx.conf` 第 1–16 行（16 行）\n\n单页应用（React）的 nginx 静态部署：`root /usr/share/nginx/html;` 指定静态文件根目录，`index index.html index.htm;` 指定目录默认首页。`location /` 中的 `try_files $uri /index.html =404;` 是 SPA 的关键：先按请求路径找真实文件；找不到就检查根目录下的 `/index.html` 是否存在，存在则内部重定向到它、交给前端路由；只有连 `/index.html` 都不存在时才返回 404。`error_page` 与 `location = /50x.html` 把 5xx 错误指向静态错误页。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`try_files` 依次尝试，最后一个参数决定未命中后的去向。",
+  "targetCode": "server {\n\n  listen 80;\n\n  location / {\n    root   /usr/share/nginx/html;\n    index  index.html index.htm;\n    try_files $uri /index.html =404;\n  }\n\n  error_page   500 502 503 504  /50x.html;\n\n  location = /50x.html {\n    root   /usr/share/nginx/html;\n  }\n}",
+  "encouragement": "一行 try_files，救活所有前端路由刷新。"
+}

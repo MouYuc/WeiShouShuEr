@@ -1,0 +1,24 @@
+{
+  "id": "minisearch-cli",
+  "title": "minisearch ⑥ CLI 主入口",
+  "description": "迷你搜索引擎第 6 阶段:命令解析、search 主路径、stats、help 与 v1.0 收官",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "advanced",
+  "group": "真实项目连载",
+  "groupIndex": 9,
+  "concepts": [
+    "命令解析",
+    "search 主路径",
+    "CLI 收官"
+  ],
+  "estimatedMinutes": 24,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

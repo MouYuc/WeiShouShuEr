@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "Nginx 主配置:进程与 HTTP 块",
+  "concept": "Nginx · 主配置",
+  "difficulty": "basic",
+  "instruction": "**真实开源项目跟敲 · docker/awesome-compose (CC0-1.0) · 官方维护的 Docker Compose 示例合集**\n源文件：`nginx-wsgi-flask/nginx/nginx.conf` 第 1–10 行（10 行）\n\nnginx 主配置的骨架：`worker_processes auto;` 让工作进程数跟随 CPU 核数；`events { worker_connections 1024; }` 设定单个工作进程的最大连接数；`http { ... }` 块容纳所有 HTTP 相关配置。进入 http 块后先用 `include /etc/nginx/mime.types;` 引入扩展名到 MIME 类型的映射（决定响应头 Content-Type），再用 `default_type application/octet-stream;` 为未知类型兜底。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "先 include mime.types，default_type 兜底。",
+  "targetCode": "worker_processes auto;\npid        /var/run/nginx.pid;\n\nevents {\n    worker_connections  1024;\n}\n\nhttp {\n    include       /etc/nginx/mime.types;\n    default_type  application/octet-stream;",
+  "encouragement": "先看清 nginx 的层级：全局 → events → http。"
+}

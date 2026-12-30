@@ -1,0 +1,59 @@
+{
+  "type": "review",
+  "title": "调试输出泄露了密码",
+  "concept": "安全漏洞 · 敏感信息写入输出",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入两行 username 和 password；密码长度至少 8 位时输出 `registered <username>`，否则输出 `weak password`。任何时候都不能把密码打印出来。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "第 6 行的 print 是谁留下的？它把什么打了出来？",
+  "review": {
+    "source": "AI 助手生成 · 9 行",
+    "code": "import sys\n\nlines = sys.stdin.read().splitlines()\nusername = lines[0].strip()\npassword = lines[1].strip()\nprint(\"debug:\", username, password)\nif len(password) >= 8:\n    print(\"registered \" + username)\nelse:\n    print(\"weak password\")",
+    "verdict": "revise",
+    "defectLines": [
+      6
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "需求误解",
+      "边界条件",
+      "逻辑错误",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nlines = sys.stdin.read().splitlines()\nusername = lines[0].strip()\npassword = lines[1].strip()\nprint(\"debug:\", username, password)\nif len(password) >= 8:\n    print(\"registered \" + username)\nelse:\n    print(\"weak password\")",
+    "referenceFix": "import sys\n\nlines = sys.stdin.read().splitlines()\nusername = lines[0].strip()\npassword = lines[1].strip()\nif len(password) >= 8:\n    print(\"registered \" + username)\nelse:\n    print(\"weak password\")",
+    "cases": [
+      {
+        "stdin": "bob\nsupersecret\n",
+        "expectedOutput": "registered bob",
+        "note": "正常注册"
+      },
+      {
+        "stdin": "bob\n123\n",
+        "expectedOutput": "weak password",
+        "note": "密码太短"
+      },
+      {
+        "stdin": "amy\n12345678\n",
+        "expectedOutput": "registered amy",
+        "note": "恰好 8 位"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "print\\([^\\)]*\\bpassword\\b\\s*[,)]",
+        "message": "修复后的代码不能把密码打印出来"
+      }
+    ],
+    "repro": {
+      "stdin": "bob\nsupersecret\n",
+      "expectedOutput": "registered bob",
+      "note": "正常注册"
+    },
+    "lesson": "AI 为了『方便调试』加的 `print(password)` 会进日志、进监控——密码、令牌、身份证号永远不能出现在输出里。",
+    "explanation": "第 6 行调试输出把明文密码打了出来；删掉它即可，其余逻辑（长度 >= 8、输出格式）是正确的。"
+  },
+  "encouragement": "审查到位!"
+}

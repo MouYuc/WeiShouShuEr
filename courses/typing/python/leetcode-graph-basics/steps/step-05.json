@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "省份数量(连通块)",
+  "concept": "邻接矩阵连通",
+  "difficulty": "intermediate",
+  "instruction": "**省份数量**：`n x n` 邻接矩阵,`M[i][j]=1` 表示 i 与 j 直接相连。省份是**传递闭包**后的连通块(直接或间接相连)。\n\n输入格式：第一行 n;接下来 n 行邻接矩阵。\n输出格式：省份数量。\n\n示例输入：\n```\n3\n110\n110\n001\n```\n示例输出：\n```\n2\n```\n\n提示：遍历每个人,未访问就 DFS 标记整个朋友圈,计数加一——邻接矩阵版岛屿。",
+  "hint": "力扣题号：547。校验关键词：`visit`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef provinces(matrix):\n    n = len(matrix)\n    seen = set()\n\n    def visit(i):\n        if i in seen:\n            return\n        seen.add(i)\n        for j in range(n):\n            if matrix[i][j] == 1:\n                visit(j)\n\n    count = 0\n    for i in range(n):\n        if i not in seen:\n            count += 1\n            visit(i)\n    return count\n\n\nlines = sys.stdin.read().splitlines()\nn = int(lines[0])\nmatrix = [list(map(int, lines[i + 1])) for i in range(n)]\nprint(provinces(matrix))",
+  "stdin": "3\n110\n110\n001\n",
+  "expectedOutput": "2",
+  "encouragement": "朋友圈合并!"
+}

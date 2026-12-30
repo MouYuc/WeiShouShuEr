@@ -1,0 +1,96 @@
+{
+  "type": "optimize",
+  "title": "订单结算：消灭魔法数",
+  "concept": "具名常量",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 07 可读性重构 · 消灭魔法数**\n\n**需求：** 读入订单金额并计算应付总额：\n- 首行为订单数 n，接下来 n 行每行一个整数（订单金额，单位元）；\n- 先求小计；每满 200 元立减 20 元（按 `小计 // 200` 的次数减）；\n- 满减后若金额 ≥ 500 元，再打 9 折（向下取整到元）；\n- 折后金额 ≥ 99 元包邮，否则加收 12 元运费；\n- 若没有任何订单（n = 0），直接输出 0。\n\n**现状：** AI 给出的实现功能正确，但业务数字全是硬编码的「魔法数」：读代码的人不知道 200、20、0.9、99、12 分别代表什么，规则一改就要满文件找数字。\n\n**你的任务：**\n1. 读懂原版逻辑与边界（等价用例会逐字符比对输出）；\n2. 回答下方问题，判断最该优先修掉的可读性问题；\n3. 按下面的重构要求改写代码，提交后先跑等价用例，再检查静态规则。\n\n**重构要求：**\n- 在模块顶部定义 6 个具名常量，后续逻辑只引用常量名：\n  `FULL_REDUCTION_THRESHOLD = 200`、`FULL_REDUCTION_AMOUNT = 20`、`VIP_THRESHOLD = 500`、`VIP_DISCOUNT = 0.9`、`FREE_SHIPPING_THRESHOLD = 99`、`SHIPPING_FEE = 12`；\n- 除这 6 行常量定义外，任何一行都不得再出现裸数字 200 / 20 / 500 / 99 / 12 / 0.9；\n- 保持计算顺序与输出结果完全不变。",
+  "hint": "给每个业务数字起一个说人话的名字。",
+  "optimize": {
+    "source": "AI 生成 · 正确但满是魔法数（约 30 行）",
+    "code": "import sys\n\n\ndef main():\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    amounts = data[1:1 + n]\n    if not amounts:\n        print(0)\n        return\n    total = 0\n    for a in amounts:\n        total += a\n    total -= (total // 200) * 20\n    if total >= 500:\n        total = int(total * 0.9)\n    if total >= 99:\n        shipping = 0\n    else:\n        shipping = 12\n    print(total + shipping)\n\n\nmain()\n",
+    "referenceFix": "import sys\n\nFULL_REDUCTION_THRESHOLD = 200\nFULL_REDUCTION_AMOUNT = 20\nVIP_THRESHOLD = 500\nVIP_DISCOUNT = 0.9\nFREE_SHIPPING_THRESHOLD = 99\nSHIPPING_FEE = 12\n\n\ndef main():\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    amounts = data[1:1 + n]\n    if not amounts:\n        print(0)\n        return\n    subtotal = sum(amounts)\n    reduction_count = subtotal // FULL_REDUCTION_THRESHOLD\n    subtotal -= reduction_count * FULL_REDUCTION_AMOUNT\n    if subtotal >= VIP_THRESHOLD:\n        subtotal = int(subtotal * VIP_DISCOUNT)\n    shipping = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else SHIPPING_FEE\n    print(subtotal + shipping)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "3\n50\n60\n80\n",
+        "expectedOutput": "190",
+        "note": "普通订单：小计 190，满 99 包邮，未触发满减"
+      },
+      {
+        "stdin": "4\n50\n50\n50\n50\n",
+        "expectedOutput": "180",
+        "note": "边界：小计恰好 200，满减一次后 180 并包邮"
+      },
+      {
+        "stdin": "6\n100\n100\n100\n100\n100\n100\n",
+        "expectedOutput": "486",
+        "note": "小计 600 -> 满减 3 次得 540 -> 满 500 打 9 折得 486"
+      },
+      {
+        "stdin": "2\n49\n49\n",
+        "expectedOutput": "110",
+        "note": "边界：98 不满 99，需加 12 元运费"
+      },
+      {
+        "stdin": "2\n49\n50\n",
+        "expectedOutput": "99",
+        "note": "边界：恰好 99 元包邮"
+      },
+      {
+        "stdin": "0\n",
+        "expectedOutput": "0",
+        "note": "边界：没有订单，直接输出 0"
+      }
+    ],
+    "timeGate": false,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版最该优先修掉的可读性问题是什么？",
+      "options": [
+        "业务阈值和折扣率硬编码在逻辑里，读者看不出数字含义",
+        "循环次数太多导致运行超时",
+        "变量名太长影响阅读",
+        "缺少类型注解"
+      ],
+      "answer": "业务阈值和折扣率硬编码在逻辑里，读者看不出数字含义"
+    },
+    "complexity": {
+      "timeBefore": "O(n)",
+      "timeAfter": "O(n)"
+    },
+    "lesson": "魔法数的问题不在「能不能跑」，而在「改了规则会不会漏」：同一业务数字散落在多处，改一处忘一处就是线上 bug。具名常量把「数值」和「含义」绑在一起，代码读起来就是业务规则本身。AI 常写魔法数，是因为它从示例或需求直接翻译数字，目标只是让程序跑通。代价是多写几行常量定义；值得，但也不要过度——只在循环里出现一次、没有业务含义的数字（如 `range(3)` 的 3）不必强起名字。",
+    "explanation": "1. 模块顶部把 6 个业务数字集中定义为大写常量：满减门槛/金额、额外折扣门槛/折扣率、包邮门槛、运费。\n2. `reduction_count = subtotal // FULL_REDUCTION_THRESHOLD` 用常量名表达「满几次」，再乘 `FULL_REDUCTION_AMOUNT`，比 `(total // 200) * 20` 自解释得多。\n3. 折扣判断读作 `subtotal >= VIP_THRESHOLD`，读者一眼就知道这是会员额外折扣线。\n4. 运费改成一行条件表达式，两个分支的含义由 `FREE_SHIPPING_THRESHOLD` 和 `SHIPPING_FEE` 表达。\n5. 提前 `return` 处理空订单，让主路径保持一条直线。",
+    "staticChecks": [
+      {
+        "pattern": "^FULL_REDUCTION_THRESHOLD\\s*=\\s*200\\b",
+        "message": "缺少模块级常量 FULL_REDUCTION_THRESHOLD = 200（满减门槛）"
+      },
+      {
+        "pattern": "^FULL_REDUCTION_AMOUNT\\s*=\\s*20\\b",
+        "message": "缺少模块级常量 FULL_REDUCTION_AMOUNT = 20（每满一次减的金额）"
+      },
+      {
+        "pattern": "^VIP_THRESHOLD\\s*=\\s*500\\b",
+        "message": "缺少模块级常量 VIP_THRESHOLD = 500（额外折扣门槛）"
+      },
+      {
+        "pattern": "^VIP_DISCOUNT\\s*=\\s*0\\.9\\b",
+        "message": "缺少模块级常量 VIP_DISCOUNT = 0.9（额外折扣率）"
+      },
+      {
+        "pattern": "^FREE_SHIPPING_THRESHOLD\\s*=\\s*99\\b",
+        "message": "缺少模块级常量 FREE_SHIPPING_THRESHOLD = 99（包邮门槛）"
+      },
+      {
+        "pattern": "^SHIPPING_FEE\\s*=\\s*12\\b",
+        "message": "缺少模块级常量 SHIPPING_FEE = 12（基础运费）"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^(?!\\s*[A-Z_]+\\s*=).*\\b(?:200|20|500|99|12|0\\.9)\\b",
+        "message": "常量定义之外仍然出现了裸数字（200/20/500/99/12/0.9）：请改为引用上面的具名常量"
+      }
+    ]
+  },
+  "encouragement": "数字有了名字，规则一眼就懂。"
+}

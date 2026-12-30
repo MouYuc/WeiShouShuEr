@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "按用户聚合:defaultdict 计数",
+  "concept": "用户聚合",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n下一个问题:**谁的操作最多?** 按用户聚合操作次数。\n\n要点:`user_kv[5:]` 手工切片取值容易错位——改用 `partition('=')` 更稳;defaultdict(int) 累加。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "partition('=') 取键值,比切片稳。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nops = defaultdict(int)\n\nfor line in sys.stdin.read().splitlines():\n    user_kv = line.split()[3]\n    user = user_kv.partition('=')[2]\n    ops[user] += 1\n\nfor user, n in sorted(ops.items()):\n    print(f\"{user}: {n} actions\")",
+  "stdin": "2026-12-12 09:00:01 INFO user=alice action=login\n2026-12-12 09:05:14 WARN user=bob action=upload\n2026-12-12 09:12:33 ERROR user=alice action=query\n2026-12-12 10:20:00 INFO user=carol action=login\n",
+  "expectedOutput": "alice: 2 actions\nbob: 1 actions\ncarol: 1 actions",
+  "encouragement": "谁在疯狂操作一目了然!"
+}

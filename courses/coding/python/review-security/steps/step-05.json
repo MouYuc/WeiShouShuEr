@@ -1,0 +1,43 @@
+{
+  "type": "review",
+  "title": "输出格式也是需求：Python 字典不是 JSON",
+  "concept": "需求误解 · 输出契约",
+  "difficulty": "basic",
+  "instruction": "**需求：** 输出一行合法的 JSON：{\"ok\": true}（键和字符串用双引号，布尔值是小写 true）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`print(dict)` 输出的是 Python 字面量：单引号、大写 True。JSON 要求什么？",
+  "review": {
+    "source": "AI 助手生成 · 2 行",
+    "code": "data = {\"ok\": True}\nprint(data)",
+    "verdict": "revise",
+    "defectLines": [
+      2
+    ],
+    "defectTypes": [
+      "需求误解"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "需求误解",
+      "边界条件",
+      "逻辑错误",
+      "性能问题"
+    ],
+    "fixStarter": "data = {\"ok\": True}\nprint(data)",
+    "referenceFix": "import json\nprint(json.dumps({\"ok\": True}))",
+    "cases": [
+      {
+        "stdin": "",
+        "expectedOutput": "{\"ok\": true}",
+        "note": "合法 JSON"
+      }
+    ],
+    "repro": {
+      "stdin": "",
+      "expectedOutput": "{\"ok\": true}",
+      "note": "JSON 格式"
+    },
+    "lesson": "接口 / 命令行工具的输出格式也是需求的一部分：Python 打印的 `True`、单引号都不是合法 JSON。交付前把格式逐字核对，必要时用 `json.dumps`。",
+    "explanation": "`print(dict)` 输出 Python 字面量 `{'ok': True}`；`json.dumps` 输出 `{\"ok\": true}`。"
+  },
+  "encouragement": "审查到位!"
+}

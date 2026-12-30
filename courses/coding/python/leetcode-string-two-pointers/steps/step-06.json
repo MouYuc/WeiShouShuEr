@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "字符串相加",
+  "concept": "字符串",
+  "difficulty": "intermediate",
+  "instruction": "给定两个字符串形式的非负整数 `num1` 和 `num2`，计算它们的和并以字符串形式返回。不能直接把字符串转成整数（那样会溢出）。\n\n输入格式：第一行是 `num1`，第二行是 `num2`。\n输出格式：两数之和的字符串。\n\n示例输入：\n```\n456\n77\n```\n示例输出：\n```\n533\n```\n\n提示：从两个字符串的末尾开始逐位相加，用 `carry` 记录进位，最后如果还有进位要补一位。",
+  "hint": "力扣题号：415。校验关键词：`carry`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    num1 = lines[0].strip()\n    num2 = lines[1].strip() if len(lines) > 1 else \"\"\n\n    # TODO: 从末尾逐位相加，用 carry 处理进位\n    print(\"0\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    num1 = lines[0].strip()\n    num2 = lines[1].strip() if len(lines) > 1 else \"\"\n\n    i, j, carry = len(num1) - 1, len(num2) - 1, 0\n    digits = []\n    while i >= 0 or j >= 0 or carry:\n        a = int(num1[i]) if i >= 0 else 0\n        b = int(num2[j]) if j >= 0 else 0\n        total = a + b + carry\n        digits.append(str(total % 10))\n        carry = total // 10\n        i -= 1\n        j -= 1\n    print(\"\".join(reversed(digits)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "533",
+  "stdin": "456\n77\n",
+  "validation": {
+    "type": "contains",
+    "value": "carry"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

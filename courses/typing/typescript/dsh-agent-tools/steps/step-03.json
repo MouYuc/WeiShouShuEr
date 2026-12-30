@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "executeToolBatch:前置校验",
+  "concept": "前置校验",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/tools/src/batch.ts` 第 32–52 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n批处理入口函数的文档注释与前置校验:并发覆盖值必须是正整数,否则 RangeError——**入口先把坏输入拦下**,后面只处理好状态。JSDoc 把异常语义也写全了。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "批处理入口函数的文档注释与前置校验:并发覆盖值必须是正整数,否则 RangeError——**入口先把坏输入拦下**,后",
+  "targetCode": "/** Settled dispatch awaiting model-order finalization. */\ntype Slot = ScheduledToolDispatch & { exec: ToolRunContext }\n\n/** One scheduler group outcome, including a drained cancellation. */\ninterface GroupOutcome {\n  consumed: number\n  aborted: boolean\n  /** Whether any committed result carried {@link ToolExecutionResult.concludesTurn}. */\n  concluded: boolean\n}\n\n/**\n * Execute raw calls with ordered policy and results around overlapping tool bodies.\n * Abort drains started calls and synthesizes results for skipped calls. Internal\n * failures drain before rejecting with the already committed results and context.\n * Concurrency-safe calls run at most `input.maxParallelToolCalls` at once, or\n * {@link DEFAULT_MAX_PARALLEL_TOOL_CALLS} without an override.\n * @param input - raw calls, optional concurrency override, and optional Session owner.\n * @param pipeline - invocation stages that resolve each call's definition.\n * @returns model-ordered outcomes after every started body has settled.\n * @throws RangeError when the explicit concurrency override is not a positive integer.",
+  "encouragement": "真实仓库的手感,拿下!"
+}

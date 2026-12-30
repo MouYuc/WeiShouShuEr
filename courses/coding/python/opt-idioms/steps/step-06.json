@@ -1,0 +1,65 @@
+{
+  "type": "optimize",
+  "title": "判断重复文本是否回文",
+  "concept": "切片反转",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 06 惯用法与惰性**\n\n**需求：** 第一行一个整数 n（1 ≤ n ≤ 5000000），第二行一个只含英文字母的非空字符串 s（不超过 100 个字符）。程序先把 s 重复 n 次得到长文本 t，再忽略大小写判断 t 是否为回文（正着读和倒着读完全相同）：是输出一行 YES，否则输出一行 NO。\n\n**现状：** AI 给出了下面的实现——功能正确，但在展开后的长文本上明显变慢。\n\n**你的任务：**\n1. 先点「跑基准」，看看原版在大规模输入上的真实耗时；\n2. 判断瓶颈在哪（回答下方的问题）；\n3. 在右侧重写优化版，提交后会先跑等价用例，再与原版/参考解在同一台机器上比时间。",
+  "hint": "同样是逐字符比较，为什么手写下标循环比整串操作慢一个数量级？",
+  "optimize": {
+    "source": "AI 生成 · 正确但慢（约 12 行）",
+    "code": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\ns = data[1].lower()\nt = s * n\nok = True\nfor i in range(len(t)):\n    if t[i] != t[len(t) - 1 - i]:\n        ok = False\n        break\nprint(\"YES\" if ok else \"NO\")\n",
+    "referenceFix": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\ns = data[1].lower()\nt = s * n\nprint(\"YES\" if t == t[::-1] else \"NO\")\n",
+    "cases": [
+      {
+        "stdin": "2\nabcba\n",
+        "expectedOutput": "YES",
+        "note": "回文串重复 2 次仍为回文"
+      },
+      {
+        "stdin": "3\nab\n",
+        "expectedOutput": "NO",
+        "note": "ababab 不是回文"
+      },
+      {
+        "stdin": "1\nRaceCar\n",
+        "expectedOutput": "YES",
+        "note": "忽略大小写后是回文"
+      },
+      {
+        "stdin": "5\na\n",
+        "expectedOutput": "YES",
+        "note": "单字符重复 5 次"
+      },
+      {
+        "stdin": "2\nabca\n",
+        "expectedOutput": "NO",
+        "note": "首尾相同但整体不是回文"
+      }
+    ],
+    "timeGate": true,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "先判瓶颈：设展开后文本长为 L，原版在基准输入上的主要问题是？",
+      "options": [
+        "逐字符、逐下标的 Python 循环把每个位置都比了一遍，没有利用 C 级的整串操作",
+        "s * n 构造文本的时间复杂度是 O(n²)",
+        "s.lower() 在每个字符上被重复调用了一次，耗时 O(L²)",
+        "回文判断本身是 O(L²) 的，必须两两比较所有字符"
+      ],
+      "answer": "逐字符、逐下标的 Python 循环把每个位置都比了一遍，没有利用 C 级的整串操作"
+    },
+    "complexity": {
+      "timeBefore": "O(L) · 逐字符 Python 循环",
+      "timeAfter": "O(L) · C 级反转与比较",
+      "spaceBefore": "O(L)",
+      "spaceAfter": "O(L)（多一份反转副本）"
+    },
+    "lesson": "原版是典型的『把 C 能做的事交给 Python 循环』：每个位置都要做下标访问、取对称下标、比较，基准中 720 万字符要跑 720 万轮。Python 的字符串切片 `t[::-1]` 与 `==` 都在 C 层按块处理：一次复制反转串、一次比较，实测快二十倍左右。AI 常写循环版，是因为『首尾对称比较』的算法直觉很强，小例子上也没问题。取舍：切片反转要额外复制一份 O(L) 的字符串，内存紧张的流式场景要慎用；而且如果数据大多『不是回文』，手写双指针往往第一个字符就提前退出，平均耗时反而很短——切片版在基准这种『长回文』的最坏输入上才体现优势。",
+    "explanation": "1) 原版用 `for i in range(len(t))` 遍历所有下标，每轮都算 `len(t) - 1 - i` 并做两次索引，是 Python 字节码级别的逐字符工作。\n2) 参考解 `t == t[::-1]`：切片 `[::-1]` 以步长 -1 一次生成反转后的新字符串，`==` 直接比较两个字符串的内容。\n3) 两者都不需要 Python 循环，整体耗时由 C 层的内存拷贝和比较决定。\n4) 注意：只有长回文这种最坏输入下切片法才明显更快；若想省内存，也可以保留双指针写法，它在多数非回文输入上会提前退出。",
+    "benchmark": {
+      "stdin": "1200000 AbCcbA\n",
+      "note": "n = 1200000，|s| = 6，展开后 720 万字符的回文（最坏情况）"
+    }
+  },
+  "encouragement": "把整串工作交还给 C 层，Python 才会快起来！"
+}

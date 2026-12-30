@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "requestProposal:适配器默认值协商",
+  "concept": "纯函数",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/agent.ts` 第 77–92 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n一个小而完整的纯函数:adapter 若声明『这些参数我来管』,就把它们从请求提案里删掉。展开运算符复制 + delete 的防御式写法。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "纯函数、无副作用,一眼看完。",
+  "targetCode": "function requestProposal(header: EpochHeader): LlmCallConfig {\n  if (header.adapterDefaults === undefined) return header.config\n  const proposal = { ...header.config }\n  if (header.adapterDefaults.reasoningEffort === true) delete proposal.reasoningEffort\n  if (header.adapterDefaults.maxTokens === true) delete proposal.maxTokens\n  return proposal\n}\n\n/**\n * Read the cause `cancel()` passed when aborting a loop-owned signal, copying\n * only the fields `turn/end` records. The live reason stays the caller's\n * object, and Node's fetch assigns a `stack` onto it that `Session.append`\n * would either log or reject as data JSON cannot hold.\n * @param signal - a turn or maintenance signal this loop owns.\n * @returns the copied cause, or undefined while the signal is still live.\n */",
+  "encouragement": "真实仓库的手感,拿下!"
+}

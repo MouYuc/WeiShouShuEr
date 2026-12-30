@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "两数之和",
+  "concept": "哈希表",
+  "difficulty": "basic",
+  "instruction": "给定一个整数数组 `nums` 和一个目标值 `target`，请你在数组中找出「和为目标值」的那两个数，并输出它们的下标（下标从 0 开始，答案唯一，且同一个元素不能使用两次）。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个整数，第三行是 `target`。\n输出格式：两个下标，用空格分隔。\n\n示例输入：\n```\n4\n2 7 11 15\n9\n```\n示例输出：\n```\n1 0\n```\n因为 `nums[0] + nums[1] == 2 + 7 == 9`。\n\n提示：边遍历边用字典（哈希表）记录「值 -> 下标」，对每个数查找 `target - nums[i]` 是否出现过，这样一次遍历就能解决。",
+  "hint": "力扣题号：1。校验关键词：`seen`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef read_ints(lines, idx):\n    return list(map(int, lines[idx].split()))\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    nums = read_ints(lines, 1)\n    target = int(lines[2].strip())\n\n    # TODO: 用哈希表在这里找出两个下标\n    print(0, 0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef read_ints(lines, idx):\n    return list(map(int, lines[idx].split()))\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    nums = read_ints(lines, 1)\n    target = int(lines[2].strip())\n\n    seen = {}  # 值 -> 下标\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            print(seen[need], i)\n            return\n        seen[x] = i\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0 1",
+  "stdin": "4\n2 7 11 15\n9\n",
+  "validation": {
+    "type": "contains",
+    "value": "seen"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

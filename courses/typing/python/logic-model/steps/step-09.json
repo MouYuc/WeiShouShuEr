@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "带编号遍历 → enumerate",
+  "concept": "enumerate",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:输出序号和分数】enumerate(scores, 1) 从几开始编号?打印几行?",
+  "hint": "start=1 让编号从 1 开始。",
+  "targetCode": "scores = [60, 70, 80]\nfor i, s in enumerate(scores, 1):\n    print(i, s)",
+  "stdin": "",
+  "expectedOutput": "1 60\n2 70\n3 80",
+  "predict": {
+    "answer": "1 60\n2 70\n3 80",
+    "reveal": "**逐行解读:**\n- enumerate(scores, 1) 每轮给出 (编号, 元素),编号从 1 开始\n- 依次打印:1 60 / 2 70 / 3 80\n- 不用再手写下标 i = i + 1\n\n**状态推演:** (1,60) → (2,70) → (3,80)"
+  },
+  "encouragement": "要编号,用 enumerate!"
+}

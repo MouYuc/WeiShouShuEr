@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.7 词库外置:CSV 解析",
+  "concept": "数据解析",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 词库写死在代码里,加单词要改源码。**本步增量:** 词库从外部进来。\n本课约定:用 stdin 模拟词库文件(和 csaudit 连载一样;真实版读 words.txt,一行一条 `word,meaning`)。\n```\n输入:5 行 CSV 词库\n输出:\nloaded 5 words\napple -- a round fruit\n... (共 5 行)\n```\n\n**逐行解读:**\n- `sys.stdin.read()` — 一次读入全部输入;`.splitlines()` 按行切开成列表\n- `if not line: continue` — 空行跳过:解析永远要防脏数据\n- `word, meaning = line.split(',')` — 按逗号切开、一次解包两个字段(v0.1 元组结构的来源)\n- `vocab.append((word, meaning))` — 解析结果装回熟悉的元组列表:后面的功能全部不用改\n\n**逻辑点:** 好的增量改造是「换数据来源,不动数据形状」——v0.1 定下的 (word, meaning) 结构让 v0.7 只改加载,不改业务。",
+  "hint": "splitlines 按行切;split(',') 按逗号切;解析结果还是元组列表。",
+  "targetCode": "import sys\n\nvocab = []\nfor line in sys.stdin.read().splitlines():\n    if not line:\n        continue\n    word, meaning = line.split(',')\n    vocab.append((word, meaning))\nprint('loaded', len(vocab), 'words')\nfor word, meaning in vocab:\n    print(word, '--', meaning)",
+  "stdin": "apple,a round fruit\nriver,flowing water\nnight,time of darkness\ncloud,floats in the sky\ntrain,runs on rails\n",
+  "expectedOutput": "loaded 5 words\napple -- a round fruit\nriver -- flowing water\nnight -- time of darkness\ncloud -- floats in the sky\ntrain -- runs on rails",
+  "encouragement": "词库与代码分家!"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "fs-devops",
+  "title": "全栈实战 · 03 CI/CD、容器与 Nginx",
+  "description": "真实开源项目的 GitHub Actions 工作流、Dockerfile、compose 与 Nginx 配置（跟敲 10 步）+ 四道部署审查题（工作流令牌、转发头、proxy_pass 斜杠、Dockerfile 非 root）。",
+  "language": "devops",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · CI/CD 与 Nginx",
+  "groupIndex": 0,
+  "concepts": [
+    "GitHub Actions",
+    "Dockerfile",
+    "Docker Compose",
+    "Nginx upstream",
+    "proxy_pass",
+    "proxy_cache",
+    "安全审查"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json",
+    "steps/step-11.json",
+    "steps/step-12.json",
+    "steps/step-13.json",
+    "steps/step-14.json"
+  ]
+}

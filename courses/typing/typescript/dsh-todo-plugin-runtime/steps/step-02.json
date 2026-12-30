@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "快照写入:会话事件",
+  "concept": "持久化",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 91–112 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n每次写入 append 一条 todo/write 快照事件:回放即最终态(last-write-wins),UI 从会话事件流渲染——**不存可变状态,只存事件**。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "事件溯源的最小应用。",
+  "targetCode": "\nconst DESCRIPTION_SINGLE =\n  'While work remains, keep exactly one todo `in_progress`. '\n\nconst DESCRIPTION_TAIL = 'Mark each todo `completed` as soon as it is done.'\n\n/**\n * The model-facing description for one activation. The active-status clause is the only part that\n * varies, because it is the only instruction the parallel policy changes.\n * @param allowParallel - whether several todos may be `in_progress` at once.\n * @returns the composed tool description.\n */\nfunction describe(allowParallel: boolean): string {\n  return DESCRIPTION_HEAD\n    + (allowParallel ? DESCRIPTION_PARALLEL : DESCRIPTION_SINGLE)\n    + DESCRIPTION_TAIL\n}\n\n/**\n * Validate the value constraints the ParameterSchemaSpec can't express and build the canonical {@link\n * TodoItem}[]: trimmed non-empty unique content, and at most one `in_progress` item unless the\n * deployment allows parallel work. The registry has already enforced the status enum and rejected",
+  "encouragement": "真实仓库的手感,拿下!"
+}

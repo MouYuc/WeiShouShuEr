@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.1 目录扫描:存在性标记",
+  "concept": "文件扫描",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n真实工具的下一步:**扫描课程目录**,判断每门课有没有 `course.json`。\n\n沙箱里没有文件系统,样例用**尾标 `*` 模拟存在性**(真实版这一行换成 `path.exists()`)。\n\n要点:`rstrip('*')` 取纯路径、`endswith('*')` 读标记,一个循环输出 FOUND/MISSING。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "rstrip('*') 取路径,endswith('*') 读标记。",
+  "targetCode": "import sys\n\nentries = sys.stdin.read().splitlines()\n\nfor entry in entries:\n    path = entry.rstrip('*').strip()\n    exists = entry.endswith('*')\n    status = 'FOUND' if exists else 'MISSING'\n    print(f\"{status}: {path}/course.json\")",
+  "stdin": "python/leetcode-array-hash*\npython/missing-course\njava/leetcode-linked-list*\n",
+  "expectedOutput": "FOUND: python/leetcode-array-hash/course.json\nMISSING: python/missing-course/course.json\nFOUND: java/leetcode-linked-list/course.json",
+  "encouragement": "扫描器成型!"
+}

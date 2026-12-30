@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "相同的树",
+  "concept": "同构递归",
+  "difficulty": "basic",
+  "instruction": "给你**两棵**二叉树的层序数组（`-1` 表示空节点），判断它们是否**完全相同**——结构相同且对应节点值相等。\n\n输入格式：共四行：第一行是第一棵树的数组长度 `n1`，第二行是第一棵树的层序数组；第三行是第二棵树的数组长度 `n2`，第四行是第二棵树的层序数组。\n输出格式：完全相同输出 `true`，否则输出 `false`。\n\n示例输入：\n```\n3\n1 2 3\n3\n1 2 3\n```\n示例输出：\n```\ntrue\n```\n\n提示：递归同构：`isSameTree(p, q)` —— 两边都空则相同；一边空一边不空则不同；值不同则不同；否则同时递归比较 `p.left vs q.left` 和 `p.right vs q.right`。",
+  "hint": "力扣题号：100。校验关键词：`q.val`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n1 = int(lines[0])\n    vals1 = list(map(int, lines[1].split()))\n    n2 = int(lines[2])\n    vals2 = list(map(int, lines[3].split()))\n    tree1 = build_tree(vals1)\n    tree2 = build_tree(vals2)\n\n    # TODO: 递归判断两棵树是否完全相同\n    print(\"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef is_same_tree(p, q):\n    if not p and not q:\n        return True\n    if not p or not q:\n        return False\n    if p.val != q.val:\n        return False\n    return is_same_tree(p.left, q.left) and is_same_tree(p.right, q.right)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n1 = int(lines[0])\n    vals1 = list(map(int, lines[1].split()))\n    n2 = int(lines[2])\n    vals2 = list(map(int, lines[3].split()))\n    tree1 = build_tree(vals1)\n    tree2 = build_tree(vals2)\n    print(\"true\" if is_same_tree(tree1, tree2) else \"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "true",
+  "stdin": "3\n1 2 3\n3\n1 2 3\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "q.val"
+    ]
+  },
+  "encouragement": "同构递归一遍过！"
+}

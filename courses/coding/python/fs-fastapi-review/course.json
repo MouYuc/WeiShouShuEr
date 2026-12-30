@@ -1,0 +1,27 @@
+{
+  "id": "fs-fastapi-review",
+  "title": "全栈实战 · 02 FastAPI 接口与鉴权审查",
+  "description": "审查 AI 生成的 FastAPI 代码：路由缺少登录与归属校验、CORS 通配符、JWT 关闭验签、默认 SECRET_KEY、TrustedHost 通配、响应模型泄露密码哈希。",
+  "language": "python",
+  "category": "backend",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · FastAPI",
+  "groupIndex": 1,
+  "concepts": [
+    "鉴权审查",
+    "CORS",
+    "JWT 验签",
+    "默认密钥",
+    "TrustedHost",
+    "响应模型隔离"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

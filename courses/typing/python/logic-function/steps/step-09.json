@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "先算内层:嵌套调用",
+  "concept": "调用顺序",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【先算内层】quad 调用了两次 double。quad(3) 返回几?",
+  "hint": "double(double(3)):先算里面的 double(3)。",
+  "targetCode": "def double(n):\n    return n * 2\n\ndef quad(n):\n    return double(double(n))\n\nprint(quad(3))",
+  "stdin": "",
+  "expectedOutput": "12",
+  "predict": {
+    "answer": "12",
+    "reveal": "**逐行解读:**\n- 调用 quad(3):n=3 → 先算内层 `double(3)` = 6\n- 再算外层 `double(6)` = 12\n- 返回 12 → 打印 12\n- 括号从里往外算,函数调用也一样\n\n**状态推演:** quad(3) → double(3)=6 → double(6)=12"
+  },
+  "encouragement": "嵌套调用,从里往外算!"
+}

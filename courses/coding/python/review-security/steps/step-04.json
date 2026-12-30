@@ -1,0 +1,58 @@
+{
+  "type": "review",
+  "title": "包含 admin 就放行？",
+  "concept": "安全漏洞 · 权限判断",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入两行：第一行是角色，第二行是用户名。只有角色恰好等于 admin 时才输出 `deleted <用户名>`，否则输出 denied。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`\"admin\" in \"admin_fake\"` 是真还是假？",
+  "review": {
+    "source": "AI 助手生成 · 9 行",
+    "code": "import sys\n\nlines = sys.stdin.read().splitlines()\nrole = lines[0].strip()\nname = lines[1].strip()\nif \"admin\" in role:\n    print(\"deleted \" + name)\nelse:\n    print(\"denied\")",
+    "verdict": "revise",
+    "defectLines": [
+      6
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "需求误解",
+      "边界条件",
+      "逻辑错误",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nlines = sys.stdin.read().splitlines()\nrole = lines[0].strip()\nname = lines[1].strip()\nif \"admin\" in role:\n    print(\"deleted \" + name)\nelse:\n    print(\"denied\")",
+    "referenceFix": "import sys\n\nlines = sys.stdin.read().splitlines()\nrole = lines[0].strip()\nname = lines[1].strip()\nif role == \"admin\":\n    print(\"deleted \" + name)\nelse:\n    print(\"denied\")",
+    "cases": [
+      {
+        "stdin": "admin\nbob\n",
+        "expectedOutput": "deleted bob",
+        "note": "真正的管理员"
+      },
+      {
+        "stdin": "user\nbob\n",
+        "expectedOutput": "denied",
+        "note": "普通用户"
+      },
+      {
+        "stdin": "admin_fake\nbob\n",
+        "expectedOutput": "denied",
+        "note": "伪造角色名"
+      },
+      {
+        "stdin": "superadmin\nbob\n",
+        "expectedOutput": "denied",
+        "note": "前缀/后缀包含"
+      }
+    ],
+    "repro": {
+      "stdin": "admin_fake\nbob\n",
+      "expectedOutput": "denied",
+      "note": "伪造角色名"
+    },
+    "lesson": "用 `in` / 正则做权限判断，『包含 admin』的任意字符串都会放行。权限、白名单比较必须用精确相等（`==` 或固定集合成员判断）。",
+    "explanation": "`\"admin\" in \"admin_fake\"` 为 True，权限被绕过。改成 `role == \"admin\"`。"
+  },
+  "encouragement": "审查到位!"
+}

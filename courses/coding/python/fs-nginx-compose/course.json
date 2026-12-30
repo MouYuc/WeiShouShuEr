@@ -1,0 +1,31 @@
+{
+  "id": "fs-nginx-compose",
+  "title": "全栈实战 · 08 Nginx 进阶与容器编排",
+  "description": "跟敲真实开源项目 docker/awesome-compose (CC0-1.0) 的 Nginx 主配置与 Compose 服务编排：主配置结构、扩展日志格式、传输与安全开关、反代服务挂载与依赖、健康检查与启动命令、SPA try_files 回退（6 步跟敲）。随后完成 4 道 Nginx 配置审查题：SPA 刷新 404、add_header 继承陷阱、gzip 配置不当、proxy_cache 击穿。跟敲按真实源码逐行复刻；审查题为静态规则判定，修复代码必须逐条满足配置要求。",
+  "language": "devops",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · CI/CD 与 Nginx",
+  "groupIndex": 1,
+  "concepts": [
+    "Nginx",
+    "nginx.conf",
+    "Compose 编排",
+    "proxy_cache",
+    "try_files",
+    "配置审查"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json"
+  ]
+}

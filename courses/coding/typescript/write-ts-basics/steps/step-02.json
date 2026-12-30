@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "用 interface 格式化学生资料",
+  "concept": "interface 对象结构 / 格式化函数",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入若干条学生记录，用 `interface` 描述学生对象，并通过格式化函数为每位学生输出一行资料卡。\n\n**输入格式：** 第一行是整数 n（0 ≤ n ≤ 100）；接下来 n 行，每行是一条学生记录 `name age score`：name 由小写英文字母组成（长度 1~10），age 是 1~120 的整数，score 是 0~100 的数字且最多 1 位小数。字段之间用一个或多个空格分隔，行首、行尾可能有多余空格，记录之间可能出现空行。\n\n**输出格式：** 按输入顺序为每位学生输出一行：`<编号>. <name>: age=<age>, score=<score>`，编号从 1 开始；score 固定保留 1 位小数（整数分也补 `.0`，例如 `100` 输出为 `100.0`）。若 n = 0，只输出一行 `EMPTY`。\n\n**示例输入：**\n```\n3\nalice 20 92.5\nbob 19 100\ncarol 21 0\n```\n\n**示例输出：**\n```\n1. alice: age=20, score=92.5\n2. bob: age=19, score=100.0\n3. carol: age=21, score=0.0\n```\n\n**注意：** 输出保持输入中的学生顺序，不要按分数或姓名重新排序；年龄原样输出；编号后是一个英文句点加一个空格，`age=` 与 `score=` 后的格式必须与示例完全一致；空行会被忽略；即使有学生姓名相同也各自输出一行。\n\n本题按 TypeScript 判题：文件为 `main.ts`，采用 CommonJS 脚本风格（不要写 `import`/`export`）；`require`、`console`、`process` 以及 `fs` 模块由执行器全局提供，可以用 `const fs = require(\"fs\");` 与 `const input: string = fs.readFileSync(0, \"utf8\");` 读取标准输入；提交后先执行 `tsc --noEmit --strict` 严格类型检查，通过后再用 `node main.ts` 运行。请为所有函数参数与返回值显式标注类型，不要用 `any`、`@ts-ignore` 或类型断言绕过检查；输出只使用 ASCII 字符，不要输出多余提示语。",
+  "hint": "用 interface 声明三个字段，写解析函数和格式化函数各一个。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\ninterface Student {\n  name: string;\n  age: number;\n  score: number;\n}\n\nfunction parseStudent(line: string): Student {\n  const parts: string[] = line.split(/\\s+/);\n  return { name: parts[0], age: Number(parts[1]), score: Number(parts[2]) };\n}\n\nfunction formatStudent(index: number, s: Student): string {\n  return `${index}. ${s.name}: age=${s.age}, score=${s.score.toFixed(1)}`;\n}\n\nconst lines: string[] = String(fs.readFileSync(0, \"utf8\")).split(/\\r?\\n/).map((l: string): string => l.trim()).filter((l: string): boolean => l.length > 0);\nconst n: number = Number(lines[0]);\nif (n === 0) {\n  console.log(\"EMPTY\");\n}\nfor (let i = 1; i <= n; i++) {\n  console.log(formatStudent(i, parseStudent(lines[i])));\n}\n",
+  "stdin": "3\nalice 20 92.5\nbob 19 100\ncarol 21 0\n",
+  "expectedOutput": "1. alice: age=20, score=92.5\n2. bob: age=19, score=100.0\n3. carol: age=21, score=0.0",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "EMPTY",
+      "note": "空名单"
+    },
+    {
+      "stdin": "1\nzoe 18 0\n",
+      "expectedOutput": "1. zoe: age=18, score=0.0",
+      "note": "单人零分"
+    },
+    {
+      "stdin": "4\namy 21 88\nben 19 59.5\ncat 20 100\ndan 22 72.3\n",
+      "expectedOutput": "1. amy: age=21, score=88.0\n2. ben: age=19, score=59.5\n3. cat: age=20, score=100.0\n4. dan: age=22, score=72.3",
+      "note": "整数补小数位"
+    },
+    {
+      "stdin": "3\n  li   20   90.5 \n\nwu 21 80\n   chen 22 70.5\n",
+      "expectedOutput": "1. li: age=20, score=90.5\n2. wu: age=21, score=80.0\n3. chen: age=22, score=70.5",
+      "note": "多余空白空行"
+    },
+    {
+      "stdin": "2\nmax 100 99.9\nmin 1 0.1\n",
+      "expectedOutput": "1. max: age=100, score=99.9\n2. min: age=1, score=0.1",
+      "note": "极端年龄"
+    }
+  ],
+  "explanation": "**思路**：先用 `interface Student { name: string; age: number; score: number; }` 约定对象的结构；`parseStudent` 把一行文本按空白切分，用 `Number(...)` 转换后返回 `Student`；`formatStudent` 只负责把一个 `Student` 渲染成文本，其中 `score.toFixed(1)` 固定 1 位小数；主流程先读入、逐行 `trim` 并过滤空行，再按编号循环输出，n = 0 时输出 `EMPTY`。\n\n**边界**：n = 0 时循环一次也不执行，只输出 `EMPTY`；分数为 `0` 或 `100` 时 `toFixed(1)` 会补成 `0.0`、`100.0`；记录之间有空行或多列空白时，先 `trim` 再 `split` 按空白切分就能得到干净字段；相同姓名不做合并，按输入顺序各自编号。",
+  "encouragement": "interface 一写，对象的结构就清清楚楚！"
+}

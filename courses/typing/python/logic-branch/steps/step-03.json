@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "两个独立 if 都会检查",
+  "concept": "独立判断",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【两个独立 if】这里没有 elif。12 同时满足哪些条件?会打印几行?",
+  "hint": "每个 if 都是独立的判断,互不影响。",
+  "targetCode": "n = 12\nif n % 2 == 0:\n    print('even')\nif n % 3 == 0:\n    print('div3')",
+  "stdin": "",
+  "expectedOutput": "even\ndiv3",
+  "predict": {
+    "answer": "even\ndiv3",
+    "reveal": "**逐行解读:**\n- 第一个 if:12 % 2 == 0 为真 → 打印 even\n- 第二个 if 是**全新的判断**,照样执行:12 % 3 == 0 为真 → 打印 div3\n- 独立 if ≠ elif:elif 命中即停,独立 if 每个都要过一遍\n\n**状态推演:** n=12 → even → div3"
+  },
+  "encouragement": "elif 命中即停,独立 if 个个都查!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "腐烂橘子(多源 BFS)",
+  "concept": "多源 BFS",
+  "difficulty": "intermediate",
+  "instruction": "**腐烂橘子**(多源 BFS)：网格里 `2` 是烂橘、`1` 是鲜橘、`0` 是空。每分钟烂橘四向扩散,**求全部腐烂的分钟数**;有鲜橘永远烂不到输出 `-1`。\n\n输入格式：若干行 0/1/2 字符网格。\n输出格式：全部腐烂的分钟数(或 -1)。\n\n示例输入：\n```\n200\n012\n111\n```\n示例输出：\n```\n2\n```\n\n提示：**多源 BFS**——所有烂橘同时入队做起点,逐层扩散,层数即分钟数。",
+  "hint": "力扣题号：994。校验关键词：`queue`，代码里要出现它。",
+  "targetCode": "import sys\nfrom collections import deque\n\n\ndef minutes(grid):\n    rows, cols = len(grid), len(grid[0])\n    queue = deque()\n    fresh = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '2':\n                queue.append((r, c, 0))\n            elif grid[r][c] == '1':\n                fresh += 1\n\n    last = 0\n    while queue:\n        r, c, t = queue.popleft()\n        last = t\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == '1':\n                grid[nr][nc] = '2'\n                fresh -= 1\n                queue.append((nr, nc, t + 1))\n    return -1 if fresh else last\n\n\nlines = sys.stdin.read().splitlines()\ngrid = [list(row) for row in lines]\nprint(minutes(grid))",
+  "stdin": "200\n012\n111\n",
+  "expectedOutput": "3",
+  "encouragement": "多源 BFS 扩散!"
+}

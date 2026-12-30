@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "分数达标人数统计",
+  "concept": "参数解析、条件过滤与计数",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 第一行给出学生人数 n 和达标分数线 threshold，接下来 n 行每行给出一个分数。统计有多少名学生的分数达到或超过分数线。\n\n**输入格式：** 第一行两个整数 n 和 threshold（0 ≤ n ≤ 1000，0 ≤ threshold ≤ 100），用一个空格分隔；接下来给出 n 个分数，每个分数单独占一行（整数，0 ≤ 分数 ≤ 100，行首行尾可能有空格，行与行之间可能混有空行）；当 n = 0 时后面没有分数行。\n\n**输出格式：** 输出一行一个整数：分数大于或等于 threshold 的学生人数（恰好等于分数线也算达标）。\n\n**运行环境：** 请编写单文件 `main.js`（Node.js 环境，CommonJS 模块，不要使用 `import`/`export`）。用 `const fs = require(\"fs\");` 读入全部标准输入：`const input = fs.readFileSync(0, \"utf8\");`，用 `console.log(...)` 把结果写到标准输出；不要读写磁盘文件，也不要输出任何多余提示语。\n\n**示例输入：**\n```\n5 60\n55\n60\n78\n42\n90\n```\n\n**示例输出：**\n```\n3\n```\n\n**注意：** 分数恰好等于 threshold 时算达标；不要输出百分比或其它文字；输入行之间可能混有空行，应忽略空行；n 为 0 时输出 0。",
+  "hint": "解析首行的 n 与分数线，过滤出不低于分数线的分数并统计个数。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\nconst lines = fs.readFileSync(0, \"utf8\").split(/\\r?\\n/);\nconst first = lines[0].trim().split(/\\s+/).map(Number);\nconst threshold = first[1];\nconst scores = lines\n  .slice(1)\n  .map((line) => line.trim())\n  .filter((line) => line !== \"\")\n  .map(Number)\n  .slice(0, first[0]);\n\nconst passed = scores.filter((score) => score >= threshold).length;\nconsole.log(passed);\n",
+  "stdin": "5 60\n55\n60\n78\n42\n90\n",
+  "expectedOutput": "3",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "3 60\r\n59\r\n60\r\n61\r\n",
+      "expectedOutput": "2",
+      "note": "压线算达标"
+    },
+    {
+      "stdin": "0 50\n",
+      "expectedOutput": "0",
+      "note": "零个学生"
+    },
+    {
+      "stdin": "4 100\n100\n100\n99\n0\n",
+      "expectedOutput": "2",
+      "note": "满分线"
+    },
+    {
+      "stdin": "5 0\n0\n1\n0\n2\n0\n",
+      "expectedOutput": "5",
+      "note": "分数线为零"
+    },
+    {
+      "stdin": "6 75\n 75 \n74\n\n76\n75\n80\n73\n",
+      "expectedOutput": "4",
+      "note": "多人混合"
+    }
+  ],
+  "explanation": "**思路**：先把输入按行拆分；第一行 `trim()` 后 `split(/\\s+/)`，`map(Number)` 得到 `[n, threshold]`。第二行起逐行 `trim()`、过滤空行、`map(Number)` 转为数字，并用 `slice(0, n)` 取前 n 个分数。最后 `scores.filter(score => score >= threshold).length` 就是达标人数。\n\n**边界**：比较用 `>=`，所以分数恰好等于 threshold 也算达标；n 为 0 时分数数组为空，输出 0；分数线为 0 时所有分数（含 0 分）都达标；分数线为 100 时只有满分达标；行间多余空行会在 `filter` 阶段被忽略。",
+  "encouragement": "读参数、滤数组、数个数，统计题轻松拿下！"
+}

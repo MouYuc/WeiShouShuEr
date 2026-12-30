@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "共享内存分块矩阵乘",
+  "concept": "分块乘法",
+  "difficulty": "intermediate",
+  "instruction": "朴素矩阵乘法每个元素都要重读整行/整列，全局内存带宽是瓶颈。CUDA 的解法是**共享内存分块（tiling）**：把矩阵切成 `T × T` 的小块，每块由一个 block 协作计算，小块数据只需从全局内存各读一次。给你方阵大小 `N`、tile 大小 `T` 和两个 `N × N` 矩阵 `A`、`B`，按分块循环结构算出 `C = A × B` 并输出。\n\n输入格式：\n第一行是 `N` 和 `T`；\n接下来 `N` 行是矩阵 `A`（每行 `N` 个整数）；\n再接下来 `N` 行是矩阵 `B`。\n\n输出格式：`N` 行矩阵 `C`，每行 `N` 个整数用空格分隔。\n\n示例输入：\n```\n4 2\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n1 2 3 4\n2 3 4 5\n3 4 5 6\n4 5 6 7\n```\n示例输出：\n```\n30 40 50 60\n70 96 122 148\n110 152 194 236\n150 208 266 324\n```\n\n为了让答案在本机直接可运行，这里用纯标准库 Python 模拟 kernel 的**索引与调度数学**；真实 GPU 运行需要 nvcc 或 PyTorch + CUDA 环境，但索引公式与本题完全一致。\n\n提示：六层循环——外三层 `bi / bj / bk` 按 `tile` 步进（分块），内三层在 `min(bi + T, N)` 截断范围内累乘累加（模拟共享内存里的 tile 乘加）。变量命名 `tile`。数值结果与朴素乘法一致，但访问模式截然不同——这就是分块的意义。",
+  "hint": "对应 __shared__ tile 分块乘法。校验关键词：`tile`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n, tile = map(int, lines[0].split())\n    a = [list(map(int, lines[1 + i].split())) for i in range(n)]\n    b = [list(map(int, lines[1 + n + i].split())) for i in range(n)]\n    c = [[0] * n for _ in range(n)]\n    # TODO: bi/bj/bk 按 tile 步进分块，内层在 tile 范围内乘加\n    print(\" \".join(map(str, a[0])))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n, tile = map(int, lines[0].split())\n    a = [list(map(int, lines[1 + i].split())) for i in range(n)]\n    b = [list(map(int, lines[1 + n + i].split())) for i in range(n)]\n    c = [[0] * n for _ in range(n)]\n    for bi in range(0, n, tile):\n        for bj in range(0, n, tile):\n            for bk in range(0, n, tile):\n                for i in range(bi, min(bi + tile, n)):\n                    for j in range(bj, min(bj + tile, n)):\n                        s = 0\n                        for k in range(bk, min(bk + tile, n)):\n                            s += a[i][k] * b[k][j]\n                        c[i][j] += s\n    for row in c:\n        print(\" \".join(map(str, row)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "30 40 50 60\n70 96 122 148\n110 152 194 236\n150 208 266 324",
+  "stdin": "4 2\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n1 2 3 4\n2 3 4 5\n3 4 5 6\n4 5 6 7\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "tile"
+    ]
+  },
+  "encouragement": "分块乘法是真功夫！"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.9 函数化重构",
+  "concept": "函数与组织",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 全部逻辑堆在顶层,越写越乱。**本步增量:** 拆成三个函数,程序从「脚本」变「结构」。\n```\n输入:4 行 CSV + -- 哨兵行 + 4 行全对答案\n输出:\n四题全对 + accuracy: 100% + notebook: []\n```\n\n**逐行解读:**\n- `def load_vocab(lines):` — 加载职责独立:吃进行列表,吐出元组列表(`return vocab`)\n- `def quiz(vocab, answers):` — 考试职责独立:吃词库 + 答题流,`return score, wrong` **一次带回两个值**(元组打包)\n- `ans = next(answers)` — 每题取下一条预置答案(真实交互版换回 `input()`)\n- `score, wrong = quiz(vocab, answers)` — 调用处元组解包接住两个结果\n- `def report(...)` — 汇报职责独立:纯展示,不改状态\n- 主流程:切段 → load → shuffle → quiz → report。每个函数可单独测试——这就是工程化\n\n**逻辑点:** 参数传递又是「抄值」(呼应逻辑重建 01):函数内改形参不影响外面;所以要**返回**结果,而不是指望函数替你改外面的变量。",
+  "hint": "def 定义函数;return score, wrong 一次带回两个值;调用处解包接收。",
+  "targetCode": "import random\nimport sys\nrandom.seed(7)\n\ndef load_vocab(lines):\n    vocab = []\n    for line in lines:\n        if not line:\n            continue\n        word, meaning = line.split(',')\n        vocab.append((word, meaning))\n    return vocab\n\ndef quiz(vocab, answers):\n    score = 0\n    wrong = []\n    for card in vocab:\n        print('Q:', card[1])\n        ans = next(answers)\n        if ans == card[0]:\n            score += 1\n            print('correct!')\n        else:\n            wrong.append(card[0])\n            print('wrong, it is', card[0])\n    return score, wrong\n\ndef report(score, total, wrong):\n    accuracy = score / total * 100\n    print(f'accuracy: {accuracy:.0f}%')\n    print('notebook:', wrong)\n\nlines = sys.stdin.read().splitlines()\nsep = lines.index('--')\nvocab = load_vocab(lines[:sep])\nanswers = iter(lines[sep + 1:])\nrandom.shuffle(vocab)\nscore, wrong = quiz(vocab, answers)\nreport(score, len(vocab), wrong)",
+  "stdin": "apple,a round fruit\nriver,flowing water\nnight,time of darkness\ncloud,floats in the sky\n--\ncloud\nriver\napple\nnight\n",
+  "expectedOutput": "Q: floats in the sky\ncorrect!\nQ: flowing water\ncorrect!\nQ: a round fruit\ncorrect!\nQ: time of darkness\ncorrect!\naccuracy: 100%\nnotebook: []",
+  "encouragement": "从脚本进化成程序!"
+}

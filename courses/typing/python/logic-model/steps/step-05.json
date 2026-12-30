@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "排序 → key 函数",
+  "concept": "按分数排序",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:按分数从高到低排名】sorted(..., key=scores.get, reverse=True) 打印什么?",
+  "hint": "对字典用 sorted 排的是键;key 决定按什么比,reverse=True 从大到小。",
+  "targetCode": "scores = {'amy': 90, 'bob': 75, 'cat': 88}\nranked = sorted(scores, key=scores.get, reverse=True)\nprint(ranked)",
+  "stdin": "",
+  "expectedOutput": "['amy', 'cat', 'bob']",
+  "predict": {
+    "answer": "['amy', 'cat', 'bob']",
+    "reveal": "**逐行解读:**\n- 排的是字典的键(名字),比较依据是 `scores.get` → 分数\n- 分数:amy 90, cat 88, bob 75 → 从高到低 → ['amy', 'cat', 'bob']\n- 结果是一个新的 list,原字典不变\n\n**状态推演:** 90 > 88 > 75 → ['amy', 'cat', 'bob']"
+  },
+  "encouragement": "sorted + key:按指定规则排序!"
+}

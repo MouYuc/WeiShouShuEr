@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "for 累加",
+  "concept": "累加器",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【第一段循环】total 从 0 开始,依次加上列表里的每个数。循环结束后 total 是几?",
+  "hint": "把 [3, 1, 4] 三个数都加到 total 上。",
+  "targetCode": "total = 0\nfor n in [3, 1, 4]:\n    total += n\nprint(total)",
+  "stdin": "",
+  "expectedOutput": "8",
+  "predict": {
+    "answer": "8",
+    "reveal": "**逐行解读:**\n- `total = 0` — 累加器先归零\n- 每轮取一个 n:`total += n` 就是 `total = total + n`\n- 打印在**循环外**:只在全部加完后打印一次\n\n**状态推演:** 0 → +3=3 → +1=4 → +4=8 → 打印 8"
+  },
+  "encouragement": "累加器先归零,循环外才打印!"
+}

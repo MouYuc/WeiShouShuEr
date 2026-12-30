@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "and 短路:右边根本不算",
+  "concept": "短路求值",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【短路求值】x 是 0。`and` 的右边是 `10 / x`,它会执行吗?打印什么?",
+  "hint": "从左往右算:左边已经是假,右边还需要算吗?",
+  "targetCode": "x = 0\nif x != 0 and 10 / x > 2:\n    print('big')\nelse:\n    print('safe')",
+  "stdin": "",
+  "expectedOutput": "safe",
+  "predict": {
+    "answer": "safe",
+    "reveal": "**逐行解读:**\n- `x != 0` → 0 != 0 为**假**\n- `and` 的原则:左边为假,整个表达式已定为假,**右边直接不算**(否则这里会 ZeroDivisionError)\n- 条件为假 → 走 else → 打印 safe\n\n**状态推演:** x=0 → 左假 → 短路 → 打印 safe"
+  },
+  "encouragement": "左边为假,and 右边直接不算!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "表模型与公开响应视图",
+  "concept": "表模型 · 关系",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT) · 带 FastAPI + SQLModel + React 的全栈项目模板**\n源文件：`backend/app/models.py` 第 50–61 行（12 行）\n\n`class User(UserBase, table=True)` 让它既是 DTO 又是数据库表模型：表名由类名推导，`id` 是 UUID 主键（`default_factory` 自动生成），`hashed_password` 是真正的存储字段，`created_at` 由 `get_datetime_utc` 填充；`items` 用 `Relationship` 声明一对多，`cascade_delete=True` 让删除用户时级联删除条目。\n下面的 `UserPublic` 继承共享字段、补上 `id` 与 `created_at`，是返回给 API 的公开视图——里面没有 `hashed_password`，从类型层面就杜绝了响应泄露密码哈希。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "看 `table=True`：它让类同时成为数据库表模型。",
+  "targetCode": "# Database model, database table inferred from class name\nclass User(UserBase, table=True):\n    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)\n    hashed_password: str\n    created_at: datetime | None = Field(default_factory=get_datetime_utc)\n    items: list[Item] = Relationship(back_populates=\"owner\", cascade_delete=True)\n\n\n# Properties to return via API, id is always required\nclass UserPublic(UserBase):\n    id: uuid.UUID\n    created_at: datetime | None = None",
+  "encouragement": "表模型管存储，Public 模型管返回。"
+}

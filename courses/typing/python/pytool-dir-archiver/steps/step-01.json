@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "按扩展名分组",
+  "concept": "Counter",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n归档器的第一步:**看清目录里有什么**。按扩展名分组计数—— pictures 多少张、文档多少份,一眼定方案。\n\n要点:`splitext` 取扩展名、`Counter` 计数、`most_common()` 降序展示——上一批 csaudit 练的统计三件套立刻复用。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "splitext + Counter,统计三件套复用。",
+  "targetCode": "import sys\nimport os.path\nfrom collections import Counter\n\nnames = sys.stdin.read().splitlines()\nexts = Counter(os.path.splitext(n)[1].lower() for n in names)\n\nfor ext, n in exts.most_common():\n    print(f\"{ext}: {n} file(s)\")",
+  "stdin": "photo.jpg\nreport.pdf\nmain.py\nlogo.png\nnotes.pdf\n",
+  "expectedOutput": ".pdf: 2 file(s)\n.jpg: 1 file(s)\n.py: 1 file(s)\n.png: 1 file(s)",
+  "encouragement": "目录体检完成!"
+}

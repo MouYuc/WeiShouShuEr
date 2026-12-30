@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "强度评分:0-5 分",
+  "concept": "强度评分",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n生成之外还要**评估**:长度加分、字符类别多样性加分——0 到 5 分的密码强度计。\n\n要点:布尔表达式直接相加(True=1 / False=0);`len(set(password))` 查重复字符——评分规则可视化,安全意识看得见。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "布尔相加计分,len(set) 查重复。",
+  "targetCode": "import sys\n\nLOWER = 'abcdefghijklmnopqrstuvwxyz'\nUPPER = LOWER.upper()\nDIGITS = '0123456789'\nSYMBOLS = '!@#$%'\n\npassword = sys.stdin.read().strip()\nscore = 0\nscore += len(password) >= 12\nscore += len(password) >= 16\nscore += any(c in DIGITS for c in password)\nscore += any(c in SYMBOLS for c in password)\nscore += len(set(password)) == len(password)\nprint(f\"strength: {score}/5\")",
+  "stdin": "!K9#mQ2$xLp7zW8a\n",
+  "expectedOutput": "strength: 5/5",
+  "encouragement": "安全看得见!"
+}

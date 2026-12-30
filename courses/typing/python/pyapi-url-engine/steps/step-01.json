@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "URL 拆解:scheme/host/path",
+  "concept": "URL 结构",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n调 API 的第一步:**看懂 URL**。按 `://` 与第一个 `/` 切出协议、主机、路径。\n\n要点:`partition('://')` 切协议;`partition('/')` 切主机与路径——两次 partition 拆完 URL 骨架。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "两次 partition,URL 骨架拆完。",
+  "targetCode": "import sys\n\nfor url in sys.stdin.read().splitlines():\n    scheme, _, rest = url.partition('://')\n    host, _, path = rest.partition('/')\n    print(f\"scheme={scheme} host={host} path=/{path}\")",
+  "stdin": "https://api.example.com/v1/users\nhttp://localhost:8080/health\n",
+  "expectedOutput": "scheme=https host=api.example.com path=/v1/users\nscheme=http host=localhost:8080 path=/health",
+  "encouragement": "URL 骨架拆完!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "命令解析:三大命令",
+  "concept": "命令解析",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官阶段:**CLI 入口**。`index` / `search <词>` / `stats` 三大命令,partition 解析。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "partition 拆命令与参数。",
+  "targetCode": "import sys\n\nindex = {'quick': ['doc1', 'doc3'], 'fox': ['doc1', 'doc3'], 'lazy': ['doc2', 'doc3']}\n\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    print(f\"[cmd={cmd} arg={arg.strip()}]\")",
+  "stdin": "search fox\nindex\nstats\n",
+  "expectedOutput": "[cmd=search arg=fox]\n[cmd=index arg=]\n[cmd=stats arg=]",
+  "encouragement": "命令解析就位!"
+}

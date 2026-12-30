@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "累加写成了覆盖",
+  "concept": "累加器写错",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 06 调试思维** — 先预测输出 → 再跟敲 → 运行验证。每段代码都有一个「看起来对、其实有坑」的地方:先预测它**实际**会输出什么,再看「逐行解读」定位问题行。\n\n【累加器写错了】代码想算 (1+1)+(2+1)+(3+1)。它**实际**打印几?",
+  "hint": "`total = n + 1` 每次都把 total 重新赋值——旧值还在吗?",
+  "targetCode": "total = 0\nfor n in [1, 2, 3]:\n    total = n + 1\nprint(total)",
+  "stdin": "",
+  "expectedOutput": "4",
+  "predict": {
+    "answer": "4",
+    "reveal": "**逐行解读:**\n- `total = n + 1` 每轮都用新值**覆盖** total,上一轮的结果丢了\n- 最后一轮 n=3 → total=4\n- **修复:** `total += n + 1`(先算右边再累加) → 9\n\n**状态推演:** 2 → 3 → 4 → 打印 4"
+  },
+  "encouragement": "少了 += 的旧值,累加变覆盖!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "累乘",
+  "concept": "不变量",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【累乘】result 从 1 开始,每轮乘以当前数。循环结束后是几?",
+  "hint": "累乘的起点是 1,不是 0。",
+  "targetCode": "result = 1\nfor n in [2, 3, 4]:\n    result *= n\nprint(result)",
+  "stdin": "",
+  "expectedOutput": "24",
+  "predict": {
+    "answer": "24",
+    "reveal": "**逐行解读:**\n- `result = 1` — 累乘器从 1 开始(从 0 开始乘永远得 0)\n- `result *= n` 就是 `result = result * n`\n\n**状态推演:** 1 → ×2=2 → ×3=6 → ×4=24 → 打印 24"
+  },
+  "encouragement": "累乘从 1 开始!"
+}

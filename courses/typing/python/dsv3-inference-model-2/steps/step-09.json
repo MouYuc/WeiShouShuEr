@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "kernel.py:fp8 量化 Triton 内核",
+  "concept": "Triton",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/kernel.py` 第 14–38 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\nact_quant_kernel:每个 program 处理一块,载入→求 amax→除以 448 定标→可选 ue8m0 指数对齐→写回。`tl.constexpr` 的编译期常量、program_id 的并行坐标。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "Triton 内核 = 块级并行 + 显式内存搬移。",
+  "targetCode": "    Args:\n        x_ptr (triton.Pointer): Pointer to the input tensor.\n        y_ptr (triton.Pointer): Pointer to the output tensor where quantized values will be stored.\n        s_ptr (triton.Pointer): Pointer to the output tensor where scaling factors will be stored.\n        BLOCK_SIZE (tl.constexpr): The size of the block to be processed by each program instance.\n\n    Returns:\n        None\n    \"\"\"\n    pid = tl.program_id(axis=0)\n    offs = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)\n    x = tl.load(x_ptr + offs).to(tl.float32)\n    amax = tl.max(tl.abs(x)) # reduction\n    amax = tl.maximum(amax, 1e-4) # clamp to 1e-4\n    s = amax / 448.\n    if scale_fmt == \"ue8m0\":\n        exp = tl.math.ceil(tl.math.log2(s))\n        s = tl.math.exp2(exp)\n    y = x / s\n    y = y.to(y_ptr.dtype.element_ty)\n    tl.store(y_ptr + offs, y)\n    tl.store(s_ptr + pid, s)\n\n\ndef act_quant(x: torch.Tensor, block_size: int = 128, scale_fmt: Optional[str] = None) -> Tuple[torch.Tensor, torch.Tensor]:",
+  "encouragement": "真实仓库的手感,拿下!"
+}

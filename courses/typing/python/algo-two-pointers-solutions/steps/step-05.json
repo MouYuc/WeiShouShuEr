@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "283 移动零 · 快慢指针",
+  "concept": "快慢指针",
+  "difficulty": "basic",
+  "instruction": "「移动零」（力扣 283）：把 0 全移到末尾，保持非零元素相对顺序。\n\n跟敲后自动运行示例：\n```\n输入：\n6\n0 1 0 3 12 0\n输出：\n1 3 12 0 0 0\n```\n\n**逐行解读：**\n- `slow = 0` — 慢指针：下一个非零元素应该被换到的位置\n- `for fast in range(len(nums))` — 快指针扫全数组（`range(n)` 生成 0..n-1）\n- `if nums[fast] != 0` — 非零就和 slow 交换\n- `nums[slow], nums[fast] = nums[fast], nums[slow]` — 又见元组交换（第一步刚练过）\n- `slow += 1` — 交换后慢指针右移一格",
+  "hint": "swap 的一行写法刚在第一步练过，这里马上复用。",
+  "targetCode": "import sys\n\nnums = list(map(int, sys.stdin.read().split()[1:]))\n\n# fast scans, slow points to next non-zero slot\nslow = 0\nfor fast in range(len(nums)):\n    if nums[fast] != 0:\n        nums[slow], nums[fast] = nums[fast], nums[slow]\n        slow += 1\nprint(' '.join(map(str, nums)))",
+  "stdin": "6\n0 1 0 3 12 0\n",
+  "expectedOutput": "1 3 12 0 0 0",
+  "encouragement": "快慢指针成型！"
+}

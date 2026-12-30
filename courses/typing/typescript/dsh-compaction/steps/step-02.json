@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "checkpoint:品牌化的消息源",
+  "concept": "品牌类型",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/compaction/compaction/src/checkpoint.ts` 第 31–50 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nCOMPACT_CHECKPOINT_MARKER 用 `Object.freeze(... as const)` 冻结标志;`typeof MARKER & {compactionId}` 的交叉类型把品牌 id 挂上去——TS 品牌类型(Brand)的教科书用法。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把 Agent 基础设施的手感刻进手指。",
+  "hint": "COMPACT_CHECKPOINT_MARKER 用 `Object.freeze(... as const)` 冻结",
+  "targetCode": " */\nexport function compactCheckpointSource(\n  compactionId: CompactionId,\n  sourceCommandId?: CommandId,\n): CompactionCheckpointSource {\n  return Object.freeze({\n    ...COMPACT_CHECKPOINT_MARKER,\n    compactionId,\n    ...sourceCommandId === undefined ? {} : { sourceCommandId },\n  })\n}\n\n/**\n * Test whether a persisted message source identifies a compaction checkpoint.\n * @param source - source restored from a surface user message.\n * @returns whether the source carries the backend-independent checkpoint marker.\n */\nexport function isCompactCheckpointSource(source: MessageSource): source is CompactionCheckpointSource {\n  return source.kind === 'compact-checkpoint'\n}",
+  "encouragement": "真实仓库的手感,拿下!"
+}

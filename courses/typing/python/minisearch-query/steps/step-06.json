@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "查询管道:统一入口",
+  "concept": "查询管道",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n阶段收官:**统一查询入口**——解析查询串(支持 AND/OR/NOT 关键字),分发到集合运算。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "解析关键字,分发集合运算。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\ndef evaluate(query):\n    words = query.lower().split()\n    result = index.get(words[0], set())\n    i = 1\n    while i < len(words):\n        op, w = words[i], words[i + 1]\n        if op == 'and':\n            result = result & index.get(w, set())\n        elif op == 'or':\n            result = result | index.get(w, set())\n        elif op == 'not':\n            result = result - index.get(w, set())\n        i += 2\n    return sorted(result)\n\nfor q in ('quick and fox', 'lazy or brown', 'quick not fox'):\n    print(f\"{q}: {evaluate(q)}\")",
+  "stdin": "",
+  "expectedOutput": "quick and fox: ['doc1', 'doc3']\nlazy or brown: ['doc1', 'doc2', 'doc3']\nquick not fox: []",
+  "encouragement": "阶段 4 收官!"
+}

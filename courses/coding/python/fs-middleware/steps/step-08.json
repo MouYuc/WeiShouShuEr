@@ -1,0 +1,68 @@
+{
+  "type": "review",
+  "title": "CORS 头丢失与预检被拒",
+  "concept": "逻辑错误 · CORS 与短路响应",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 这是一个迷你 HTTP 管线：从 stdin 读入一条请求（第一行 `METHOD /path`，后续每行 `Header: value`），输出响应状态行（`<STATUS> <BODY>`，空 body 时只输出状态码），再按头名字母序逐行输出响应头 `Name: value`。\n\n规则：\n- 只允许来源 `https://app.example.com` 跨域：带 `Origin` 头的普通响应（含 401/404）必须附加 `Access-Control-Allow-Origin: https://app.example.com` 与 `Vary: Origin`；其他来源不附加任何 CORS 头。\n- 预检请求（`OPTIONS` 且带 `Access-Control-Request-Method`）必须由 CORS 层直接处理并短路，不能先经过鉴权：允许的来源返回 `204`（无 body），并带 `Access-Control-Allow-Origin`、`Vary`、`Access-Control-Allow-Methods: GET, POST`、`Access-Control-Allow-Headers: Content-Type, Authorization`、`Access-Control-Max-Age: 600`；不允许的来源返回 `400 cors denied` 且不带 CORS 头。\n- 非预检请求：先鉴权（`Authorization: Bearer alice`，否则 `401 unauthorized`），再匹配路由（`GET /profile` → `200 hello alice`，`POST /items` → `200 created`，其余 → `404 not found`）。\n\n**现状：** AI 的实现让普通的跨域 200 响应带上了 CORS 头，但鉴权失败（401）和未知路由（404）的响应都丢了 `Access-Control-Allow-Origin` / `Vary`，浏览器预检（OPTIONS）更是返回了 `401 unauthorized`。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：修复代码会跑隐藏用例校验。\n\n**修复要求：** CORS 中间件必须包在鉴权/路由守卫外层，使预检先被 CORS 处理、所有提前返回的响应（401/404）也能补齐 CORS 头；其余输出格式保持不变。",
+  "hint": "预检和 401/404 有没有经过 CORS 层？想想中间件列表的内外顺序。",
+  "review": {
+    "source": "AI 生成 · 迷你 HTTP 管线与 CORS（约 60 行）",
+    "code": "import sys\nfrom collections import namedtuple\n\nRequest = namedtuple(\"Request\", \"method path headers\")\n\nALLOWED_ORIGIN = \"https://app.example.com\"\nALLOWED_METHODS = \"GET, POST\"\nALLOWED_HEADERS = \"Content-Type, Authorization\"\n\nclass Response:\n    def __init__(self, status, body, headers=None):\n        self.status = status\n        self.body = body\n        self.headers = headers or {}\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\ndef cors_mw(next_handler):\n    def handle(req):\n        origin = req.headers.get(\"origin\")\n        requested_method = req.headers.get(\"access-control-request-method\")\n        if req.method == \"OPTIONS\" and requested_method is not None:\n            if origin != ALLOWED_ORIGIN:\n                return Response(400, \"cors denied\")\n            headers = {\n                \"Access-Control-Allow-Origin\": ALLOWED_ORIGIN,\n                \"Vary\": \"Origin\",\n                \"Access-Control-Allow-Methods\": ALLOWED_METHODS,\n                \"Access-Control-Allow-Headers\": ALLOWED_HEADERS,\n                \"Access-Control-Max-Age\": \"600\",\n            }\n            return Response(204, \"\", headers)\n        resp = next_handler(req)\n        if origin == ALLOWED_ORIGIN:\n            resp.headers[\"Access-Control-Allow-Origin\"] = ALLOWED_ORIGIN\n            resp.headers[\"Vary\"] = \"Origin\"\n        return resp\n    return handle\n\ndef guard_mw(next_handler):\n    def handle(req):\n        if req.headers.get(\"authorization\") != \"Bearer alice\":\n            return Response(401, \"unauthorized\")\n        if (req.method, req.path) not in {(\"GET\", \"/profile\"), (\"POST\", \"/items\")}:\n            return Response(404, \"not found\")\n        return next_handler(req)\n    return handle\n\ndef app_handler(req):\n    if req.path == \"/profile\":\n        return Response(200, \"hello alice\")\n    return Response(200, \"created\")\n\ndef parse_request(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    method, path = lines[0].split()\n    headers = {}\n    for ln in lines[1:]:\n        key, value = ln.split(\":\", 1)\n        headers[key.strip().lower()] = value.strip()\n    return Request(method, path, headers)\n\ndef print_response(resp):\n    print(\"%d %s\" % (resp.status, resp.body) if resp.body else \"%d\" % resp.status)\n    for key in sorted(resp.headers):\n        print(\"%s: %s\" % (key, resp.headers[key]))\n\ndef main():\n    req = parse_request(sys.stdin.read())\n    app = compose(app_handler, [guard_mw, cors_mw])\n    print_response(app(req))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "verdict": "revise",
+    "defectLines": [
+      74
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "安全漏洞",
+      "资源管理",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\nfrom collections import namedtuple\n\nRequest = namedtuple(\"Request\", \"method path headers\")\n\nALLOWED_ORIGIN = \"https://app.example.com\"\nALLOWED_METHODS = \"GET, POST\"\nALLOWED_HEADERS = \"Content-Type, Authorization\"\n\nclass Response:\n    def __init__(self, status, body, headers=None):\n        self.status = status\n        self.body = body\n        self.headers = headers or {}\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\ndef cors_mw(next_handler):\n    def handle(req):\n        origin = req.headers.get(\"origin\")\n        requested_method = req.headers.get(\"access-control-request-method\")\n        if req.method == \"OPTIONS\" and requested_method is not None:\n            if origin != ALLOWED_ORIGIN:\n                return Response(400, \"cors denied\")\n            headers = {\n                \"Access-Control-Allow-Origin\": ALLOWED_ORIGIN,\n                \"Vary\": \"Origin\",\n                \"Access-Control-Allow-Methods\": ALLOWED_METHODS,\n                \"Access-Control-Allow-Headers\": ALLOWED_HEADERS,\n                \"Access-Control-Max-Age\": \"600\",\n            }\n            return Response(204, \"\", headers)\n        resp = next_handler(req)\n        if origin == ALLOWED_ORIGIN:\n            resp.headers[\"Access-Control-Allow-Origin\"] = ALLOWED_ORIGIN\n            resp.headers[\"Vary\"] = \"Origin\"\n        return resp\n    return handle\n\ndef guard_mw(next_handler):\n    def handle(req):\n        if req.headers.get(\"authorization\") != \"Bearer alice\":\n            return Response(401, \"unauthorized\")\n        if (req.method, req.path) not in {(\"GET\", \"/profile\"), (\"POST\", \"/items\")}:\n            return Response(404, \"not found\")\n        return next_handler(req)\n    return handle\n\ndef app_handler(req):\n    if req.path == \"/profile\":\n        return Response(200, \"hello alice\")\n    return Response(200, \"created\")\n\ndef parse_request(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    method, path = lines[0].split()\n    headers = {}\n    for ln in lines[1:]:\n        key, value = ln.split(\":\", 1)\n        headers[key.strip().lower()] = value.strip()\n    return Request(method, path, headers)\n\ndef print_response(resp):\n    print(\"%d %s\" % (resp.status, resp.body) if resp.body else \"%d\" % resp.status)\n    for key in sorted(resp.headers):\n        print(\"%s: %s\" % (key, resp.headers[key]))\n\ndef main():\n    req = parse_request(sys.stdin.read())\n    app = compose(app_handler, [guard_mw, cors_mw])\n    print_response(app(req))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "referenceFix": "import sys\nfrom collections import namedtuple\n\nRequest = namedtuple(\"Request\", \"method path headers\")\n\nALLOWED_ORIGIN = \"https://app.example.com\"\nALLOWED_METHODS = \"GET, POST\"\nALLOWED_HEADERS = \"Content-Type, Authorization\"\n\nclass Response:\n    def __init__(self, status, body, headers=None):\n        self.status = status\n        self.body = body\n        self.headers = headers or {}\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\ndef cors_mw(next_handler):\n    def handle(req):\n        origin = req.headers.get(\"origin\")\n        requested_method = req.headers.get(\"access-control-request-method\")\n        if req.method == \"OPTIONS\" and requested_method is not None:\n            if origin != ALLOWED_ORIGIN:\n                return Response(400, \"cors denied\")\n            headers = {\n                \"Access-Control-Allow-Origin\": ALLOWED_ORIGIN,\n                \"Vary\": \"Origin\",\n                \"Access-Control-Allow-Methods\": ALLOWED_METHODS,\n                \"Access-Control-Allow-Headers\": ALLOWED_HEADERS,\n                \"Access-Control-Max-Age\": \"600\",\n            }\n            return Response(204, \"\", headers)\n        resp = next_handler(req)\n        if origin == ALLOWED_ORIGIN:\n            resp.headers[\"Access-Control-Allow-Origin\"] = ALLOWED_ORIGIN\n            resp.headers[\"Vary\"] = \"Origin\"\n        return resp\n    return handle\n\ndef guard_mw(next_handler):\n    def handle(req):\n        if req.headers.get(\"authorization\") != \"Bearer alice\":\n            return Response(401, \"unauthorized\")\n        if (req.method, req.path) not in {(\"GET\", \"/profile\"), (\"POST\", \"/items\")}:\n            return Response(404, \"not found\")\n        return next_handler(req)\n    return handle\n\ndef app_handler(req):\n    if req.path == \"/profile\":\n        return Response(200, \"hello alice\")\n    return Response(200, \"created\")\n\ndef parse_request(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    method, path = lines[0].split()\n    headers = {}\n    for ln in lines[1:]:\n        key, value = ln.split(\":\", 1)\n        headers[key.strip().lower()] = value.strip()\n    return Request(method, path, headers)\n\ndef print_response(resp):\n    print(\"%d %s\" % (resp.status, resp.body) if resp.body else \"%d\" % resp.status)\n    for key in sorted(resp.headers):\n        print(\"%s: %s\" % (key, resp.headers[key]))\n\ndef main():\n    req = parse_request(sys.stdin.read())\n    app = compose(app_handler, [cors_mw, guard_mw])\n    print_response(app(req))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "cases": [
+      {
+        "stdin": "GET /profile\nOrigin: https://app.example.com\nAuthorization: Bearer alice\n",
+        "expectedOutput": "200 hello alice\nAccess-Control-Allow-Origin: https://app.example.com\nVary: Origin",
+        "note": "正常跨域请求：200 带 ACAO 与 Vary"
+      },
+      {
+        "stdin": "GET /profile\nAuthorization: Bearer alice\n",
+        "expectedOutput": "200 hello alice",
+        "note": "无 Origin：不加任何 CORS 头"
+      },
+      {
+        "stdin": "OPTIONS /items\nOrigin: https://app.example.com\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers: Content-Type, Authorization\n",
+        "expectedOutput": "204\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Allow-Methods: GET, POST\nAccess-Control-Allow-Origin: https://app.example.com\nAccess-Control-Max-Age: 600\nVary: Origin",
+        "note": "允许来源的预检：不鉴权直接 204 + 允许方法/头"
+      },
+      {
+        "stdin": "GET /profile\nOrigin: https://app.example.com\n",
+        "expectedOutput": "401 unauthorized\nAccess-Control-Allow-Origin: https://app.example.com\nVary: Origin",
+        "note": "鉴权 401 短路也要带 CORS 头"
+      },
+      {
+        "stdin": "GET /missing\nOrigin: https://app.example.com\nAuthorization: Bearer alice\n",
+        "expectedOutput": "404 not found\nAccess-Control-Allow-Origin: https://app.example.com\nVary: Origin",
+        "note": "路由 404 短路也要带 CORS 头"
+      },
+      {
+        "stdin": "OPTIONS /items\nOrigin: https://evil.example\nAccess-Control-Request-Method: POST\n",
+        "expectedOutput": "400 cors denied",
+        "note": "不允许来源的预检：400 且不回显 CORS 头"
+      }
+    ],
+    "lesson": "CORS 头必须挂在最外层：鉴权、路由守卫等中间件一旦短路就会直接生成 401/404，内层 CORS 根本执行不到；OPTIONS 预检还必须在鉴权之前被 CORS 层消费。AI 常按「先鉴权、再处理、最后补头」的直觉排列中间件，正常 200 能过，短路路径全漏。下次让 AI 加跨域时，明确要求「所有响应（含错误）与预检都经过 CORS 层」。",
+    "explanation": "`compose(app_handler, [guard_mw, cors_mw])` 让 guard 成为最外层：401/404 在 guard 里就返回了，`cors_mw` 没机会补头，预检 OPTIONS 也被 guard 判成 401。调换成 `[cors_mw, guard_mw]` 后，CORS 先识别预检并直接返回 204 + 允许头；普通请求无论 200/401/404 都从 guard 回到 cors，由 cors 统一追加 `Access-Control-Allow-Origin` 与 `Vary: Origin`。",
+    "repro": {
+      "stdin": "OPTIONS /items\nOrigin: https://app.example.com\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers: Content-Type, Authorization\n",
+      "expectedOutput": "204\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Allow-Methods: GET, POST\nAccess-Control-Allow-Origin: https://app.example.com\nAccess-Control-Max-Age: 600\nVary: Origin",
+      "note": "浏览器预检不带 Authorization，应该由 CORS 层直接返回 204"
+    }
+  },
+  "encouragement": "短路响应也要过 CORS。"
+}

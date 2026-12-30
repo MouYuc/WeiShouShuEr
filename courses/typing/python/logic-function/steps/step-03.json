@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "没有 return 返回 None",
+  "concept": "返回值与打印",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【副作用 vs 返回值】shout 只做了 print,没有 return。`r = shout('hi')` 之后 r 是什么?两行分别打印什么?",
+  "hint": "print 只是显示;没有 return 的函数返回 None。",
+  "targetCode": "def shout(word):\n    print(word.upper())\n\nr = shout('hi')\nprint(r)",
+  "stdin": "",
+  "expectedOutput": "HI\nNone",
+  "predict": {
+    "answer": "HI\nNone",
+    "reveal": "**逐行解读:**\n- `shout('hi')` 执行 `print('HI')` → 先打印 HI\n- 函数体结束仍没有遇到 return → 返回 **None**\n- `r = None` → 第二个 print 打印 None\n- **print 不等于 return**:print 是给人看的,return 才是交回结果\n\n**状态推演:** 调用 → 打印 HI → 返回 None → 打印 None"
+  },
+  "encouragement": "print 是显示,return 是交回结果!"
+}

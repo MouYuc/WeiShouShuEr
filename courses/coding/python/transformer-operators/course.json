@@ -1,0 +1,27 @@
+{
+  "id": "transformer-operators",
+  "title": "Transformers·核心算子",
+  "description": "拆开大模型算子黑盒：Softmax、交叉熵、缩放点积注意力、RMSNorm、RoPE 与 KV-Cache 逐个手搓",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "advanced",
+  "group": "AI 与 GPU",
+  "groupIndex": 0,
+  "concepts": [
+    "Softmax",
+    "交叉熵",
+    "注意力",
+    "RMSNorm",
+    "RoPE",
+    "KV-Cache"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

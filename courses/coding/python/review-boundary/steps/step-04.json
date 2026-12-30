@@ -1,0 +1,57 @@
+{
+  "type": "review",
+  "title": "全是负数：最大值成了 0",
+  "concept": "边界条件 · 初始值",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一列整数（至少 1 个），输出最大值。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "`best` 从 0 开始——如果所有数都比 0 小，`n > best` 会成立吗？",
+  "review": {
+    "source": "AI 助手生成 · 8 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nbest = 0\nfor n in nums:\n    if n > best:\n        best = n\nprint(best)",
+    "verdict": "revise",
+    "defectLines": [
+      4
+    ],
+    "defectTypes": [
+      "边界条件"
+    ],
+    "typeOptions": [
+      "边界条件",
+      "逻辑错误",
+      "性能问题",
+      "类型陷阱"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nbest = 0\nfor n in nums:\n    if n > best:\n        best = n\nprint(best)",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nbest = nums[0]\nfor n in nums:\n    if n > best:\n        best = n\nprint(best)",
+    "cases": [
+      {
+        "stdin": "4 7 2\n",
+        "expectedOutput": "7",
+        "note": "普通输入"
+      },
+      {
+        "stdin": "-3 -7 -1\n",
+        "expectedOutput": "-1",
+        "note": "全负数"
+      },
+      {
+        "stdin": "0\n",
+        "expectedOutput": "0",
+        "note": "只有 0"
+      },
+      {
+        "stdin": "5\n",
+        "expectedOutput": "5",
+        "note": "单个正数"
+      }
+    ],
+    "repro": {
+      "stdin": "-3 -7 -1\n",
+      "expectedOutput": "-1",
+      "note": "全负数"
+    },
+    "lesson": "初始值不是随便填的 0：它必须保证『任何合法答案都能在比较中被选中』。全是负数时，0 比所有候选都大，逻辑就塌了。",
+    "explanation": "best 从 0 开始，所有数都 ≤ 0 时没有数能替换它。改成 `best = nums[0]`。"
+  },
+  "encouragement": "审查到位!"
+}

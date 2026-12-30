@@ -1,0 +1,58 @@
+{
+  "type": "review",
+  "title": "0 不是正数：>= 多带了一个等号",
+  "concept": "逻辑错误 · 边界等号",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一列整数，输出只保留正数后的列表（Python 列表格式）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "『正数』是 > 0 还是 >= 0？0 该不该留下？",
+  "review": {
+    "source": "AI 助手生成 · 4 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nresult = [n for n in nums if n >= 0]\nprint(result)",
+    "verdict": "revise",
+    "defectLines": [
+      4
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "类型陷阱",
+      "安全漏洞",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nresult = [n for n in nums if n >= 0]\nprint(result)",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nresult = [n for n in nums if n > 0]\nprint(result)",
+    "cases": [
+      {
+        "stdin": "1 0 -2 3\n",
+        "expectedOutput": "[1, 3]",
+        "note": "含 0"
+      },
+      {
+        "stdin": "-1 -2\n",
+        "expectedOutput": "[]",
+        "note": "没有正数"
+      },
+      {
+        "stdin": "0 0\n",
+        "expectedOutput": "[]",
+        "note": "全是 0"
+      },
+      {
+        "stdin": "5\n",
+        "expectedOutput": "[5]",
+        "note": "单个正数"
+      }
+    ],
+    "repro": {
+      "stdin": "1 0 -2 3\n",
+      "expectedOutput": "[1, 3]",
+      "note": "0 不是正数"
+    },
+    "lesson": "`>=` 和 `>` 只差一个等号，0 就混进来了。边界值要和需求逐字对齐：『正数』是 > 0，『非负』才是 >= 0。",
+    "explanation": "0 不是正数，`n >= 0` 会保留 0；改成 `n > 0`。"
+  },
+  "encouragement": "审查到位!"
+}

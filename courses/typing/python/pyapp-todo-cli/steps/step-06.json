@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "全流程:一天的使用",
+  "concept": "全流程",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**一天的真实使用流**——加任务、完成、删除、保存,命令序列走完,最终状态正确。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "命令序列走一天,状态始终一致。",
+  "targetCode": "import sys\n\ntodos = []\ndone = set()\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add':\n        todos.append(arg)\n        print(f\"added: {arg}\")\n    elif cmd == 'done':\n        idx = int(arg) - 1\n        if 0 <= idx < len(todos):\n            done.add(idx)\n            print(f\"done: {todos[idx]}\")\n    elif cmd == 'del':\n        idx = int(arg) - 1\n        removed = todos.pop(idx)\n        done = {i - 1 if i > idx else i for i in done}\n    elif cmd == 'list':\n        for i, t in enumerate(todos, 1):\n            mark = 'x' if i - 1 in done else ' '\n            print(f\"{i}. [{mark}] {t}\")\n    elif cmd == 'save':\n        print(f\"saved {len(todos)} tasks\")",
+  "stdin": "add report\nadd review\nadd deploy\ndone 2\ndel 1\nlist\n",
+  "expectedOutput": "added: report\nadded: review\nadded: deploy\ndone: review\n1. [x] review\n2. [ ] deploy",
+  "encouragement": "一天用下来稳稳的!"
+}

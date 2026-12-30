@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "分页",
+  "concept": "分页",
+  "difficulty": "basic",
+  "instruction": "列表接口十有八九要**分页**：FastAPI 里常这样声明 `page: int = Query(1, ge=1)`、`size: int = Query(10, le=100)`。给你商品列表和 `page size` 两个参数，返回分页结果。\n\n输入格式：第一行是商品个数 `n`；接下来 `n` 行每行一个商品名；最后一行是 `page size`（页码从 1 开始）。\n输出格式：一行，形如 `total=<n> pages=<P> has_next=<bool> items=<逗号分隔的当页商品>`；`pages = ceil(n / size)`，`has_next` 用小写 `true` / `false`。\n\n示例输入：\n```\n7\napple\nbanana\ncherry\ndate\nelder\nfig\ngrape\n2 3\n```\n示例输出：\n```\ntotal=7 pages=3 has_next=true items=date,elder,fig\n```\n\n为了让答案在本机直接可运行，这里抽取业务**核心逻辑**（`fastapi` 包不参与运行）；它们正是 handler、`Query()` / `Depends` / `Body` 背后真正跑的代码，语义一一对应。\n\n提示：`start = (page - 1) * size`，切片 `items[start:start + size]`，`has_next = page * size < total`。边界情况（请求页超出范围返回空列表、`has_next=false`）也要自然成立。",
+  "hint": "对应列表接口的 page/size 分页。校验关键词：`page`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef paginate(items, page, size):\n    # TODO: 计算 pages / start 切片 / has_next\n    return 0, 0, False, []\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    items = [line.strip() for line in lines[1:1 + n]]\n    page, size = map(int, lines[1 + n].split())\n    total, pages, has_next, chunk = paginate(items, page, size)\n    print(f\"total={total} pages={pages} has_next={'true' if has_next else 'false'} \"\n          f\"items={','.join(chunk)}\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef paginate(items, page, size):\n    total = len(items)\n    pages = (total + size - 1) // size\n    start = (page - 1) * size\n    chunk = items[start:start + size]\n    has_next = page * size < total\n    return total, pages, has_next, chunk\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    items = [line.strip() for line in lines[1:1 + n]]\n    page, size = map(int, lines[1 + n].split())\n    total, pages, has_next, chunk = paginate(items, page, size)\n    print(f\"total={total} pages={pages} has_next={'true' if has_next else 'false'} \"\n          f\"items={','.join(chunk)}\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "total=7 pages=3 has_next=true items=date,elder,fig",
+  "stdin": "7\napple\nbanana\ncherry\ndate\nelder\nfig\ngrape\n2 3\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "page"
+    ]
+  },
+  "encouragement": "分页三板斧搞定！"
+}

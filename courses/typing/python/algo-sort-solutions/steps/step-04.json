@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "归并排序:分而治之",
+  "concept": "归并",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n**归并排序**:切一半递归排,再 `merge` 两个有序半区——O(n log n) 且稳定的分治典范。\n\n要点:递归切半;merge 用双指针比较两半头部——**双指针合并**是很多高级算法的地基。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "切半递归 + 双指针 merge。",
+  "targetCode": "import sys\n\nnums = [int(x) for x in sys.stdin.read().split()]\n\n\ndef merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    left = merge_sort(a[:mid])\n    right = merge_sort(a[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n\n\nprint(' '.join(map(str, merge_sort(nums))))",
+  "stdin": "5 2 9 1 7\n",
+  "expectedOutput": "1 2 5 7 9",
+  "encouragement": "分治的优雅!"
+}

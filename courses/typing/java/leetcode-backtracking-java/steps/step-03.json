@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "组合",
+  "concept": "组合剪枝",
+  "difficulty": "advanced",
+  "instruction": "**组合**:从 `1..n` 里选 k 个数的全部组合,按字典序输出。\n\n输入格式：一行 `n k`。\n输出格式：每行一个组合。\n\n示例输入：\n```\n4 2\n```\n示例输出：\n```\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n```\n\n提示：与子集同款 backtrack(start),只是**只在凑满 k 个时收答案**。",
+  "hint": "力扣题号：77。校验关键词：`backtrack`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static List<List<Integer>> result = new ArrayList<>();\n    static List<Integer> path = new ArrayList<>();\n\n    static void backtrack(int start, int n, int k) {\n        if (path.size() == k) {\n            result.add(new ArrayList<>(path));\n            return;\n        }\n        for (int i = start; i <= n; i++) {\n            path.add(i);\n            backtrack(i + 1, n, k);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public static void main(String[] args) throws IOException {\n        String[] head = new BufferedReader(new InputStreamReader(System.in)).readLine().trim().split(\"\\\\s+\");\n        int n = Integer.parseInt(head[0]), k = Integer.parseInt(head[1]);\n        backtrack(1, n, k);\n        for (List<Integer> c : result) {\n            StringBuilder sb = new StringBuilder();\n            for (int i = 0; i < c.size(); i++) sb.append(i > 0 ? \" \" : \"\").append(c.get(i));\n            System.out.println(sb);\n        }\n    }\n}",
+  "stdin": "4 2\n",
+  "expectedOutput": "1 2\n1 3\n1 4\n2 3\n2 4\n3 4",
+  "encouragement": "凑满 k 个收答案!"
+}

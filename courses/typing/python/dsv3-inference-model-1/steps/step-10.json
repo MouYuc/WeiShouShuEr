@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "RMSNorm:归一化",
+  "concept": "归一化",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 270–296 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\nV3 的 RMSNorm:均方根缩放 + 可选 fp8 转换。与上一门手搓的 RMSNorm 对照——工业版的 dtype 处理更细。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "和 LLaMA 的 RMSNorm 对照着读。",
+  "targetCode": "class RMSNorm(nn.Module):\n    \"\"\"\n    Root Mean Square Layer Normalization (RMSNorm).\n\n    Args:\n        dim (int): Dimension of the input tensor.\n        eps (float): Epsilon value for numerical stability. Defaults to 1e-6.\n    \"\"\"\n    def __init__(self, dim: int, eps: float = 1e-6):\n        super().__init__()\n        self.dim = dim\n        self.eps = eps\n        self.weight = nn.Parameter(torch.ones(dim))\n\n    def forward(self, x: torch.Tensor):\n        \"\"\"\n        Forward pass for RMSNorm.\n\n        Args:\n            x (torch.Tensor): Input tensor.\n\n        Returns:\n            torch.Tensor: Normalized tensor with the same shape as input.\n        \"\"\"\n        return F.rms_norm(x, (self.dim,), self.weight, self.eps)",
+  "encouragement": "真实仓库的手感,拿下!"
+}

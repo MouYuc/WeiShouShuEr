@@ -1,0 +1,63 @@
+{
+  "type": "review",
+  "title": "中间件顺序写反:日志与异常捕获错位",
+  "concept": "逻辑错误 · 洋葱模型",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 这是一个迷你 HTTP 中间件管线：从 stdin 读入一条请求（第一行 `METHOD /path`，后续每行 `Header: value`），从外到内依次经过日志、异常捕获、鉴权三层中间件后到达路由处理器，最后一行输出 `<STATUS> <BODY>`。\n\n各层行为（中间件列表按「外层 → 内层」顺序传入 `compose(handler, middlewares)`）：\n- 日志中间件：调用下游前输出 `LOG request <METHOD> <PATH>`，下游返回后输出 `LOG response <STATUS>`；\n- 异常捕获中间件：捕获下游抛出的任意异常，返回 `500 internal error`；\n- 鉴权中间件：要求 `Authorization: Bearer alice`，否则输出 `AUTH deny` 并直接返回 `401 unauthorized`（不调用下游）；\n- 路由处理器：`GET /hello` 返回 `200 hello alice`；`GET /boom` 抛出异常；其他路径返回 `404 not found`。\n\n**现状：** AI 给出的实现能跑通正常请求，但短路与异常路径的日志和约定不一致：鉴权短路（401）时两条 `LOG` 都不见了，处理器抛异常（500）时缺少 `LOG response 500`。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：修复代码会跑隐藏用例校验。\n\n**修复要求：** `compose` 必须让 `middlewares` 列表的第一个中间件成为最外层（请求最先经过它、响应最后经过它）；其余输出格式保持不变。",
+  "hint": "正常请求日志齐全，为什么 401/500 路径丢日志？看中间件是怎么被包裹的。",
+  "review": {
+    "source": "AI 生成 · 迷你 HTTP 中间件管线（约 60 行）",
+    "code": "import sys\n\n\nclass Request:\n    def __init__(self, method, path, headers):\n        self.method = method\n        self.path = path\n        self.headers = headers\n        self.user = None\n\n\nclass Response:\n    def __init__(self, status, body):\n        self.status = status\n        self.body = body\n\n\ndef logging_mw(next_handler):\n    def handle(req):\n        print(\"LOG request %s %s\" % (req.method, req.path))\n        resp = next_handler(req)\n        print(\"LOG response %d\" % resp.status)\n        return resp\n    return handle\n\n\ndef errors_mw(next_handler):\n    def handle(req):\n        try:\n            return next_handler(req)\n        except Exception:\n            return Response(500, \"internal error\")\n    return handle\n\n\ndef auth_mw(next_handler):\n    def handle(req):\n        if req.headers.get(\"authorization\") != \"Bearer alice\":\n            print(\"AUTH deny\")\n            return Response(401, \"unauthorized\")\n        req.user = \"alice\"\n        return next_handler(req)\n    return handle\n\n\ndef compose(handler, middlewares):\n    for mw in middlewares:\n        handler = mw(handler)\n    return handler\n\n\ndef app_handler(req):\n    if req.path == \"/hello\":\n        return Response(200, \"hello \" + (req.user or \"guest\"))\n    if req.path == \"/boom\":\n        raise RuntimeError(\"boom\")\n    return Response(404, \"not found\")\n\n\ndef parse_request(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    method, path = lines[0].split()\n    headers = {}\n    for ln in lines[1:]:\n        key, value = ln.split(\":\", 1)\n        headers[key.strip().lower()] = value.strip()\n    return Request(method, path, headers)\n\n\ndef main():\n    req = parse_request(sys.stdin.read())\n    app = compose(app_handler, [logging_mw, errors_mw, auth_mw])\n    resp = app(req)\n    print(\"%d %s\" % (resp.status, resp.body))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "verdict": "revise",
+    "defectLines": [
+      47
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "安全漏洞",
+      "资源管理",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\n\n\nclass Request:\n    def __init__(self, method, path, headers):\n        self.method = method\n        self.path = path\n        self.headers = headers\n        self.user = None\n\n\nclass Response:\n    def __init__(self, status, body):\n        self.status = status\n        self.body = body\n\n\ndef logging_mw(next_handler):\n    def handle(req):\n        print(\"LOG request %s %s\" % (req.method, req.path))\n        resp = next_handler(req)\n        print(\"LOG response %d\" % resp.status)\n        return resp\n    return handle\n\n\ndef errors_mw(next_handler):\n    def handle(req):\n        try:\n            return next_handler(req)\n        except Exception:\n            return Response(500, \"internal error\")\n    return handle\n\n\ndef auth_mw(next_handler):\n    def handle(req):\n        if req.headers.get(\"authorization\") != \"Bearer alice\":\n            print(\"AUTH deny\")\n            return Response(401, \"unauthorized\")\n        req.user = \"alice\"\n        return next_handler(req)\n    return handle\n\n\ndef compose(handler, middlewares):\n    for mw in middlewares:\n        handler = mw(handler)\n    return handler\n\n\ndef app_handler(req):\n    if req.path == \"/hello\":\n        return Response(200, \"hello \" + (req.user or \"guest\"))\n    if req.path == \"/boom\":\n        raise RuntimeError(\"boom\")\n    return Response(404, \"not found\")\n\n\ndef parse_request(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    method, path = lines[0].split()\n    headers = {}\n    for ln in lines[1:]:\n        key, value = ln.split(\":\", 1)\n        headers[key.strip().lower()] = value.strip()\n    return Request(method, path, headers)\n\n\ndef main():\n    req = parse_request(sys.stdin.read())\n    app = compose(app_handler, [logging_mw, errors_mw, auth_mw])\n    resp = app(req)\n    print(\"%d %s\" % (resp.status, resp.body))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "referenceFix": "import sys\n\n\nclass Request:\n    def __init__(self, method, path, headers):\n        self.method = method\n        self.path = path\n        self.headers = headers\n        self.user = None\n\n\nclass Response:\n    def __init__(self, status, body):\n        self.status = status\n        self.body = body\n\n\ndef logging_mw(next_handler):\n    def handle(req):\n        print(\"LOG request %s %s\" % (req.method, req.path))\n        resp = next_handler(req)\n        print(\"LOG response %d\" % resp.status)\n        return resp\n    return handle\n\n\ndef errors_mw(next_handler):\n    def handle(req):\n        try:\n            return next_handler(req)\n        except Exception:\n            return Response(500, \"internal error\")\n    return handle\n\n\ndef auth_mw(next_handler):\n    def handle(req):\n        if req.headers.get(\"authorization\") != \"Bearer alice\":\n            print(\"AUTH deny\")\n            return Response(401, \"unauthorized\")\n        req.user = \"alice\"\n        return next_handler(req)\n    return handle\n\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\n\ndef app_handler(req):\n    if req.path == \"/hello\":\n        return Response(200, \"hello \" + (req.user or \"guest\"))\n    if req.path == \"/boom\":\n        raise RuntimeError(\"boom\")\n    return Response(404, \"not found\")\n\n\ndef parse_request(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]\n    method, path = lines[0].split()\n    headers = {}\n    for ln in lines[1:]:\n        key, value = ln.split(\":\", 1)\n        headers[key.strip().lower()] = value.strip()\n    return Request(method, path, headers)\n\n\ndef main():\n    req = parse_request(sys.stdin.read())\n    app = compose(app_handler, [logging_mw, errors_mw, auth_mw])\n    resp = app(req)\n    print(\"%d %s\" % (resp.status, resp.body))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "cases": [
+      {
+        "stdin": "GET /hello\nAuthorization: Bearer alice\n",
+        "expectedOutput": "LOG request GET /hello\nLOG response 200\n200 hello alice",
+        "note": "正常请求：进入日志、返回日志都应可见"
+      },
+      {
+        "stdin": "GET /hello\n",
+        "expectedOutput": "LOG request GET /hello\nAUTH deny\nLOG response 401\n401 unauthorized",
+        "note": "鉴权短路：外层日志仍记录请求与 401 响应"
+      },
+      {
+        "stdin": "GET /boom\nAuthorization: Bearer alice\n",
+        "expectedOutput": "LOG request GET /boom\nLOG response 500\n500 internal error",
+        "note": "处理器抛异常：由异常中间件兜底成 500"
+      },
+      {
+        "stdin": "GET /missing\nAuthorization: Bearer alice\n",
+        "expectedOutput": "LOG request GET /missing\nLOG response 404\n404 not found",
+        "note": "未知路径：404 同样经过外层日志"
+      },
+      {
+        "stdin": "GET /boom\n",
+        "expectedOutput": "LOG request GET /boom\nAUTH deny\nLOG response 401\n401 unauthorized",
+        "note": "未鉴权的异常路径：鉴权先短路，不会进入处理器"
+      }
+    ],
+    "lesson": "中间件是洋葱模型：列表按「外层 → 内层」给出时，构建必须从内向外包裹（`reversed`），否则第一个中间件反而变成最内层。AI 常按注册顺序正着写循环，正常请求全通过，却掩盖了短路（401）和抛异常（500）时日志缺失的问题。下次让 AI 写管线时，先约定列表顺序，并要求为「正常、短路、异常」各留一个用例。",
+    "explanation": "`compose` 里 `for mw in middlewares` 会把后遍历的中间件包在最外层，最终栈变成 auth → errors → logging → handler，与约定的 logging → errors → auth 相反。改成 `for mw in reversed(middlewares)` 后，logging 真正包在最外层：401 短路与 500 异常都能看到 request/response 两条日志，异常也由 errors 中间件兜住。",
+    "repro": {
+      "stdin": "GET /hello\n",
+      "expectedOutput": "LOG request GET /hello\nAUTH deny\nLOG response 401\n401 unauthorized",
+      "note": "未带令牌访问 /hello：框架约定外层日志仍要记录一次 401"
+    }
+  },
+  "encouragement": "先画洋葱，再写循环。"
+}

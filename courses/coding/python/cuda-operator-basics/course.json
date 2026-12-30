@@ -1,0 +1,26 @@
+{
+  "id": "cuda-operator-basics",
+  "title": "CUDA·算子与并行",
+  "description": "把 CUDA kernel 的核心套路用纯 Python 模拟：线程索引、越界保护、共享内存分块、树形归约、原子直方图",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "advanced",
+  "group": "AI 与 GPU",
+  "groupIndex": 1,
+  "concepts": [
+    "线程索引",
+    "边界检查",
+    "共享内存分块",
+    "树形归约",
+    "原子操作"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "重试判定:哪些错误值得再试",
+  "concept": "重试判定",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n不是所有错误都该重试:**429/503 值得等,401/400 别做梦**。按状态码给出重试决策。\n\n要点:可重试白名单集合;`max_retries` 上限——指数退避的下一步是 sleep,这里先给决策。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "429/503 可等,401/400 别试。",
+  "targetCode": "import sys\nimport json\n\nRETRYABLE = {429, 503}\n\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    code = rec.get('code')\n    if code == 0:\n        print(f\"success: no retry needed\")\n    elif code in RETRYABLE:\n        print(f\"retryable: {code} (backoff then retry)\")\n    else:\n        print(f\"fatal: {code} (do not retry)\")",
+  "stdin": "{\"code\": 0}\n{\"code\": 429}\n{\"code\": 401}\n{\"code\": 503}\n",
+  "expectedOutput": "success: no retry needed\nretryable: 429 (backoff then retry)\nfatal: 401 (do not retry)\nretryable: 503 (backoff then retry)",
+  "encouragement": "重试决策表!"
+}

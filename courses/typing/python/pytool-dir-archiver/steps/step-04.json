@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "未知扩展名兜底",
+  "concept": "兜底策略",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n目录里总有计划外的文件:`.xyz`、无扩展名的 `Makefile`……全部进 `others/`,**一个不丢**。\n\n要点:未知扩展名也走映射兜底;无扩展名文件 `splitext` 会给出空 ext——同样落进 others,不会有文件因为『看不懂』而消失。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "看不懂的文件也进 others,一个不丢。",
+  "targetCode": "import sys\nimport os.path\n\nMAPPING = {'.jpg': 'images', '.pdf': 'docs'}\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    ext = os.path.splitext(name)[1].lower()\n    target = MAPPING.get(ext, 'others')\n    tag = 'RULED' if ext in MAPPING else 'FALLBACK'\n    print(f\"{tag}: {name} -> {target}/\")",
+  "stdin": "photo.jpg\nreport.pdf\nMakefile\nweird.xyz\n",
+  "expectedOutput": "RULED: photo.jpg -> images/\nRULED: report.pdf -> docs/\nFALLBACK: Makefile -> others/\nFALLBACK: weird.xyz -> others/",
+  "encouragement": "兜底兜得严实!"
+}

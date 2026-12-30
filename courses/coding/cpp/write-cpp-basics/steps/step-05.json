@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "排序后求中位数",
+  "concept": "vector sort 与下标取值",
+  "difficulty": "basic",
+  "instruction": "**需求：** 给定 n 个整数（题目保证 n 为奇数），将它们按从小到大排序后输出整个序列，并输出中位数。本题要求提交单文件 `main.cpp`，使用 C++17 标准，程序必须包含 `main` 函数并以 `return 0;` 正常结束。\n\n**输入格式：** 第一行一个整数 `n`（1 ≤ n ≤ 999，且 n 为奇数）。接下来是 n 个整数，用空白分隔；每个整数的范围是 -10^9 到 10^9，可重复、可为负数或 0。\n\n**输出格式：** 共两行。第一行：将 n 个整数按非降序（从小到大）排列，相邻两个数之间用恰好一个空格分隔，行尾没有空格。第二行：一个整数，表示中位数——即排序后位于正中间位置（0 基下标为 n/2）的那个数。\n\n**示例输入：**\n```\n7\n9 3 5 1 7 5 2\n```\n\n**示例输出：**\n```\n1 2 3 5 5 7 9\n5\n```\n\n**注意：** 提交单文件 `main.cpp`，C++17 标准，包含 `main` 函数。n 保证是奇数，因此中位数一定是排序后第 (n+1)/2 个数（0 基下标为 n/2），不需要取平均。重复数字要全部保留，不要先去重。第一行最后一个数字后面不能有空格。排序可用 `std::sort(a.begin(), a.end())`，默认就是升序。n = 1 时第一行和第二行输出同一个数。",
+  "hint": "sort 升序后逐个输出并控制空格，取 a[n/2] 作中位数。",
+  "starter": "",
+  "answer": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n\n    sort(a.begin(), a.end());\n    for (int i = 0; i < n; ++i) {\n        if (i > 0) cout << ' ';\n        cout << a[i];\n    }\n    cout << \"\\n\" << a[n / 2] << \"\\n\";\n    return 0;\n}\n",
+  "stdin": "7\n9 3 5 1 7 5 2\n",
+  "expectedOutput": "1 2 3 5 5 7 9\n5",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "1\n42\n",
+      "expectedOutput": "42\n42",
+      "note": "仅一个元素"
+    },
+    {
+      "stdin": "5\n1 2 3 4 5\n",
+      "expectedOutput": "1 2 3 4 5\n3",
+      "note": "已经有序"
+    },
+    {
+      "stdin": "5\n9 8 7 6 5\n",
+      "expectedOutput": "5 6 7 8 9\n7",
+      "note": "完全逆序"
+    },
+    {
+      "stdin": "7\n-5 -1 -3 0 -3 -9 -2\n",
+      "expectedOutput": "-9 -5 -3 -3 -2 -1 0\n-3",
+      "note": "含负数重复"
+    },
+    {
+      "stdin": "5\n1000000000 -1000000000 0 1000000000 -1000000000\n",
+      "expectedOutput": "-1000000000 -1000000000 0 1000000000 1000000000\n0",
+      "note": "边界大数"
+    },
+    {
+      "stdin": "9\n4 4 4 4 4 4 4 4 4\n",
+      "expectedOutput": "4 4 4 4 4 4 4 4 4\n4",
+      "note": "全部相同"
+    }
+  ],
+  "explanation": "**思路**：用 `vector<long long> a(n)` 读入全部数据，`sort(a.begin(), a.end())` 默认升序；输出时用 `if (i > 0) cout << ' ';` 控制空格，保证行尾没有多余空格；因为 n 是奇数，排序后下标 `n / 2` 的元素正好位于正中间，就是中位数。\n\n**边界**：n = 1 时排序不变，两行都输出这个数；已有序、完全逆序、含负数、含重复、全相同、±10^9 都能正确处理；不能先去重，否则中位数可能改变；`long long` 对 ±10^9 绰绰有余。",
+  "encouragement": "排序与下标结合得很稳，最后一题综合冲刺！"
+}

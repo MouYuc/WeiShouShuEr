@@ -1,0 +1,91 @@
+{
+  "type": "optimize",
+  "title": "成绩统计：消除重复代码",
+  "concept": "提取函数",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 07 可读性重构 · 消除重复代码**\n\n**需求：** 读入若干科成绩，输出每科平均分（保留 1 位小数）与等级。首行为记录数 n，接下来 n 行格式为 `科目 分数1 分数2 ...`（科目为 math / physics / cs 之一）。等级规则：平均分 ≥ 90 为 A，≥ 80 为 B，≥ 60 为 C，否则为 D。输出保持输入顺序，每行 `科目 平均分 等级`。\n\n**现状：** AI 给出的实现功能正确，但把同一套「求总分 → 平均分 → 判等级 → 打印」的逻辑在 math / physics / cs 三个分支里原样复制了三遍：改一次评级标准要改三处，漏改一处就出 bug。\n\n**你的任务：**\n1. 读懂原版逻辑与边界（等价用例会逐字符比对输出）；\n2. 回答下方问题，判断原版最主要的问题；\n3. 按下面的重构要求改写代码，提交后先跑等价用例，再检查静态规则。\n\n**重构要求：**\n- 提取 `average_score(scores)` 返回平均分，内部用内置 `sum()` 计算总分；\n- 提取 `grade_for(avg)` 按 90 / 80 / 60 三个阈值直接 `return` 等级字符（不要先给 `grade` 变量赋值再返回）；\n- 主循环中删除三个重复分支：每行只需调用 `average_score(scores)` 和 `grade_for(avg)` 并打印结果；\n- 循环体内不得再出现内联的除法求平均（如 `avg = total / len(scores)`）或内联的分段判级（如 `if avg >= 90:`）；\n- 输出格式与结果必须保持不变。",
+  "hint": "同样的逻辑出现三次，就该给它起个函数名。",
+  "optimize": {
+    "source": "AI 生成 · 正确但复制粘贴三份（约 55 行）",
+    "code": "import sys\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    for line in lines[1:1 + n]:\n        name, *rest = line.split()\n        scores = [int(x) for x in rest]\n        if name == \"math\":\n            total = 0\n            for s in scores:\n                total += s\n            avg = total / len(scores)\n            if avg >= 90:\n                grade = \"A\"\n            elif avg >= 80:\n                grade = \"B\"\n            elif avg >= 60:\n                grade = \"C\"\n            else:\n                grade = \"D\"\n            print(f\"math {avg:.1f} {grade}\")\n        elif name == \"physics\":\n            total = 0\n            for s in scores:\n                total += s\n            avg = total / len(scores)\n            if avg >= 90:\n                grade = \"A\"\n            elif avg >= 80:\n                grade = \"B\"\n            elif avg >= 60:\n                grade = \"C\"\n            else:\n                grade = \"D\"\n            print(f\"physics {avg:.1f} {grade}\")\n        elif name == \"cs\":\n            total = 0\n            for s in scores:\n                total += s\n            avg = total / len(scores)\n            if avg >= 90:\n                grade = \"A\"\n            elif avg >= 80:\n                grade = \"B\"\n            elif avg >= 60:\n                grade = \"C\"\n            else:\n                grade = \"D\"\n            print(f\"cs {avg:.1f} {grade}\")\n\n\nmain()\n",
+    "referenceFix": "import sys\n\n\ndef average_score(scores):\n    return sum(scores) / len(scores)\n\n\ndef grade_for(avg):\n    if avg >= 90:\n        return \"A\"\n    if avg >= 80:\n        return \"B\"\n    if avg >= 60:\n        return \"C\"\n    return \"D\"\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    for line in lines[1:1 + n]:\n        name, *rest = line.split()\n        scores = [int(x) for x in rest]\n        avg = average_score(scores)\n        print(f\"{name} {avg:.1f} {grade_for(avg)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "3\nmath 90 90 90\nphysics 79 80 81\ncs 59 60 60\n",
+        "expectedOutput": "math 90.0 A\nphysics 80.0 B\ncs 59.7 D",
+        "note": "三科普通数据：A/B/D 档（平均 59.67 未到 60），平均分保留 1 位小数"
+      },
+      {
+        "stdin": "2\nmath 100 89 90\ncs 0 50 59\n",
+        "expectedOutput": "math 93.0 A\ncs 36.3 D",
+        "note": "覆盖 A 与 D 两档"
+      },
+      {
+        "stdin": "2\nphysics 60 60\ncs 89 90 90 91\n",
+        "expectedOutput": "physics 60.0 C\ncs 90.0 A",
+        "note": "边界：分数个数可为 2 或 4；平均分恰好 60 和 90"
+      },
+      {
+        "stdin": "3\nmath 90 90 89\nphysics 80 80 79\ncs 60 59 60\n",
+        "expectedOutput": "math 89.7 B\nphysics 79.7 C\ncs 59.7 D",
+        "note": "紧贴 90/80/60 阈值、但都差一点，不能进位成高一档"
+      },
+      {
+        "stdin": "1\nmath 79 79 80\n",
+        "expectedOutput": "math 79.3 C",
+        "note": "边界：单条记录，平均 79.33 略低于 80 只能拿 C"
+      }
+    ],
+    "timeGate": false,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版最主要的问题是？",
+      "options": [
+        "同样的统计逻辑在三个分支里复制了三遍，改一处要改三处",
+        "把分数转成整数太慢",
+        "没有处理空输入",
+        "缺少 f-string 格式化"
+      ],
+      "answer": "同样的统计逻辑在三个分支里复制了三遍，改一处要改三处"
+    },
+    "complexity": {
+      "timeBefore": "O(n)",
+      "timeAfter": "O(n)"
+    },
+    "lesson": "重复代码是「改一次要改三处」的定时炸弹。提取函数后，规则只写一遍，函数名本身就是最好的注释（`average_score`、`grade_for`）。AI 面对「不同科目」时很容易按分支复制代码——因为它在模仿「按条件分别处理」的直觉写法，而不是先找共性。代价是多了一层函数调用和两个小函数，但可读性、可修改性、可测试性都提升了；如果某科真的需要特殊规则，再在那个科目上单独处理。",
+    "explanation": "1. `average_score(scores)` 只负责算平均分，用 `sum(scores) / len(scores)` 一步到位，原来手写累加循环也省掉了。\n2. `grade_for(avg)` 用连续的卫语句：满足高档直接 return，最后的 `return \"D\"` 兜底；没有临时变量 `grade`，每条规则一眼可读。\n3. 主循环不再关心科目是 math 还是 physics：打印时用 `{name}` 直接输出当前科目，三个分支自然合并成一个循环体。\n4. 打印行里的 `grade_for(avg)` 直接嵌进 f-string，调用点一眼能看出「等级」是怎么来的。\n5. 结果与输出格式（1 位小数、输入顺序）与原版完全一致，边界 90/80/60 的行为也对得上。",
+    "staticChecks": [
+      {
+        "pattern": "^def average_score\\([^\\n]*\\):",
+        "message": "缺少函数 average_score(scores)：平均分计算应单独封装"
+      },
+      {
+        "pattern": "^def grade_for\\([^\\n]*\\):",
+        "message": "缺少函数 grade_for(avg)：等级判定应单独封装"
+      },
+      {
+        "pattern": "^    for [^\\n]+ in [^\\n]+:\\n(?:        [^\\n]*\\n){0,4}        [^\\n]*average_score\\(",
+        "message": "主循环里应统一调用 average_score(scores)，而不是各分支各算一遍"
+      },
+      {
+        "pattern": "^        [^\\n]*grade_for\\(",
+        "message": "主循环里应调用 grade_for(avg) 获得等级"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^\\s{8,}[a-zA-Z_]\\w* = [^\\n]* / [^\\n]*",
+        "message": "循环体里仍有内联除法求平均：请改为调用 average_score(scores)"
+      },
+      {
+        "pattern": "^\\s{8,}if [a-zA-Z_]\\w* >= 90:",
+        "message": "循环体里仍有内联分段判级：请收进 grade_for(avg) 并直接 return 等级"
+      },
+      {
+        "pattern": "^\\s{12,}grade = ",
+        "message": "仍在内联分支里给 grade 赋值：请删除三个重复分支"
+      }
+    ]
+  },
+  "encouragement": "三份重复变两个函数，维护成本立减三分之二。"
+}

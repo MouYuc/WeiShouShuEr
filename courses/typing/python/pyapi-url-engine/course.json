@@ -1,0 +1,26 @@
+{
+  "id": "pyapi-url-engine",
+  "title": "URL 工程器",
+  "description": "真实小工具 ⑦:URL 工程——URL 拆解、query 解析、参数编码、分页偏移与请求 URL 重组",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "接口与 API",
+  "groupIndex": 1,
+  "concepts": [
+    "URL 拆解",
+    "query 解析",
+    "百分号编码",
+    "分页偏移",
+    "URL 重组"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

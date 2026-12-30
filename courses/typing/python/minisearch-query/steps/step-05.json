@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "组合查询:AND + NOT",
+  "concept": "组合查询",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n组合查询:`quick AND NOT fox`——先交集再差集,优先级固定(先 AND 后 NOT)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "先交后差,组合查询两步走。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\na, b, c = 'quick', 'fox', 'brown'\nresult = (index[a] & index[b]) - index[c]\nprint(f\"{a} AND {b} NOT {c}: {sorted(result)}\")",
+  "stdin": "",
+  "expectedOutput": "quick AND fox NOT brown: ['doc3']",
+  "encouragement": "组合查询成型!"
+}

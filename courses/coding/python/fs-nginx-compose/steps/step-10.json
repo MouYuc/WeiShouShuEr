@@ -1,0 +1,67 @@
+{
+  "type": "review",
+  "title": "proxy_cache 击穿防护缺失",
+  "concept": "Nginx 审查 · 缓存击穿",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** `/cache-me` 使用代理缓存：缓存 200 响应 30 秒；缓存过期或源站异常时不能击穿到源站：并发未命中时只允许一个请求回源，源站出错、超时或正在更新时继续返回旧缓存，缓存过期后优先返回旧缓存、后台异步刷新并向源站做条件重验证；保留现有的 `proxy_cache_path`、`proxy_cache cache`、`proxy_cache_valid 200 30s` 与 `expires 20s`。\n\n**现状：** AI 在 `location /cache-me` 里只写了 `proxy_cache cache;` 和 `proxy_cache_valid 200 30s;`：缓存有效期内没问题，但缓存刚过期的一瞬间（或源站变慢时），并发请求会全部判定为未命中并同时回源，源站被瞬间打满——这就是缓存击穿；源站报错时也没有旧缓存兜底。\n\n**你的任务：**\n1. 先读懂这段 nginx 配置，判断题中现象是否由配置缺陷导致；\n2. 回答审查四问：① 结论（可直接合并 merge / 需修改 revise / 必须重写 rewrite）② 缺陷行（只点选真正有缺陷的行）③ 缺陷类型 ④ 写修复；\n3. 按下面的「修复要求」直接在原配置上改写后提交：本题是配置审查，没有可运行用例，提交后按静态规则逐条校验修复代码。\n\n**缺陷行说明：** 本题缺陷是「缺少」几条配套的缓存保护指令，它们没有独立代码行；请把缺陷行落在现有的 `proxy_cache_valid 200 30s;` 这一行上（只选这一行）。\n\n**修复要求：**\n- 在 `location /cache-me` 内补上 `proxy_cache_lock on;`（缓存未命中时只放行一个回源请求，其余排队等待）；\n- 补上 `proxy_cache_use_stale`，至少包含 `error timeout updating`（推荐与 awesome-compose 一致：`proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;`），源站出错、超时或正在更新时继续返回旧缓存；\n- 补上 `proxy_cache_revalidate on;`（缓存过期后用条件请求向源站重新验证）；\n- 补上 `proxy_cache_background_update on;`（先返回旧缓存，后台异步更新）；\n- 保留 `proxy_cache cache;`、`proxy_cache_valid 200 30s;`、`expires 20s;` 等原有配置，不要把上述三项设成 `off`。",
+  "hint": "缓存过期瞬间请求同时未命中：谁负责只放一个回源、谁负责旧缓存兜底？",
+  "review": {
+    "source": "AI 助手生成 · 12 行（对照 awesome-compose 的 /cache-me 配置）",
+    "code": "proxy_cache_path /tmp/cache levels=1:2 keys_zone=cache:10m max_size=500m inactive=60m use_temp_path=off;\n\nserver {\n    listen 80;\n\n    location /cache-me {\n        proxy_pass http://$FLASK_SERVER_ADDR;\n        proxy_cache cache;\n        proxy_cache_valid 200 30s;\n        expires 20s;\n    }\n}",
+    "verdict": "revise",
+    "defectLines": [
+      9
+    ],
+    "defectTypes": [
+      "缓存策略"
+    ],
+    "typeOptions": [
+      "缓存策略",
+      "性能问题",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "proxy_cache_path /tmp/cache levels=1:2 keys_zone=cache:10m max_size=500m inactive=60m use_temp_path=off;\n\nserver {\n    listen 80;\n\n    location /cache-me {\n        proxy_pass http://$FLASK_SERVER_ADDR;\n        proxy_cache cache;\n        proxy_cache_valid 200 30s;\n        expires 20s;\n    }\n}",
+    "referenceFix": "proxy_cache_path /tmp/cache levels=1:2 keys_zone=cache:10m max_size=500m inactive=60m use_temp_path=off;\n\nserver {\n    listen 80;\n\n    location /cache-me {\n        proxy_pass http://$FLASK_SERVER_ADDR;\n        proxy_cache cache;\n        proxy_cache_lock on;\n        proxy_cache_valid 200 30s;\n        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;\n        proxy_cache_revalidate on;\n        proxy_cache_background_update on;\n        expires 20s;\n    }\n}",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*proxy_cache[ \\t]+cache[ \\t]*;",
+        "message": "保留 location /cache-me 内的 proxy_cache cache; 使用上面定义的缓存区"
+      },
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*proxy_cache_valid[ \\t]+200[ \\t]+30s[ \\t]*;",
+        "message": "保留 location /cache-me 内的 proxy_cache_valid 200 30s;"
+      },
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*expires[ \\t]+20s[ \\t]*;",
+        "message": "保留 location /cache-me 内的 expires 20s;：给浏览器一个短缓存头"
+      },
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*proxy_cache_lock[ \\t]+on[ \\t]*;",
+        "message": "在 location /cache-me 内加上 proxy_cache_lock on;：未命中时只让一个请求回源，其余等待"
+      },
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*proxy_cache_use_stale\\b(?=[^;]*\\berror\\b)(?=[^;]*\\btimeout\\b)(?=[^;]*\\bupdating\\b)[^;]*;",
+        "message": "在 location /cache-me 内加上 proxy_cache_use_stale：至少包含 error timeout updating（如 proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;）"
+      },
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*proxy_cache_revalidate[ \\t]+on[ \\t]*;",
+        "message": "在 location /cache-me 内加上 proxy_cache_revalidate on;：过期后用条件请求向源站重新验证"
+      },
+      {
+        "pattern": "location\\s+/cache-me\\s*\\{[^}]*^[ \\t]*proxy_cache_background_update[ \\t]+on[ \\t]*;",
+        "message": "在 location /cache-me 内加上 proxy_cache_background_update on;：先返回旧缓存，后台异步更新"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^[ \\t]*proxy_cache_(?:lock|revalidate|background_update)[ \\t]+off[ \\t]*;",
+        "message": "不能把 proxy_cache_lock / proxy_cache_revalidate / proxy_cache_background_update 设为 off"
+      }
+    ],
+    "lesson": "`proxy_cache_valid` 只管「缓存多久」，不管「缓存过期或未命中时怎么办」：没有 `proxy_cache_lock on`，过期瞬间 N 个并发请求会同时回源（缓存击穿）；没有 `proxy_cache_use_stale`，源站一抖动就直接 5xx；没有 `proxy_cache_revalidate` + `proxy_cache_background_update`，过期后只能同步回源、阻塞用户请求。AI 往往只照「开缓存」的最短路径写两条指令，漏掉高并发保护；下次提要求时把「防击穿四件套」逐条写清楚。",
+    "explanation": "第 9 行 `proxy_cache_valid 200 30s;` 所在位置只有基础缓存声明，缺少四类保护：`proxy_cache_lock on;`（并发未命中只放一个回源）、`proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;`（源站异常用旧缓存兜底）、`proxy_cache_revalidate on;`（过期后条件重验证）、`proxy_cache_background_update on;`（先回旧缓存、后台异步刷新）。"
+  },
+  "encouragement": "锁、陈旧、重验证、后台更新：防击穿四件套。"
+}

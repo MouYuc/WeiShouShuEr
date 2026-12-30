@@ -1,0 +1,25 @@
+{
+  "id": "pydata-json-report",
+  "title": "JSON 销售报表",
+  "description": "真实小工具 ⑤:JSON 销售数据聚合——金额计算、按产品/类目聚合、排序与最终报表",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "文件与数据脚本",
+  "groupIndex": 2,
+  "concepts": [
+    "JSON 解析",
+    "defaultdict 聚合",
+    "排序",
+    "报表输出"
+  ],
+  "estimatedMinutes": 22,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "type": "review",
+  "title": "请求 ID 串号:错误路径未清理上下文",
+  "concept": "资源管理 · 上下文清理",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 这是一个连续处理多条请求的迷你 HTTP 管线：stdin 用空行分隔多个请求块，每块第一行 `METHOD /path`，后续每行 `Header: value`；按块顺序逐条处理并输出。\n\n请求 ID 规则：\n- 每个请求都必须有请求 ID：优先取请求头 `X-Request-Id`；没有则自动生成 `auto-N`（N 从 1 开始，每生成一次递增 1）。\n- 请求处理期间，当前请求 ID 保存在模块级上下文 `CURRENT_REQUEST_ID` 中，下游处理器通过它读取；处理结束后上下文必须恢复为空，下一个请求不能看到上一个请求的 ID。\n- 每个响应（含 200、401、404、500）都必须带 `X-Request-Id` 响应头；没有则输出 `X-Request-Id: missing`。\n- 路由：处理器入口先输出 `HANDLE <PATH> rid=<当前上下文>`（上下文为空显示 `-`），然后未带 `Authorization: Bearer alice` → `401 unauthorized`；`GET /hello` → `200 hello <ID>`；`GET /boom` 抛异常，由异常中间件转成 `500 internal error`；其他路径 → `404 not found`。\n\n每条请求按顺序输出 5 行：`ACCESS start <METHOD> <PATH> rid=<当前上下文或 ->`、`HANDLE <PATH> rid=<ID>`、`ACCESS end <METHOD> <PATH> status=<STATUS> rid=<当前上下文或 ->`、`<STATUS> <BODY>`、`X-Request-Id: <响应头或 missing>`。\n\n**现状：** AI 的实现只让成功响应带上 `X-Request-Id` 并清理上下文：一旦出现 401、404 或 500，响应头会输出 `X-Request-Id: missing`，并且下一条请求的 `ACCESS start` 会看到上一条请求残留的 rid。\n\n**你的任务：**\n1. 点「复现问题」或按下面的隐藏用例思路，先确认缺陷；\n2. 回答审查四问：结论 / 缺陷行 / 缺陷类型 / 写修复；\n3. 按修复要求改写后提交：修复代码会跑隐藏用例校验。\n\n**缺陷行提示：** 只需点选按状态码过滤的那个条件行；写响应头和清理上下文的语句本身逻辑正确，只是被错误的条件包住，不要把它们的行也选进去。\n\n**修复要求：** 移除按状态码过滤的条件：每个响应都要写入 `X-Request-Id`；当前请求 ID 的清理必须放在 `try/finally` 的 `finally` 块里，保证任何路径结束后上下文都恢复为空。其余输出格式保持不变。",
+  "hint": "错误响应路径有没有执行到清理和写响应头那几行？上下文该在哪里释放？",
+  "review": {
+    "source": "AI 生成 · 请求 ID 上下文中间件（约 60 行）",
+    "code": "import sys\nfrom collections import namedtuple\n\nRequest = namedtuple(\"Request\", \"method path headers\")\nCURRENT_REQUEST_ID = None\nAUTO_COUNTER = 0\n\nclass Response:\n    def __init__(self, status, body, headers=None):\n        self.status = status\n        self.body = body\n        self.headers = headers or {}\n\ndef next_request_id():\n    global AUTO_COUNTER\n    AUTO_COUNTER += 1\n    return \"auto-%d\" % AUTO_COUNTER\n\ndef request_id_mw(next_handler):\n    def handle(req):\n        global CURRENT_REQUEST_ID\n        rid = req.headers.get(\"x-request-id\") or next_request_id()\n        CURRENT_REQUEST_ID = rid\n        resp = next_handler(req)\n        if resp.status < 400:\n            resp.headers[\"X-Request-Id\"] = rid\n            CURRENT_REQUEST_ID = None\n        return resp\n    return handle\n\ndef errors_mw(next_handler):\n    def handle(req):\n        try:\n            return next_handler(req)\n        except Exception:\n            return Response(500, \"internal error\")\n    return handle\n\ndef app_handler(req):\n    rid = CURRENT_REQUEST_ID or \"-\"\n    print(\"HANDLE %s rid=%s\" % (req.path, rid))\n    if req.headers.get(\"authorization\") != \"Bearer alice\":\n        return Response(401, \"unauthorized\")\n    if req.path == \"/hello\":\n        return Response(200, \"hello \" + rid)\n    if req.path == \"/boom\":\n        raise RuntimeError(\"boom\")\n    return Response(404, \"not found\")\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\ndef parse_requests(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    out = []\n    for block in text.strip().split(\"\\n\\n\"):\n        rows = [r.strip() for r in block.splitlines() if r.strip()]\n        headers = {}\n        for row in rows[1:]:\n            key, value = row.split(\":\", 1)\n            headers[key.strip().lower()] = value.strip()\n        out.append(Request(*rows[0].split(), headers))\n    return out\n\ndef main():\n    app = compose(app_handler, [request_id_mw, errors_mw])\n    for req in parse_requests(sys.stdin.read()):\n        print(\"ACCESS start %s %s rid=%s\" % (req.method, req.path, CURRENT_REQUEST_ID or \"-\"))\n        resp = app(req)\n        print(\"ACCESS end %s %s status=%d rid=%s\" % (req.method, req.path, resp.status, CURRENT_REQUEST_ID or \"-\"))\n        print(\"%d %s\" % (resp.status, resp.body))\n        print(\"X-Request-Id: %s\" % resp.headers.get(\"X-Request-Id\", \"missing\"))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "verdict": "revise",
+    "defectLines": [
+      25
+    ],
+    "defectTypes": [
+      "资源管理"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "安全漏洞",
+      "资源管理",
+      "性能问题"
+    ],
+    "fixStarter": "import sys\nfrom collections import namedtuple\n\nRequest = namedtuple(\"Request\", \"method path headers\")\nCURRENT_REQUEST_ID = None\nAUTO_COUNTER = 0\n\nclass Response:\n    def __init__(self, status, body, headers=None):\n        self.status = status\n        self.body = body\n        self.headers = headers or {}\n\ndef next_request_id():\n    global AUTO_COUNTER\n    AUTO_COUNTER += 1\n    return \"auto-%d\" % AUTO_COUNTER\n\ndef request_id_mw(next_handler):\n    def handle(req):\n        global CURRENT_REQUEST_ID\n        rid = req.headers.get(\"x-request-id\") or next_request_id()\n        CURRENT_REQUEST_ID = rid\n        resp = next_handler(req)\n        if resp.status < 400:\n            resp.headers[\"X-Request-Id\"] = rid\n            CURRENT_REQUEST_ID = None\n        return resp\n    return handle\n\ndef errors_mw(next_handler):\n    def handle(req):\n        try:\n            return next_handler(req)\n        except Exception:\n            return Response(500, \"internal error\")\n    return handle\n\ndef app_handler(req):\n    rid = CURRENT_REQUEST_ID or \"-\"\n    print(\"HANDLE %s rid=%s\" % (req.path, rid))\n    if req.headers.get(\"authorization\") != \"Bearer alice\":\n        return Response(401, \"unauthorized\")\n    if req.path == \"/hello\":\n        return Response(200, \"hello \" + rid)\n    if req.path == \"/boom\":\n        raise RuntimeError(\"boom\")\n    return Response(404, \"not found\")\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\ndef parse_requests(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    out = []\n    for block in text.strip().split(\"\\n\\n\"):\n        rows = [r.strip() for r in block.splitlines() if r.strip()]\n        headers = {}\n        for row in rows[1:]:\n            key, value = row.split(\":\", 1)\n            headers[key.strip().lower()] = value.strip()\n        out.append(Request(*rows[0].split(), headers))\n    return out\n\ndef main():\n    app = compose(app_handler, [request_id_mw, errors_mw])\n    for req in parse_requests(sys.stdin.read()):\n        print(\"ACCESS start %s %s rid=%s\" % (req.method, req.path, CURRENT_REQUEST_ID or \"-\"))\n        resp = app(req)\n        print(\"ACCESS end %s %s status=%d rid=%s\" % (req.method, req.path, resp.status, CURRENT_REQUEST_ID or \"-\"))\n        print(\"%d %s\" % (resp.status, resp.body))\n        print(\"X-Request-Id: %s\" % resp.headers.get(\"X-Request-Id\", \"missing\"))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "referenceFix": "import sys\nfrom collections import namedtuple\n\nRequest = namedtuple(\"Request\", \"method path headers\")\nCURRENT_REQUEST_ID = None\nAUTO_COUNTER = 0\n\nclass Response:\n    def __init__(self, status, body, headers=None):\n        self.status = status\n        self.body = body\n        self.headers = headers or {}\n\ndef next_request_id():\n    global AUTO_COUNTER\n    AUTO_COUNTER += 1\n    return \"auto-%d\" % AUTO_COUNTER\n\ndef request_id_mw(next_handler):\n    def handle(req):\n        global CURRENT_REQUEST_ID\n        rid = req.headers.get(\"x-request-id\") or next_request_id()\n        CURRENT_REQUEST_ID = rid\n        try:\n            resp = next_handler(req)\n        finally:\n            CURRENT_REQUEST_ID = None\n        resp.headers[\"X-Request-Id\"] = rid\n        return resp\n    return handle\n\ndef errors_mw(next_handler):\n    def handle(req):\n        try:\n            return next_handler(req)\n        except Exception:\n            return Response(500, \"internal error\")\n    return handle\n\ndef app_handler(req):\n    rid = CURRENT_REQUEST_ID or \"-\"\n    print(\"HANDLE %s rid=%s\" % (req.path, rid))\n    if req.headers.get(\"authorization\") != \"Bearer alice\":\n        return Response(401, \"unauthorized\")\n    if req.path == \"/hello\":\n        return Response(200, \"hello \" + rid)\n    if req.path == \"/boom\":\n        raise RuntimeError(\"boom\")\n    return Response(404, \"not found\")\n\ndef compose(handler, middlewares):\n    for mw in reversed(middlewares):\n        handler = mw(handler)\n    return handler\n\ndef parse_requests(text):\n    text = text.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n    out = []\n    for block in text.strip().split(\"\\n\\n\"):\n        rows = [r.strip() for r in block.splitlines() if r.strip()]\n        headers = {}\n        for row in rows[1:]:\n            key, value = row.split(\":\", 1)\n            headers[key.strip().lower()] = value.strip()\n        out.append(Request(*rows[0].split(), headers))\n    return out\n\ndef main():\n    app = compose(app_handler, [request_id_mw, errors_mw])\n    for req in parse_requests(sys.stdin.read()):\n        print(\"ACCESS start %s %s rid=%s\" % (req.method, req.path, CURRENT_REQUEST_ID or \"-\"))\n        resp = app(req)\n        print(\"ACCESS end %s %s status=%d rid=%s\" % (req.method, req.path, resp.status, CURRENT_REQUEST_ID or \"-\"))\n        print(\"%d %s\" % (resp.status, resp.body))\n        print(\"X-Request-Id: %s\" % resp.headers.get(\"X-Request-Id\", \"missing\"))\n\n\nif __name__ == \"__main__\":\n    main()",
+    "cases": [
+      {
+        "stdin": "GET /boom\nAuthorization: Bearer alice\n\nGET /hello\nAuthorization: Bearer alice\n",
+        "expectedOutput": "ACCESS start GET /boom rid=-\nHANDLE /boom rid=auto-1\nACCESS end GET /boom status=500 rid=-\n500 internal error\nX-Request-Id: auto-1\nACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-2\nACCESS end GET /hello status=200 rid=-\n200 hello auto-2\nX-Request-Id: auto-2",
+        "note": "500 后接 200：500 要带 ID，且上下文不残留"
+      },
+      {
+        "stdin": "GET /hello\n\nGET /hello\nAuthorization: Bearer alice\n",
+        "expectedOutput": "ACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-1\nACCESS end GET /hello status=401 rid=-\n401 unauthorized\nX-Request-Id: auto-1\nACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-2\nACCESS end GET /hello status=200 rid=-\n200 hello auto-2\nX-Request-Id: auto-2",
+        "note": "401 后接 200：401 带 ID 且不串号"
+      },
+      {
+        "stdin": "GET /hello\nX-Request-Id: req-abc\nAuthorization: Bearer alice\n",
+        "expectedOutput": "ACCESS start GET /hello rid=-\nHANDLE /hello rid=req-abc\nACCESS end GET /hello status=200 rid=-\n200 hello req-abc\nX-Request-Id: req-abc",
+        "note": "显式请求 ID：原样传播到处理器与响应头"
+      },
+      {
+        "stdin": "GET /missing\nX-Request-Id: r-404\nAuthorization: Bearer alice\n\nGET /hello\nAuthorization: Bearer alice\n",
+        "expectedOutput": "ACCESS start GET /missing rid=-\nHANDLE /missing rid=r-404\nACCESS end GET /missing status=404 rid=-\n404 not found\nX-Request-Id: r-404\nACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-1\nACCESS end GET /hello status=200 rid=-\n200 hello auto-1\nX-Request-Id: auto-1",
+        "note": "404 用显式 ID：不能被下一个自动 ID 请求继承"
+      },
+      {
+        "stdin": "GET /missing\nAuthorization: Bearer alice\n\nGET /boom\nAuthorization: Bearer alice\n\nGET /hello\nAuthorization: Bearer alice\n",
+        "expectedOutput": "ACCESS start GET /missing rid=-\nHANDLE /missing rid=auto-1\nACCESS end GET /missing status=404 rid=-\n404 not found\nX-Request-Id: auto-1\nACCESS start GET /boom rid=-\nHANDLE /boom rid=auto-2\nACCESS end GET /boom status=500 rid=-\n500 internal error\nX-Request-Id: auto-2\nACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-3\nACCESS end GET /hello status=200 rid=-\n200 hello auto-3\nX-Request-Id: auto-3",
+        "note": "404 → 500 → 200 连续三条：每条都带自己的 ID"
+      },
+      {
+        "stdin": "GET /hello\nAuthorization: Bearer alice\n\nGET /hello\n",
+        "expectedOutput": "ACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-1\nACCESS end GET /hello status=200 rid=-\n200 hello auto-1\nX-Request-Id: auto-1\nACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-2\nACCESS end GET /hello status=401 rid=-\n401 unauthorized\nX-Request-Id: auto-2",
+        "note": "200 后接 401：成功请求也必须清理上下文"
+      }
+    ],
+    "lesson": "请求上下文（模块级变量、contextvar、线程局部）必须像资源一样在 `finally` 里释放：AI 常把「清理」和「写响应头」放在 `next_handler` 正常返回之后，甚至再套一层 `if status < 400`，结果错误路径直接跳过清理，上下文泄漏到下一个请求（串号），错误响应也丢了请求 ID。下次让 AI 做请求级上下文时，要求所有路径都在 `finally` 清理，并为「成功、401、404、500 后再来一个请求」写连续用例。",
+    "explanation": "`if resp.status < 400:` 让 401/404/500 跳过了写 `X-Request-Id` 和清空 `CURRENT_REQUEST_ID`，于是错误响应头输出 missing，下一个请求的 `ACCESS start` 还能看到上一个请求的 rid。修复后改为 `try: resp = next_handler(req) finally: CURRENT_REQUEST_ID = None`，再无条件写入 `resp.headers[\"X-Request-Id\"] = rid`：正常与错误路径都带 ID、上下文都归零。",
+    "staticChecks": [
+      {
+        "pattern": "finally\\s*:",
+        "message": "请求 ID 上下文的清理必须放在 finally 块中（try/finally）"
+      }
+    ],
+    "repro": {
+      "stdin": "GET /hello\n\nGET /hello\nAuthorization: Bearer alice\n",
+      "expectedOutput": "ACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-1\nACCESS end GET /hello status=401 rid=-\n401 unauthorized\nX-Request-Id: auto-1\nACCESS start GET /hello rid=-\nHANDLE /hello rid=auto-2\nACCESS end GET /hello status=200 rid=-\n200 hello auto-2\nX-Request-Id: auto-2",
+      "note": "第一条 401 之后，第二条请求的 ACCESS start 应回到 rid=- 且 401 响应要带 X-Request-Id"
+    }
+  },
+  "encouragement": "上下文有借有还，finally 兜底。"
+}

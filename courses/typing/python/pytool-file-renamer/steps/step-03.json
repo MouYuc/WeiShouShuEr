@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "序号前缀:zfill 补零",
+  "concept": "zfill",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n批量重命名的杀手锏:**序号前缀**。`001_` `002_` 让文件在资源管理器里永远按你的顺序排。\n\n要点:`str(i).zfill(3)` 补零到三位——不用手写循环加 0;`enumerate(..., start=1)` 从 1 数起。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "zfill(3) 三位补零,比手写循环体面。",
+  "targetCode": "import sys\nimport os.path\n\nnames = sys.stdin.read().splitlines()\n\nfor i, name in enumerate(names, start=1):\n    stem, ext = os.path.splitext(name)\n    clean = stem.replace(' ', '_').lower()\n    print(f\"{str(i).zfill(3)}_{clean}{ext}\")",
+  "stdin": "report Q4.docx\nIMG 2026.JPG\nnotes.txt\nIMG 2027.JPG\n",
+  "expectedOutput": "001_report_q4.docx\n002_img_2026.JPG\n003_notes.txt\n004_img_2027.JPG",
+  "encouragement": "序号前缀一步到位!"
+}

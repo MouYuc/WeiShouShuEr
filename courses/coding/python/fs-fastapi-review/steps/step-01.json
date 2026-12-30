@@ -1,0 +1,46 @@
+{
+  "type": "review",
+  "title": "路由忘了声明登录依赖",
+  "concept": "安全漏洞 · 缺少鉴权与归属校验",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 只有登录用户才能读取 item；普通用户只能读自己的，超级用户可以读任意 item，越权返回 403。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "看函数签名：有没有声明 `current_user: CurrentUser`？看返回前：有没有比对 `owner_id`？",
+  "review": {
+    "source": "AI 助手生成 · 6 行（对照 full-stack-fastapi-template 的 items.py）",
+    "code": "@router.get(\"/{id}\", response_model=ItemPublic)\ndef read_item(session: SessionDep, id: uuid.UUID) -> Any:\n    item = session.get(Item, id)\n    if not item:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    return item",
+    "verdict": "revise",
+    "defectLines": [
+      2,
+      6
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "@router.get(\"/{id}\", response_model=ItemPublic)\ndef read_item(session: SessionDep, id: uuid.UUID) -> Any:\n    item = session.get(Item, id)\n    if not item:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    return item",
+    "referenceFix": "@router.get(\"/{id}\", response_model=ItemPublic)\ndef read_item(session: SessionDep, current_user: CurrentUser, id: uuid.UUID) -> Any:\n    item = session.get(Item, id)\n    if not item:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    if not current_user.is_superuser and (item.owner_id != current_user.id):\n        raise HTTPException(status_code=403, detail=\"Not enough permissions\")\n    return item",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "CurrentUser",
+        "message": "路由函数必须声明登录依赖：current_user: CurrentUser"
+      },
+      {
+        "pattern": "owner_id\\s*!=\\s*current_user\\.id",
+        "message": "补上归属校验：item.owner_id != current_user.id"
+      },
+      {
+        "pattern": "status_code\\s*=\\s*403",
+        "message": "越权访问应返回 403"
+      }
+    ],
+    "lesson": "路由参数里没有 `CurrentUser`，这个接口就是公开的；没有归属校验，任何登录用户都能读别人的数据。审查接口先看两件事：谁必须登录？谁能访问这条数据？",
+    "explanation": "第 2 行缺 `current_user: CurrentUser`；第 6 行直接返回 item，缺少 owner 校验和 403 分支。"
+  },
+  "encouragement": "审查到位!"
+}

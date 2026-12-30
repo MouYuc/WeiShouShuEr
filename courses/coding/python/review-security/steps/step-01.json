@@ -1,0 +1,64 @@
+{
+  "type": "review",
+  "title": "SQL 拼接：输入变成查询的一部分",
+  "concept": "安全漏洞 · SQL 注入",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入用户名，在内存数据库的 users 表里查角色并输出；查不到输出 none。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "第 8 行把 name 直接拼进了 SQL 字符串。如果 name 是 `x' OR '1'='1` 会查出什么？",
+  "review": {
+    "source": "AI 助手生成 · 9 行",
+    "code": "import sqlite3\nimport sys\n\nconn = sqlite3.connect(':memory:')\nconn.execute(\"CREATE TABLE users (name TEXT, role TEXT)\")\nconn.execute(\"INSERT INTO users VALUES ('alice', 'user'), ('root', 'admin')\")\nname = sys.stdin.readline().strip()\nrow = conn.execute(\"SELECT role FROM users WHERE name = '\" + name + \"'\").fetchone()\nprint(row[0] if row else 'none')",
+    "verdict": "revise",
+    "defectLines": [
+      8
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "需求误解",
+      "边界条件",
+      "逻辑错误",
+      "性能问题"
+    ],
+    "fixStarter": "import sqlite3\nimport sys\n\nconn = sqlite3.connect(':memory:')\nconn.execute(\"CREATE TABLE users (name TEXT, role TEXT)\")\nconn.execute(\"INSERT INTO users VALUES ('alice', 'user'), ('root', 'admin')\")\nname = sys.stdin.readline().strip()\nrow = conn.execute(\"SELECT role FROM users WHERE name = '\" + name + \"'\").fetchone()\nprint(row[0] if row else 'none')",
+    "referenceFix": "import sqlite3\nimport sys\n\nconn = sqlite3.connect(':memory:')\nconn.execute(\"CREATE TABLE users (name TEXT, role TEXT)\")\nconn.execute(\"INSERT INTO users VALUES ('alice', 'user'), ('root', 'admin')\")\nname = sys.stdin.readline().strip()\nrow = conn.execute(\"SELECT role FROM users WHERE name = ?\", (name,)).fetchone()\nprint(row[0] if row else 'none')",
+    "cases": [
+      {
+        "stdin": "alice\n",
+        "expectedOutput": "user",
+        "note": "正常用户"
+      },
+      {
+        "stdin": "bob\n",
+        "expectedOutput": "none",
+        "note": "不存在的用户"
+      },
+      {
+        "stdin": "root\n",
+        "expectedOutput": "admin",
+        "note": "管理员"
+      },
+      {
+        "stdin": "x' OR '1'='1\n",
+        "expectedOutput": "none",
+        "note": "注入输入"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "\\?",
+        "message": "修复：用参数化查询（占位符 ?）传参，不要拼接字符串"
+      }
+    ],
+    "repro": {
+      "stdin": "x' OR '1'='1\n",
+      "expectedOutput": "none",
+      "note": "注入输入"
+    },
+    "lesson": "把用户输入拼进 SQL 字符串 = 把控制权交给用户。永远用参数化查询（占位符 `?` 或 `:name`），不要拼字符串。",
+    "explanation": "拼接后输入 `x' OR '1'='1` 会把 WHERE 条件变成恒真，查出第一条记录 alice。改成 `WHERE name = ?` 并传入 `(name,)` 后，注入内容只会被当成普通字符串。"
+  },
+  "encouragement": "审查到位!"
+}

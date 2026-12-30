@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "全流程:一天的笔记",
+  "concept": "全流程",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**一天的笔记流**——写入、检索、搜索、导出全走一遍。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "写入、检索、搜索、导出,一气呵成。",
+  "targetCode": "import sys\nimport re\n\nnotes = []\nfor line in sys.stdin.read().splitlines():\n    if line.startswith('add '):\n        body = line[4:]\n        tags = set(re.findall(r'#\\w+', body))\n        notes.append((body, tags))\n        print(f\"saved: {body.split()[1]}\")\n    elif line.startswith('find '):\n        tag = line[5:]\n        hits = [b for b, t in notes if tag in t]\n        print(f\"find {tag}: {len(hits)} hit(s)\")\n\nprint(f\"total: {len(notes)} notes\")",
+  "stdin": "add 2026-12-12 deploy notes #ops\nadd 2026-12-12 shopping #home\nadd 2026-12-13 server plan #ops\nfind #ops\n",
+  "expectedOutput": "saved: deploy\nsaved: shopping\nsaved: server\nfind #ops: 2 hit(s)\ntotal: 3 notes",
+  "encouragement": "笔记工具 v1.0!"
+}

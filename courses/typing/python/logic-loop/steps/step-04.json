@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "循环之后,i 是几",
+  "concept": "循环变量",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【循环之后】循环体只有一句 pass(什么都不做)。循环结束后 i 的值是几?先预测打印结果。",
+  "hint": "最后一轮 i 拿到的值会保留下来。",
+  "targetCode": "for i in range(3):\n    pass\nprint(i)",
+  "stdin": "",
+  "expectedOutput": "2",
+  "predict": {
+    "answer": "2",
+    "reveal": "**逐行解读:**\n- `range(3)` 生成 0, 1, 2\n- 每轮 i 依次取 0、1、2;pass 什么都不做\n- 循环结束后 i **保留最后一轮的值** 2\n\n**状态推演:** i=0 → 1 → 2 → 打印 2"
+  },
+  "encouragement": "循环变量记得住最后一轮!"
+}

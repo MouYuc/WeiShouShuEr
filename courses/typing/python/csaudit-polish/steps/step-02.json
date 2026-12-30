@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.1 软警告:鼓励语缺失",
+  "concept": "软警告",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n校验分两档:**错误**(必须修)与**警告**(建议修)。鼓励语缺失不算错,但值得提醒。\n\n要点:WARN 不计入错误总数——分级报告让使用者自己排优先级,这是成熟工具的分寸。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "WARN 与 FAIL 分级,警告不计入错误。",
+  "targetCode": "import sys\nimport json\n\nrows = sys.stdin.read().splitlines()\nwarns = 0\n\nfor row in rows:\n    course = json.loads(row)\n    if 'encouragement' not in course:\n        warns += 1\n        print(f\"WARN {course['id']}: no encouragement\")\n    else:\n        print(f\"OK {course['id']}\")\nprint(f\"warnings: {warns} (not counted as errors)\")",
+  "stdin": "{\"id\": \"a\", \"encouragement\": \"go!\"}\n{\"id\": \"b\"}\n",
+  "expectedOutput": "OK a\nWARN b: no encouragement\nwarnings: 1 (not counted as errors)",
+  "encouragement": "分级报告的分寸!"
+}

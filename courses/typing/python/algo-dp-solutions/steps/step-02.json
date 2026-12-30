@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "70 爬楼梯 · 解法二：dp 数组 O(n)",
+  "concept": "dp 数组",
+  "difficulty": "basic",
+  "instruction": "同一道题的 **dp 数组版**：把每个子问题的答案存进 `dp`，每个状态只算一次。\n\n跟敲后自动运行示例：\n```\n输入：\n20\n输出：\n10946\n```\n\n**逐行解读：**\n- `dp = [0] * (n + 1)` — 一次建 n+1 个元素的列表\n- `dp[0], dp[1] = 1, 1` — 边界：到 0 阶和 1 阶各 1 种\n- `for i in range(2, n + 1)` — 从 2 到 n 依次推进（`range(a, b)` 不含 b，所以要 `n+1`）\n- `dp[i] = dp[i - 1] + dp[i - 2]` — 转移式与递归版一模一样，**只是把结果存了下来**\n- 指数 O(2^n) → 线性 O(n)，只加了 5 行。这就是动态规划的全部意义：算过的不再重算。",
+  "hint": "dp[i] = dp[i-1] + dp[i-2]，和递归式一模一样，只是存了下来。",
+  "targetCode": "import sys\n\nn = int(sys.stdin.read().strip())\n\n# dp[i] = ways to reach step i, computed once\ndp = [0] * (n + 1)\ndp[0], dp[1] = 1, 1\nfor i in range(2, n + 1):\n    dp[i] = dp[i - 1] + dp[i - 2]\nprint(dp[n])",
+  "stdin": "20\n",
+  "expectedOutput": "10946",
+  "encouragement": "从 2^n 到 O(n)，五行的革命！"
+}

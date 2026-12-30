@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "埃氏筛:标记合数",
+  "concept": "埃氏筛",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n优化二:**埃拉托斯特尼筛**——从 2 起把每个质数的倍数全部标记为合数,剩下的就是质数。\n\n要点:`sieve` 布尔数组;从 `p*p` 开始标记(更小的倍数早被标过);**筛的复杂度 O(n log log n)**。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "从 p*p 开始标记,倍数全灭。",
+  "targetCode": "import sys\n\nlimit = int(sys.stdin.read().strip())\nsieve = [True] * (limit + 1)\nsieve[0] = sieve[1] = False\n\nfor p in range(2, int(limit ** 0.5) + 1):\n    if sieve[p]:\n        for multiple in range(p * p, limit + 1, p):\n            sieve[multiple] = False\n\nprint(' '.join(str(n) for n in range(2, limit + 1) if sieve[n]))",
+  "stdin": "30\n",
+  "expectedOutput": "2 3 5 7 11 13 17 19 23 29",
+  "encouragement": "筛法一开,批量出质数!"
+}

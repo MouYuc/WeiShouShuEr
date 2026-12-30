@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "认领归还:中断恢复语义",
+  "concept": "状态恢复",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/inbox.ts` 第 169–187 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\nreturnClaims / restoreInterrupted:turn 在 step/start 前中断时,把认领的消息还回队列头。`claimDiscarded` 标记区分『用户丢弃』与『意外中断』——恢复语义的教科书实现。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "中断恢复的语义边界都写进了方法名。",
+  "targetCode": "  restoreInterrupted(): void {\n    this.returnClaim('interrupted')\n  }\n\n  /** Prepend one claim list in order, skipping any occurrence already queued. */\n  private returnClaim(source: keyof InboxProjectionState['claim']): void {\n    const state = this.readState()\n    const claims = state.claim[source]\n    if (claims.length === 0) return\n    const queued = new Set([...state.queues['next-turn'], ...state.queues['next-step']].map(message => message.id))\n    this.splice('next-turn', 0, 0, claims.filter(message => !queued.has(message.id)))\n  }\n\n  /** Whether either pending-message list contains work. */\n  get hasPending(): boolean {\n    const { queues } = this.readState()\n    return queues['next-turn'].length > 0 || queues['next-step'].length > 0\n  }",
+  "encouragement": "真实仓库的手感,拿下!"
+}

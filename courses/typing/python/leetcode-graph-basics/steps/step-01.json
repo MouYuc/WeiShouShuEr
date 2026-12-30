@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "岛屿数量(DFS)",
+  "concept": "DFS 沉岛",
+  "difficulty": "intermediate",
+  "instruction": "给你一个由 `'1'`（陆地）和 `'0'`（水）组成的二维网格，请计算**岛屿的数量**。岛屿被水包围，且由水平或垂直相邻的陆地连接而成。\n\n输入格式：若干行,每行是网格的一行(0/1 字符串)。\n输出格式：岛屿数量。\n\n示例输入：\n```\n11000\n11000\n00100\n00011\n```\n示例输出：\n```\n3\n```\n\n提示：遍历每个格子,遇到未访问的 `'1'` 就把**整个连通块**沉掉(DFS/BFS 标记),计数加一。",
+  "hint": "力扣题号：200。校验关键词：`seen`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef num_islands(grid):\n    rows, cols = len(grid), len(grid[0])\n    seen = set()\n\n    def sink(r, c):\n        if not (0 <= r < rows and 0 <= c < cols):\n            return\n        if grid[r][c] != '1' or (r, c) in seen:\n            return\n        seen.add((r, c))\n        sink(r + 1, c)\n        sink(r - 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1' and (r, c) not in seen:\n                count += 1\n                sink(r, c)\n    return count\n\n\nlines = sys.stdin.read().splitlines()\ngrid = [list(row) for row in lines]\nprint(num_islands(grid))",
+  "stdin": "11000\n11000\n00100\n00011\n",
+  "expectedOutput": "3",
+  "encouragement": "沉岛 DFS 启动!"
+}

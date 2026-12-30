@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "图像渲染(Flood Fill)",
+  "concept": "Flood Fill",
+  "difficulty": "intermediate",
+  "instruction": "**图像渲染**(Flood Fill)：从起点 `(sr, sc)` 开始,把与起点同色的连通块全部染成 `newColor`。\n\n输入格式：若干行 0/1 网格 + 最后一行 `sr sc newColor`。\n输出格式：染色后的网格,每行一行。\n\n示例输入：\n```\n111\n100\n100\n1 1 2\n```\n示例输出：\n```\n222\n222\n222\n```\n\n提示：与岛屿同款 DFS——只染与起点**同色**的连通块。",
+  "hint": "力扣题号：733。校验关键词：`fill`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef flood(grid, sr, sc, new_color):\n    rows, cols = len(grid), len(grid[0])\n    old_color = grid[sr][sc]\n    if old_color == new_color:\n        return\n\n    def fill(r, c):\n        if not (0 <= r < rows and 0 <= c < cols):\n            return\n        if grid[r][c] != old_color:\n            return\n        grid[r][c] = new_color\n        fill(r + 1, c)\n        fill(r - 1, c)\n        fill(r, c + 1)\n        fill(r, c - 1)\n\n    fill(sr, sc)\n\n\nlines = sys.stdin.read().splitlines()\nsr, sc, color = map(int, lines[-1].split())\ngrid = [list(row) for row in lines[:-1]]\nflood(grid, sr, sc, str(color))\nfor row in grid:\n    print(''.join(row))",
+  "stdin": "110\n111\n001\n1 1 2\n",
+  "expectedOutput": "220\n222\n002",
+  "encouragement": "染色连通块!"
+}

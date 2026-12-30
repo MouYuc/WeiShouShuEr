@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.1 立项:把词库立起来",
+  "concept": "列表与遍历",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**版本路线:** v0.1 词库 → v0.2 抽卡 → v0.3 判分 → v0.4 计分 → v0.5 正确率 → v0.6 错题本 → v0.7 词库外置 → v0.8 打乱 → v0.9 函数化 → v1.0 重练 → v1.1 练到全对\n\n**本步增量:** 程序的地基——词库。每个单词是一条 `(word, meaning)` 记录。先预测输出,再跟敲。\n```\n输出:\nwords: 5\napple -- a round fruit\n... (共 5 行)\n```\n\n**逐行解读:**\n- `vocab = [...]` — 列表装元组:一条记录 = 一个单词的一条含义,真实词库就是这种结构\n- `print('words:', len(vocab))` — 开工先盘点:库里有几张卡\n- `for word, meaning in vocab:` — **元组解包遍历**(呼应逻辑重建 01 的打包/解包):每轮把一条记录拆成两个名字,读起来就是「每个单词和它的含义」\n- `print(word, '--', meaning)` — 逗号参数自动用空格连接\n\n**逻辑点:** 数据结构先行——先想清楚「单词在程序里长什么样」,后面的功能才有东西可操作。",
+  "hint": "vocab 是列表,每项是 (word, meaning) 元组。",
+  "targetCode": "vocab = [\n    ('apple', 'a round fruit'),\n    ('river', 'flowing water'),\n    ('night', 'time of darkness'),\n    ('cloud', 'floats in the sky'),\n    ('train', 'runs on rails'),\n]\nprint('words:', len(vocab))\nfor word, meaning in vocab:\n    print(word, '--', meaning)",
+  "stdin": "",
+  "expectedOutput": "words: 5\napple -- a round fruit\nriver -- flowing water\nnight -- time of darkness\ncloud -- floats in the sky\ntrain -- runs on rails",
+  "encouragement": "项目第一块砖落地!"
+}

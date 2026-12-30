@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "扩展名过滤:只动该动的",
+  "concept": "过滤",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n危险操作前必须**圈定范围**:只重命名指定扩展名的文件,其余原样跳过并标注 SKIP。\n\n要点:白名单集合 + `in` 判断;跳过的文件也要在计划里露面——**审计友好**的重命名器。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "白名单过滤,跳过也要入账。",
+  "targetCode": "import sys\nimport os.path\n\nALLOWED = {'.txt', '.docx'}\nnames = sys.stdin.read().splitlines()\n\nfor name in names:\n    stem, ext = os.path.splitext(name)\n    if ext.lower() not in ALLOWED:\n        print(f\"SKIP {name}\")\n        continue\n    print(f\"RENAME {name} -> {stem.replace(' ', '_').lower()}{ext}\")",
+  "stdin": "report Q4.docx\nIMG 2026.JPG\nnotes.txt\nIMG 2027.JPG\n",
+  "expectedOutput": "RENAME report Q4.docx -> report_q4.docx\nSKIP IMG 2026.JPG\nRENAME notes.txt -> notes.txt\nSKIP IMG 2027.JPG",
+  "encouragement": "只动该动的文件!"
+}

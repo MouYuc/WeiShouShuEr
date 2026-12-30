@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "对称二叉树",
+  "concept": "镜像判断",
+  "difficulty": "basic",
+  "instruction": "给你一棵二叉树的层序数组（`-1` 表示空节点），判断它是否**轴对称**——镜像自己的左右两半完全相同。\n\n输入格式：第一行是数组元素个数 `n`，第二行是 `n` 个整数（层序数组，`-1` 表示空）。\n输出格式：对称输出 `true`，否则输出 `false`。\n\n示例输入：\n```\n7\n1 2 2 3 4 4 3\n```\n示例输出：\n```\ntrue\n```\n\n提示：递归比较「左子树」和「右子树」是否互为镜像：写一个 `mirror(a, b)`，比较 `a.left` 与 `b.right`、`a.right` 与 `b.left` 是否相同，值相等且两边都递归成立才算对称。",
+  "hint": "力扣题号：101。校验关键词：`mirror`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n\n    # TODO: 判断左右两半是否互为镜像\n    print(\"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef mirror(a, b):\n    if not a and not b:\n        return True\n    if not a or not b:\n        return False\n    return a.val == b.val and mirror(a.left, b.right) and mirror(a.right, b.left)\n\n\ndef is_symmetric(root):\n    if not root:\n        return True\n    return mirror(root.left, root.right)\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n    print(\"true\" if is_symmetric(root) else \"false\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "true",
+  "stdin": "7\n1 2 2 3 4 4 3\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "mirror"
+    ]
+  },
+  "encouragement": "对称性想清楚了！"
+}

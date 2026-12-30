@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "删除有序数组中的重复项",
+  "concept": "双指针",
+  "difficulty": "basic",
+  "instruction": "给你一个「非严格递增」的整数数组 `nums`，请你「原地」删除重复出现的元素，使每个元素只出现一次，并返回删除后数组的新长度。\n\n输入格式：第一行是 `n`，第二行是 `n` 个升序整数。\n输出格式：第一行输出新长度 `k`，第二行输出数组中前 `k` 个元素（用空格分隔）。\n\n示例输入：\n```\n5\n1 1 2 2 3\n```\n示例输出：\n```\n3\n1 2 3\n```\n\n提示：数组已经有序，相等的元素一定相邻。用快慢指针：`i` 指向已经确认不重复的最后一个位置，`j` 向后扫描，遇到不等就把 `nums[j]` 写到 `nums[i+1]`。",
+  "hint": "力扣题号：26。校验关键词：`i + 1`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        String[] parts = br.readLine().trim().split(\"\\\\s+\");\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = Integer.parseInt(parts[i]);\n\n        // TODO: 用快慢指针在原地去重，返回新长度\n        int k = 0;\n\n        System.out.println(k);\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < k; i++) sb.append(i == 0 ? \"\" : \" \").append(nums[i]);\n        System.out.println(sb.toString());\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        String[] parts = br.readLine().trim().split(\"\\\\s+\");\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = Integer.parseInt(parts[i]);\n\n        int k = 0;\n        if (n > 0) {\n            int i = 0;\n            for (int j = 1; j < n; j++) {\n                if (nums[j] != nums[i]) {\n                    i++;\n                    nums[i] = nums[j];\n                }\n            }\n            k = i + 1;\n        }\n\n        System.out.println(k);\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < k; i++) sb.append(i == 0 ? \"\" : \" \").append(nums[i]);\n        System.out.println(sb.toString());\n    }\n}",
+  "expectedOutput": "3\n1 2 3",
+  "stdin": "5\n1 1 2 2 3\n",
+  "validation": {
+    "type": "contains",
+    "value": "i + 1"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

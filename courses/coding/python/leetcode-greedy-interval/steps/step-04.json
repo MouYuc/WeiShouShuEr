@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "无重叠区间",
+  "concept": "右端点贪心",
+  "difficulty": "intermediate",
+  "instruction": "给你 `n` 个区间，选出并删除尽量少的区间，使剩下的区间**互不重叠**（仅端点相触不算重叠）。返回最少需要移除的区间数。\n\n输入格式：第一行是区间数 `n`；接下来 `n` 行，每行两个整数 `start end`。\n输出格式：最少移除数。\n\n示例输入：\n```\n4\n1 2\n2 3\n3 4\n1 3\n```\n示例输出：\n```\n1\n```\n移除 `[1,3]` 后，剩下的 `[1,2] [2,3] [3,4]` 互不重叠。\n\n提示：这是「最多保留多少不重叠区间」的镜像问题。按**右端点**升序排序，能保留就保留：若当前区间 `start >= keep_end`，保留它并更新 `keep_end`；否则它与已保留区间冲突，计入 `removed`。右端点贪心给后面留的空间最大。",
+  "hint": "力扣题号：435。校验关键词：`removed`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    intervals = [list(map(int, lines[i + 1].split())) for i in range(n)]\n\n    # TODO: 按右端点排序，能保留就保留\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    intervals = [list(map(int, lines[i + 1].split())) for i in range(n)]\n\n    intervals.sort(key=lambda p: p[1])\n    keep_end = None\n    removed = 0\n    for s, e in intervals:\n        if keep_end is None or s >= keep_end:\n            keep_end = e\n        else:\n            removed += 1\n    print(removed)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "1",
+  "stdin": "4\n1 2\n2 3\n3 4\n1 3\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "removed"
+    ]
+  },
+  "encouragement": "右端点排序的真谛！"
+}

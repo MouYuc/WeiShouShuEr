@@ -1,0 +1,103 @@
+{
+  "type": "optimize",
+  "title": "销售报表：拆解超长主函数",
+  "concept": "函数拆解",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 07 可读性重构 · 拆解超长主函数**\n\n**需求：** 读入销售明细生成汇总报表。首行为记录数 n，接下来 n 行格式为 `region product qty price`（空格分隔，qty 与 price 为整数；字段数不为 4 的行直接忽略）。只统计 `qty > 0` 且 `price > 0` 的记录，收入 = qty * price。输出：\n- `QTY <总件数>`\n- `REVENUE <总收入>`\n- 每个区域一行 `REGION <区域名> <区域收入>`，按区域名字典序升序（只列出有有效记录的区域）\n- `TOP <产品名> <产品收入>`：收入最高的产品；并列时取产品名字典序最小者；没有有效记录时输出 `TOP - 0`\n\n**现状：** AI 给出的实现在一个约 60 行的 `main()` 里把输入解析、合法性过滤、按区域/产品汇总、取 TOP、格式化输出全揉在一起，十来个局部变量彼此纠缠，想单独验证「取 TOP」的逻辑都无从下手。\n\n**你的任务：**\n1. 读懂原版的统计口径与并列规则（等价用例会逐字符比对输出）；\n2. 回答下方问题，判断原版最大的可维护性问题；\n3. 按下面的重构要求改写代码，提交后先跑等价用例，再检查静态规则。\n\n**重构要求：**\n- 把 `main()` 拆成以下职责单一的函数，函数名必须一致：\n  - `parse_rows(lines)`：把每行解析成 `(region, product, qty, price)` 四元组列表，字段数不为 4 的行跳过；\n  - `filter_valid(rows)`：返回只保留 `qty > 0 and price > 0` 的新列表；\n  - `summarize_by(rows, key_index)`：按第 `key_index` 列（0 表示 region，1 表示 product）汇总收入，返回字典；\n  - `pick_top_product(product_totals)`：返回 `(product, revenue)`，收入最高优先、并列取名字字典序最小；空字典返回 `(\"-\", 0)`；\n  - `render_report(rows)`：调用上面的函数汇总并返回完整报表字符串（多行，不含末尾换行）；\n- `main()` 只负责读输入、调用 `parse_rows` / `filter_valid` / `render_report` 并打印结果，长度不得超过 15 行（不含空行），不得再直接出现 `sorted(`、`if region in` 等内联逻辑；\n- 输出必须与原版逐字符一致。",
+  "hint": "一个函数只做一件事，主函数只负责编排。",
+  "optimize": {
+    "source": "AI 生成 · 正确但一个 main 包办所有事（约 60 行）",
+    "code": "import sys\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    rows = []\n    for line in lines[1:1 + n]:\n        parts = line.split()\n        if len(parts) == 4:\n            region = parts[0]\n            product = parts[1]\n            qty = int(parts[2])\n            price = int(parts[3])\n            if qty > 0 and price > 0:\n                rows.append((region, product, qty, price))\n    total_qty = 0\n    total_revenue = 0\n    region_totals = {}\n    product_totals = {}\n    for region, product, qty, price in rows:\n        revenue = qty * price\n        total_qty += qty\n        total_revenue += revenue\n        if region in region_totals:\n            region_totals[region] += revenue\n        else:\n            region_totals[region] = revenue\n        if product in product_totals:\n            product_totals[product] += revenue\n        else:\n            product_totals[product] = revenue\n    print(\"QTY\", total_qty)\n    print(\"REVENUE\", total_revenue)\n    for region in sorted(region_totals):\n        print(\"REGION\", region, region_totals[region])\n    if product_totals:\n        best_product = None\n        best_revenue = -1\n        for product in sorted(product_totals):\n            revenue = product_totals[product]\n            if revenue > best_revenue:\n                best_product = product\n                best_revenue = revenue\n        print(\"TOP\", best_product, best_revenue)\n    else:\n        print(\"TOP - 0\")\n\n\nmain()\n",
+    "referenceFix": "import sys\n\n\ndef parse_rows(lines):\n    rows = []\n    for line in lines:\n        parts = line.split()\n        if len(parts) == 4:\n            region, product = parts[0], parts[1]\n            rows.append((region, product, int(parts[2]), int(parts[3])))\n    return rows\n\n\ndef filter_valid(rows):\n    return [row for row in rows if row[2] > 0 and row[3] > 0]\n\n\ndef summarize_by(rows, key_index):\n    totals = {}\n    for row in rows:\n        key = row[key_index]\n        revenue = row[2] * row[3]\n        totals[key] = totals.get(key, 0) + revenue\n    return totals\n\n\ndef pick_top_product(product_totals):\n    if not product_totals:\n        return \"-\", 0\n    return min(product_totals.items(), key=lambda pair: (-pair[1], pair[0]))\n\n\ndef render_report(rows):\n    total_qty = sum(row[2] for row in rows)\n    total_revenue = sum(row[2] * row[3] for row in rows)\n    region_totals = summarize_by(rows, 0)\n    product_totals = summarize_by(rows, 1)\n    top_name, top_revenue = pick_top_product(product_totals)\n    out = [f\"QTY {total_qty}\", f\"REVENUE {total_revenue}\"]\n    for region in sorted(region_totals):\n        out.append(f\"REGION {region} {region_totals[region]}\")\n    out.append(f\"TOP {top_name} {top_revenue}\")\n    return \"\\n\".join(out)\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    rows = parse_rows(lines[1:1 + n])\n    rows = filter_valid(rows)\n    print(render_report(rows))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "4\nnorth apple 10 5\nsouth apple 2 20\nnorth banana 5 8\nwest pear 0 10\n",
+        "expectedOutput": "QTY 17\nREVENUE 130\nREGION north 90\nREGION south 40\nTOP apple 90",
+        "note": "普通数据：含一条 qty=0 的无效记录，区域按名字排序"
+      },
+      {
+        "stdin": "3\nA kiwi 2 10\nB mango 4 5\nA apple 5 4\n",
+        "expectedOutput": "QTY 11\nREVENUE 60\nREGION A 40\nREGION B 20\nTOP apple 20",
+        "note": "三个产品收入并列 20：TOP 取名字字典序最小的 apple"
+      },
+      {
+        "stdin": "3\nx y 0 5\nx z -1 5\nq p 5 0\n",
+        "expectedOutput": "QTY 0\nREVENUE 0\nTOP - 0",
+        "note": "边界：全部无效（qty<=0 或 price<=0），没有任何 REGION 行"
+      },
+      {
+        "stdin": "1\nwest plum 3 7\n",
+        "expectedOutput": "QTY 3\nREVENUE 21\nREGION west 21\nTOP plum 21",
+        "note": "边界：单条记录"
+      },
+      {
+        "stdin": "3\nnorth apple 10 5\neast salt 5 2 9\nsouth tea 2 3\n",
+        "expectedOutput": "QTY 12\nREVENUE 56\nREGION north 50\nREGION south 6\nTOP apple 50",
+        "note": "字段数不是 4 的脏数据行被忽略"
+      }
+    ],
+    "timeGate": false,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版最大的可维护性问题是什么？",
+      "options": [
+        "所有职责塞在一个长函数里，局部变量多、难以阅读与单独测试",
+        "字典查找复杂度是 O(n)",
+        "输入解析会超时",
+        "输出格式不稳定"
+      ],
+      "answer": "所有职责塞在一个长函数里，局部变量多、难以阅读与单独测试"
+    },
+    "complexity": {
+      "timeBefore": "O(n log n)",
+      "timeAfter": "O(n log n)"
+    },
+    "lesson": "长函数难读的根源是「层次混杂」：解析、过滤、汇总、格式化这些不同抽象层级的步骤挤在一起，读者分不清哪几行在回答同一个问题。拆成单一职责的函数后，主流程变成一份「目录」，每个函数都能独立阅读和测试。AI 常写出超长 main，是因为它按顺序把所有需求写进一个入口，局部变量随手命名、随时复用。代价：多了几个函数定义和参数传递；但这正是把「能跑」变成「能改、能测」的关键一步。",
+    "explanation": "1. `parse_rows(lines)` 只关心「行文本 → 四元组」，字段数不是 4 的直接跳过，把脏数据挡在入口。\n2. `filter_valid(rows)` 用列表推导把 `qty > 0 and price > 0` 的过滤规则集中在一行。\n3. `summarize_by(rows, key_index)` 用参数区分按区域（0）还是按产品（1）汇总，两处重复的累加循环合并成一份逻辑；`totals.get(key, 0) + revenue` 比手写 `if key in totals` 更紧凑。\n4. `pick_top_product` 用 `min(items, key=lambda pair: (-pair[1], pair[0]))`：先按收入降序、再按名称升序，取第一个即满足「收入最高、并列取字典序最小」；空字典单独返回 `(\"-\", 0)`。\n5. `render_report(rows)` 负责把统计结果拼成多行文本，不碰输入；`main()` 缩成 9 行，只做编排。",
+    "staticChecks": [
+      {
+        "pattern": "^def parse_rows\\([^\\n]*\\):",
+        "message": "缺少函数 parse_rows(lines)：输入解析应单独成一个函数"
+      },
+      {
+        "pattern": "^def filter_valid\\([^\\n]*\\):",
+        "message": "缺少函数 filter_valid(rows)：合法性过滤应单独成一个函数"
+      },
+      {
+        "pattern": "^def summarize_by\\([^\\n]*\\):",
+        "message": "缺少函数 summarize_by(rows, key_index)：分组汇总应单独成一个函数"
+      },
+      {
+        "pattern": "^def pick_top_product\\([^\\n]*\\):",
+        "message": "缺少函数 pick_top_product(product_totals)：取 TOP 产品应单独成一个函数"
+      },
+      {
+        "pattern": "^def render_report\\([^\\n]*\\):",
+        "message": "缺少函数 render_report(rows)：报表拼装应单独成一个函数"
+      },
+      {
+        "pattern": "^def main\\(\\):",
+        "message": "需要保留 main() 作为入口编排函数"
+      },
+      {
+        "pattern": "^def main\\(\\):\\n(?:[^\\n]*\\n){0,15}?[^\\n]*parse_rows\\(",
+        "message": "main() 应在 15 行内调用 parse_rows(lines) 完成解析"
+      },
+      {
+        "pattern": "^def main\\(\\):\\n(?:[^\\n]*\\n){0,15}?[^\\n]*filter_valid\\(",
+        "message": "main() 应在 15 行内调用 filter_valid(rows) 做过滤"
+      },
+      {
+        "pattern": "^def main\\(\\):\\n(?:[^\\n]*\\n){0,15}?[^\\n]*render_report\\(",
+        "message": "main() 应在 15 行内调用 render_report(rows) 打印结果"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "^def main\\(\\):\\n(?:(?:[ \\t]{4}|\\t)[^\\n]*\\n(?:[ \\t]*\\n)?){25,}",
+        "message": "main() 仍然超过 25 行：把解析/过滤/汇总/取 TOP/报表拼装拆到独立函数，main() 只做编排"
+      }
+    ]
+  },
+  "encouragement": "主函数从 60 行变成 9 行，职责一目了然。"
+}

@@ -1,0 +1,33 @@
+[package]
+name = "weishoushuer"
+version = "1.2.0"
+description = "唯手熟尔（WeiShouShuEr）- 编程学习桌面应用"
+authors = ["WeiShouShuEr Team"]
+edition = "2021"
+
+[lib]
+name = "weishoushuer_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "weishoushuer"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.31", features = ["bundled"] }
+chrono = { version = "0.4", features = ["serde"] }
+tokio = { version = "1", features = ["full"] }
+uuid = { version = "1", features = ["v4"] }
+thiserror = "1"
+winapi = { version = "0.3", features = ["winuser", "processthreadsapi"] }
+libc = "0.2"
+dirs = "5"
+which = "4"
+encoding_rs = "0.8"

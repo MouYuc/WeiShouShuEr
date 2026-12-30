@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "反转单词顺序",
+  "concept": "split、join 与列表反转",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入一行英文句子，把它包含的所有单词的先后顺序反转，再输出这一行单词。\n\n**输入格式：** 只有一行，包含至少一个由英文字母组成的单词；单词之间用一个或多个空格分隔，行首或行尾可能有多余空格。\n\n**输出格式：** 输出一行：按反转后的顺序输出全部单词，单词之间恰好用一个空格分隔，行首和行尾不加空格，并保留每个单词原有的大小写。\n\n**示例输入：**\n```\nthe quick brown fox\n```\n\n**示例输出：**\n```\nfox brown quick the\n```\n\n**注意：** 连续的多个空格以及行首、行尾的空白都要忽略，输出统一用单个空格分隔；只输出结果，不要输出任何提示语。",
+  "hint": "先按空白把整行拆成单词列表，再逆序，最后用单个空格拼回去。",
+  "starter": "",
+  "answer": "import sys\n\n\ndef main():\n    words = sys.stdin.readline().split()\n    words.reverse()\n    print(\" \".join(words))\n\n\nmain()\n",
+  "stdin": "the quick brown fox\n",
+  "expectedOutput": "fox brown quick the",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "hello\n",
+      "expectedOutput": "hello",
+      "note": "单个单词"
+    },
+    {
+      "stdin": "  alpha   beta  gamma \n",
+      "expectedOutput": "gamma beta alpha",
+      "note": "多余空格"
+    },
+    {
+      "stdin": "Hello World Python\n",
+      "expectedOutput": "Python World Hello",
+      "note": "保留大小写"
+    },
+    {
+      "stdin": "one two three four five\n",
+      "expectedOutput": "five four three two one",
+      "note": "多词逆序"
+    },
+    {
+      "stdin": "go go stop go\n",
+      "expectedOutput": "go stop go go",
+      "note": "重复单词"
+    }
+  ],
+  "explanation": "**思路**：`split()` 不传参数时会按任意空白拆分，并自动去掉行首、行尾和单词之间多余的空白；`reverse()` 原地把列表倒过来；最后用 `\" \".join(words)` 以单个空格拼回一行。\n\n**边界**：只有一个单词时反转后不变；多个连续空格、首尾空格都会被 `split()` 合并掉；大小写原样保留，不做转换。",
+  "encouragement": "拆分、反转、拼接，第一步稳稳拿下！"
+}

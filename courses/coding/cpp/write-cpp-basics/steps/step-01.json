@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "A+B 与三数最大值",
+  "concept": "cin/cout 与 max 函数",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入两个整数，输出它们的和；再读入三个整数，输出这三个数中的最大值。本题要求提交单文件 `main.cpp`，使用 C++17 标准，程序必须包含 `main` 函数并以 `return 0;` 正常结束。\n\n**输入格式：** 共两行。第一行两个整数 `a` 和 `b`；第二行三个整数 `x`、`y`、`z`。整数之间用一个或多个空格分隔，每个整数的绝对值不超过 2×10^9（可正、可负或为 0）。\n\n**输出格式：** 共两行。第一行输出 `a + b` 的结果；第二行输出 `x`、`y`、`z` 中的最大值。每行输出一个整数，不要输出空格或其他文字。\n\n**示例输入：**\n```\n3 -5\n10 4 7\n```\n\n**示例输出：**\n```\n-2\n10\n```\n\n**注意：** 提交单文件 `main.cpp`，C++17 标准，包含 `main` 函数。两个整数相加的结果可能超过 32 位 `int` 的范围（例如 2×10^9 + 2×10^9），请使用 `long long` 保存整数与加法结果。最大值允许并列或为负数，不要先把最大值初始化成 0 再比较。只输出规定的两行结果，不要输出提示语。",
+  "hint": "cin 依次读入五个数，用 long long 求和，用 max 求最大值。",
+  "starter": "",
+  "answer": "#include <algorithm>\n#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    long long a, b;\n    cin >> a >> b;\n    long long x, y, z;\n    cin >> x >> y >> z;\n\n    cout << a + b << \"\\n\";\n    cout << max(x, max(y, z)) << \"\\n\";\n    return 0;\n}\n",
+  "stdin": "3 -5\n10 4 7\n",
+  "expectedOutput": "-2\n10",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0 0\n-3 -9 -1\n",
+      "expectedOutput": "0\n-1",
+      "note": "含零与负数"
+    },
+    {
+      "stdin": "-5 -7\n-2 -8 -4\n",
+      "expectedOutput": "-12\n-2",
+      "note": "全为负数"
+    },
+    {
+      "stdin": "2000000000 2000000000\n7 7 7\n",
+      "expectedOutput": "4000000000\n7",
+      "note": "大数防溢出"
+    },
+    {
+      "stdin": "1000000000 -1000000000\n-5 0 -5\n",
+      "expectedOutput": "0\n0",
+      "note": "大数相抵消"
+    },
+    {
+      "stdin": "-100 -200\n9 9 3\n",
+      "expectedOutput": "-300\n9",
+      "note": "最大值并列"
+    }
+  ],
+  "explanation": "**思路**：用 `cin >> a >> b` 和 `cin >> x >> y >> z` 依次读入两行数据；`cout << a + b` 输出和；`std::max` 可以嵌套调用 `max(x, max(y, z))` 求出三个数的最大值。用 `long long` 保存整数，两个 2×10^9 相加得到 4×10^9 也不会溢出。\n\n**边界**：`0`、负数以及三个数相等（并列最大值）都能正确处理；如果把最大值初始化成 0 再比较，遇到全负数就会出错，直接用 `max` 比较更稳妥。`ios::sync_with_stdio(false); cin.tie(nullptr);` 只是加速输入输出，写不写都不影响结果。",
+  "encouragement": "第一道 C++ 题稳稳拿下，保持这个节奏！"
+}

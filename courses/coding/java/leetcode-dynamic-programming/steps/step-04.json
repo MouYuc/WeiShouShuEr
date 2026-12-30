@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "零钱兑换",
+  "concept": "完全背包",
+  "difficulty": "intermediate",
+  "instruction": "给你不同面额的硬币 `coins` 和一个总金额 `amount`，每种硬币数量无限。计算凑成总金额所需的**最少硬币个数**；如果凑不出，输出 `-1`。\n\n输入格式：第一行是硬币种数 `k`；第二行是 `k` 种面额；第三行是 `amount`。\n输出格式：最少硬币数；凑不出输出 `-1`。\n\n示例输入：\n```\n3\n1 2 5\n11\n```\n示例输出：\n```\n3\n```\n`11 = 5 + 5 + 1`，共 3 枚。\n\n提示：`dp[a]` 表示凑出金额 `a` 的最少硬币数，初始 `dp[0] = 0`，其余设为「不可能」。转移：`dp[a] = min(dp[a - c] + 1)`，对所有 `c <= a`。",
+  "hint": "力扣题号：322。校验关键词：`dp`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int k = Integer.parseInt(br.readLine().trim());\n        int[] coins = parseInts(br.readLine().trim());\n        int amount = Integer.parseInt(br.readLine().trim());\n\n        // TODO: dp[a] 表示凑出金额 a 的最少硬币数\n        System.out.println(-1);\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int k = Integer.parseInt(br.readLine().trim());\n        int[] coins = parseInts(br.readLine().trim());\n        int amount = Integer.parseInt(br.readLine().trim());\n\n        final int INF = amount + 1;\n        int[] dp = new int[amount + 1];\n        for (int a = 1; a <= amount; a++) dp[a] = INF;\n        for (int a = 1; a <= amount; a++) {\n            for (int c : coins) {\n                if (c <= a && dp[a - c] + 1 < dp[a]) {\n                    dp[a] = dp[a - c] + 1;\n                }\n            }\n        }\n        System.out.println(dp[amount] <= amount ? dp[amount] : -1);\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "expectedOutput": "3",
+  "stdin": "3\n1 2 5\n11\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "dp"
+    ]
+  },
+  "encouragement": "完全背包经典！"
+}

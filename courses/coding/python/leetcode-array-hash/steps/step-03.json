@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "买卖股票的最佳时机",
+  "concept": "贪心",
+  "difficulty": "basic",
+  "instruction": "给定一个整数数组 `prices`，第 `i` 个元素表示某支股票第 `i` 天的价格。你只能选择「某一天买入、之后的某一天卖出」，求能获得的最大利润；如果赚不到钱，返回 0。\n\n输入格式：第一行是 `n`，第二行是 `n` 天价格。\n输出格式：一个整数，表示最大利润。\n\n示例输入：\n```\n6\n7 1 5 3 6 4\n```\n示例输出：\n```\n5\n```\n第 2 天价格 1 买入，第 5 天价格 6 卖出，利润 `6 - 1 = 5`。\n\n提示：一次遍历，维护「到目前为止的最低价格」和「最大利润」。最低价用 `min` 更新。",
+  "hint": "力扣题号：121。校验关键词：`minPrice`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    prices = list(map(int, lines[1].split()))\n\n    best = 0\n    # TODO: 边遍历边记录最低价格，更新最大利润\n    print(best)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    prices = list(map(int, lines[1].split()))\n\n    best = 0\n    minPrice = prices[0]\n    for p in prices[1:]:\n        if p < minPrice:\n            minPrice = p\n        elif p - minPrice > best:\n            best = p - minPrice\n    print(best)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "5",
+  "stdin": "6\n7 1 5 3 6 4\n",
+  "validation": {
+    "type": "contains",
+    "value": "minPrice"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "fs-ts-review",
+  "title": "全栈实战 · 05 TypeScript 接口审查",
+  "description": "审查 6 段 AI 生成的 TypeScript 接口层代码，覆盖运行时校验缺失、判别联合穷尽收窄、`keyof` 泛型约束、`null` 与 `undefined` 区分、DTO 隔离与 mass assignment、字面量联合角色校验。每题的修复代码都用 Node 实跑隐藏用例，并检查明确写出的类型层规则；真实项目对照取自 hono、zod、fastify 与 full-stack-fastapi-template（均为 MIT）。",
+  "language": "typescript",
+  "category": "backend",
+  "difficulty": "intermediate",
+  "group": "全栈实战 · TypeScript 接口",
+  "groupIndex": 1,
+  "concepts": [
+    "运行时校验",
+    "类型守卫",
+    "判别联合",
+    "keyof 泛型",
+    "DTO 隔离",
+    "字面量联合"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

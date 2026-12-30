@@ -1,0 +1,28 @@
+{
+  "id": "write-projects",
+  "title": "从零手写 · 03 文本与数据小项目",
+  "description": "不提供任何代码骨架，从空白文件独立完成 6 个 20~35 行的数据处理小项目：日志级别计数、CSV 清洗统计、命令解析器、词频 Top-N 报表、区间合并与日程汇总、简单记账汇总。每步给出完整输入输出规格与边界约束，提交后对公开样例与全部隐藏用例逐用例运行判定；重点训练解析文本、校验数据、分组汇总与排序并列规则。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "intermediate",
+  "group": "从零手写",
+  "groupIndex": 2,
+  "concepts": [
+    "字符串解析",
+    "CSV 清洗",
+    "命令解析",
+    "词频统计",
+    "区间合并",
+    "分组汇总",
+    "排序与并列规则"
+  ],
+  "estimatedMinutes": 50,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

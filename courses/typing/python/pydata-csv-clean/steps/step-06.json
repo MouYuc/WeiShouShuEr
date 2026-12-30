@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "清洗报告:收支两条线",
+  "concept": "清洗报告",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:一份**清洗报告**——原始行数、有效行数、重复行数、无效行数,四个数字讲清整趟清洗。\n\n要点:分类计数(有效/重复/无效/空)各自累加,末尾统一报告;`KEEP/DUP/INVALID/EMPTY` 四个标签在过程中就打好——报告是标签的汇总。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "四类标签各自累加,汇总成报告。",
+  "targetCode": "import sys\nimport json\n\nstats = {'keep': 0, 'dup': 0, 'invalid': 0, 'empty': 0}\nseen = set()\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        stats['empty'] += 1\n        continue\n    if line in seen:\n        stats['dup'] += 1\n        continue\n    seen.add(line)\n    fields = line.split(',')\n    if len(fields) >= 3 and fields[2].strip().isdigit():\n        stats['keep'] += 1\n        print(f\"KEEP: {line}\")\n    else:\n        stats['invalid'] += 1\n        print(f\"INVALID: {line}\")\n\nprint(json.dumps(stats))",
+  "stdin": "1,Alice,30,Shanghai\n2,Bob,25,\n1,Alice,30,Shanghai\n\n4,Dave,notanumber,Xian\n",
+  "expectedOutput": "KEEP: 1,Alice,30,Shanghai\nKEEP: 2,Bob,25,\nINVALID: 4,Dave,notanumber,Xian\n{\"keep\": 2, \"dup\": 1, \"invalid\": 1, \"empty\": 1}",
+  "encouragement": "清洗报告一屏看清!"
+}

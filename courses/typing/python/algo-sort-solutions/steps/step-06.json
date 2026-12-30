@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "计数排序:非比较流",
+  "concept": "计数排序",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n**计数排序**:不做任何比较——按值分桶计数再按桶展开,值域有限时 O(n+k) 碾压比较排序。\n\n要点:`count[v] += 1` 统计;按桶值展开输出。注意这是**非比较**排序——突破了比较排序的下界。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "不分比较,按桶展开。",
+  "targetCode": "import sys\n\nnums = [int(x) for x in sys.stdin.read().split()]\n\nmax_value = max(nums)\ncount = [0] * (max_value + 1)\nfor x in nums:\n    count[x] += 1\n\nresult = []\nfor v, c in enumerate(count):\n    result.extend([v] * c)\nprint(' '.join(map(str, result)))",
+  "stdin": "5 2 9 1 7\n",
+  "expectedOutput": "1 2 5 7 9",
+  "encouragement": "非比较流,突破下界!"
+}

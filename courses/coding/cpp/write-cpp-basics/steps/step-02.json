@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "vector 求和与最大值",
+  "concept": "vector 读入、循环与 max_element",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入 n 个整数，把它们存入 `vector`，输出所有数的总和以及其中的最大值。本题要求提交单文件 `main.cpp`，使用 C++17 标准，程序必须包含 `main` 函数并以 `return 0;` 正常结束。\n\n**输入格式：** 第一行一个整数 `n`（1 ≤ n ≤ 1000）。接下来是 n 个整数，用空白（空格或换行）分隔；每个整数的绝对值不超过 10^9，可能为负数或 0。\n\n**输出格式：** 共两行。第一行输出 n 个整数的总和；第二行输出 n 个整数中的最大值。每行输出一个整数，不要输出多余字符。\n\n**示例输入：**\n```\n5\n3 -1 7 2 7\n```\n\n**示例输出：**\n```\n18\n7\n```\n\n**注意：** 提交单文件 `main.cpp`，C++17 标准，包含 `main` 函数。n 个数的总和最大可达 10^12，超出 32 位 `int` 范围，请用 `long long` 保存数组元素与总和。n 至少为 1，不会出现空序列；最大值可能为负数，也可能重复出现。数字之间可能跨行或用多个空格分隔，用 `cin >>` 读取最稳妥，不要假设所有数字都在同一行。只输出规定的两行。",
+  "hint": "用 vector 存数并循环累加总和，再用 max_element 求最大值。",
+  "starter": "",
+  "answer": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    long long total = 0;\n    for (int i = 0; i < n; ++i) {\n        cin >> a[i];\n        total += a[i];\n    }\n\n    long long best = *max_element(a.begin(), a.end());\n    cout << total << \"\\n\";\n    cout << best << \"\\n\";\n    return 0;\n}\n",
+  "stdin": "5\n3 -1 7 2 7\n",
+  "expectedOutput": "18\n7",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "1\n-42\n",
+      "expectedOutput": "-42\n-42",
+      "note": "n=1 单元素"
+    },
+    {
+      "stdin": "4\n-5 -2 -9 -3\n",
+      "expectedOutput": "-19\n-2",
+      "note": "全为负数"
+    },
+    {
+      "stdin": "3\n0 0 0\n",
+      "expectedOutput": "0\n0",
+      "note": "全为零"
+    },
+    {
+      "stdin": "5\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+      "expectedOutput": "5000000000\n1000000000",
+      "note": "大数防溢出"
+    },
+    {
+      "stdin": "6\n2 9 4 9 1 2\n",
+      "expectedOutput": "27\n9",
+      "note": "最大值并列"
+    },
+    {
+      "stdin": "4\n1 2\n3 4\n",
+      "expectedOutput": "10\n4",
+      "note": "跨行输入"
+    }
+  ],
+  "explanation": "**思路**：先读入 `n`，用 `vector<long long> a(n)` 预先开好 n 个位置；循环里 `cin >> a[i]` 读入并累加到 `total`。读完以后用 `max_element(a.begin(), a.end())` 找到最大元素的迭代器，前面加 `*` 解引用取出数值。\n\n**边界**：`long long` 避免 10^12 级别的总和溢出；`max_element` 对全负数、全零、并列最大值都能给出正确答案；`cin >>` 会自动跳过空格和换行，所以数字跨行分布也能正确读入。",
+  "encouragement": "vector 和循环配合得很漂亮，继续！"
+}

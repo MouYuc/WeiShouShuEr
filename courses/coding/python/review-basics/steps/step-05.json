@@ -1,0 +1,55 @@
+{
+  "type": "review",
+  "title": "能跑也对，但跑不快",
+  "concept": "性能问题 · 两层循环查重",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一列整数（空格分隔），列表里有重复元素输出 True，否则输出 False。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "结果是对的吗？如果是——看看它比较了多少次数对。数据量放大 100 倍会怎样？",
+  "review": {
+    "source": "AI 助手生成 · 9 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nfound = False\nfor i in range(len(nums)):\n    for j in range(i + 1, len(nums)):\n        if nums[i] == nums[j]:\n            found = True\nprint(found)",
+    "verdict": "revise",
+    "defectLines": [
+      5,
+      6
+    ],
+    "defectTypes": [
+      "性能问题"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "性能问题",
+      "类型陷阱",
+      "安全漏洞"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nfound = False\nfor i in range(len(nums)):\n    for j in range(i + 1, len(nums)):\n        if nums[i] == nums[j]:\n            found = True\nprint(found)",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\nprint(len(set(nums)) != len(nums))",
+    "cases": [
+      {
+        "stdin": "1 2 3 2\n",
+        "expectedOutput": "True",
+        "note": "有重复"
+      },
+      {
+        "stdin": "1 2 3 4\n",
+        "expectedOutput": "False",
+        "note": "没有重复"
+      },
+      {
+        "stdin": "\n",
+        "expectedOutput": "False",
+        "note": "空输入"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "set\\s*\\(",
+        "message": "性能问题的修复：用 set 把两层循环降为一次遍历"
+      }
+    ],
+    "lesson": "能跑、结果也对，不代表不用改：n 个元素两两比较是 O(n²)，数据量放大 100 倍就超时。审查时多问一句：数据量放大 100 倍，它还能跑吗？",
+    "explanation": "两层循环把所有数对比较一遍，O(n²)。换成 `set` 去重后比较长度，一次遍历即可。"
+  },
+  "encouragement": "审查到位!"
+}

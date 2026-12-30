@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "跳跃游戏 II",
+  "concept": "分层跳跃",
+  "difficulty": "intermediate",
+  "instruction": "还是那个数组，你位于第一个下标，元素代表该位置可跳跃的最大长度。这次保证**一定能到达末尾**，求到达最后一个下标的**最少跳跃次数**。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个非负整数。\n输出格式：最少跳跃次数。\n\n示例输入：\n```\n5\n2 3 1 1 4\n```\n示例输出：\n```\n2\n```\n跳 1 步到下标 1，再跳 3 步到末尾。\n\n提示：把跳跃按「层」来看：`end` 是当前这一跳能覆盖的边界，`farthest` 是在边界内走时能探到的最远处。当 `i` 走到 `end` 时，必须再跳一次，`jumps += 1`，并把 `end` 推进到 `farthest`。注意只遍历到 `n-2`，避免把到达终点的那一步误计一次。",
+  "hint": "力扣题号：45。校验关键词：`end`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    # TODO: end 为当前这一跳的边界，farthest 记录最远探索\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    nums = list(map(int, lines[1].split()))\n\n    jumps = 0\n    end = 0\n    farthest = 0\n    for i in range(n - 1):\n        farthest = max(farthest, i + nums[i])\n        if i == end:\n            jumps += 1\n            end = farthest\n    print(jumps)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "2",
+  "stdin": "5\n2 3 1 1 4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "end"
+    ]
+  },
+  "encouragement": "按层跳跃拿下！"
+}

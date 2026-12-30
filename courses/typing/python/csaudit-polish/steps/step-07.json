@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.6 全管道串联",
+  "concept": "管道串联",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n收官前的总装:**一条管道跑全流程**——解析、统计、汇总一次输出。\n\n要点:`most_common()` 的并列保持插入序(前面验证过);三个统计点(课程数、语言分布、步骤总量)就是真实 csaudit 的核心输出。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "解析、统计、汇总,一条龙。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nrows = [line.split('|') for line in sys.stdin.read().splitlines() if line.strip()]\ncounts = Counter(r[0] for r in rows)\ntotal_steps = sum(int(r[2]) for r in rows)\n\nprint(f\"courses: {len(rows)}, languages: {len(counts)}\")\nfor lang, n in counts.most_common():\n    print(f\"  {lang}: {n}\")\nprint(f\"total steps: {total_steps}\")",
+  "stdin": "python|a|6\njava|b|6\ntypescript|c|8\n",
+  "expectedOutput": "courses: 3, languages: 3\n  python: 1\n  java: 1\n  typescript: 1\ntotal steps: 20",
+  "encouragement": "全管道一次成型!"
+}

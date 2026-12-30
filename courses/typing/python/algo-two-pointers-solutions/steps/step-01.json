@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "344 反转字符串 · 首尾交换",
+  "concept": "原地交换",
+  "difficulty": "basic",
+  "instruction": "「反转字符串」（力扣 344）：原地反转字符数组。\n\n跟敲后自动运行示例：\n```\n输入：\nhello\n输出：\nolleh\n```\n\n**逐行解读：**\n- `s = list(sys.stdin.read().strip())` — `list(字符串)` 拆成字符列表（列表才可原地改）\n- `left, right = 0, len(s) - 1` — 两端各一个指针\n- `s[left], s[right] = s[right], s[left]` — **python 元组交换**，一行换两个值，不需要临时变量\n- `left += 1 / right -= 1` — 向中间收拢\n- `''.join(s)` — 用空串把字符列表拼回字符串",
+  "hint": "注意输入是一行字符串，list() 拆字符、join() 还原。",
+  "targetCode": "import sys\n\ns = list(sys.stdin.read().strip())\n\n# two pointers move toward middle\nleft, right = 0, len(s) - 1\nwhile left < right:\n    s[left], s[right] = s[right], s[left]  # swap in one line\n    left += 1\n    right -= 1\nprint(''.join(s))",
+  "stdin": "hello\n",
+  "expectedOutput": "olleh",
+  "encouragement": "双指针的第一课！"
+}

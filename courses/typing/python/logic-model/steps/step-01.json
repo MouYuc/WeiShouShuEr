@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "去重 → set",
+  "concept": "集合去重",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:去重】想数出一共有几种不同的名字。len(set(names)) 打印几?",
+  "hint": "set 会自动丢掉重复元素。",
+  "targetCode": "names = ['a', 'b', 'a', 'c', 'b']\nprint(len(set(names)))",
+  "stdin": "",
+  "expectedOutput": "3",
+  "predict": {
+    "answer": "3",
+    "reveal": "**逐行解读:**\n- set 把列表变成「不重复的集合」:['a','b','a','c','b'] → {'a','b','c'}\n- len → 3\n- 选型:只关心「有没有 / 有几种」→ set;关心顺序 → 还要用 list\n\n**状态推演:** 5 个元素 → 去重剩 a、b、c → 3"
+  },
+  "encouragement": "去重先想 set!"
+}

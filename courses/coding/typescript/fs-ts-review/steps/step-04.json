@@ -1,0 +1,71 @@
+{
+  "type": "review",
+  "title": "nickname 的 null 与缺失",
+  "concept": "null 处理",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入一行 JSON 对象，表示用户资料（字段可能缺失，也可能显式写成 `null`）。根据 `nickname` 字段输出一行：字段缺失（对象里没有 `nickname` 键）→ `MISSING`；值为 `null` → `NONE`；值为空字符串 `\"\"` → `EMPTY`；值为非空字符串 → 输出其大写形式（如 `alice` → `ALICE`）。输入保证是 JSON 对象，`nickname` 只会是字符串、`null` 或缺失。\n\n**现状：** AI 给出了一个「类型签名看起来没问题」的实现，但接口把 `nickname` 声明成 `string | undefined`，代码又用 `!nickname` 统一处理假值，导致 API 返回 `\"nickname\": null` 时错误输出 `EMPTY`。\n\n**你的任务：**\n1. 点「复现问题」先确认缺陷（隐藏用例会在提交后逐一运行）；\n2. 回答审查四问：① 结论：可直接合并 / 需修改 / 必须重写；② 缺陷行：点选有问题的代码行；③ 缺陷类型：选标签；④ 修复：在原代码上改成正确版本；\n3. 写完修复后提交审查：同时通过全部隐藏用例与类型规则才算完成。\n\n**修复要求：**\n1. 让 `UserProfile` 的类型如实表达 `nickname` 可能为 `null`（例如 `nickname?: string | null`）。\n2. 正确区分：字段缺失 → `MISSING`，值为 `null` → `NONE`，值为空字符串 → `EMPTY`，非空字符串 → 输出大写；三种“没有正常名字”的情况必须分别处理。\n3. 本题按隐藏用例行为判定，不限定具体写法。",
+  "hint": "null、缺失和空串在 JS 真值判断里很容易混在一起。",
+  "review": {
+    "source": "AI 生成 · 类型看着对但漏了 null 分支（约 18 行）",
+    "code": "interface UserProfile {\n  nickname?: string\n}\n\nfunction displayNickname(profile: UserProfile): string {\n  const nickname = profile.nickname\n  if (nickname === undefined) {\n    return 'MISSING'\n  }\n  if (!nickname) {\n    return 'EMPTY'\n  }\n  return nickname.toUpperCase()\n}\n\nconst raw = require('fs').readFileSync(0, 'utf8').trim()\nconst profile: UserProfile = JSON.parse(raw)\nconsole.log(displayNickname(profile))",
+    "verdict": "revise",
+    "defectLines": [
+      2,
+      10
+    ],
+    "defectTypes": [
+      "类型安全",
+      "边界条件"
+    ],
+    "typeOptions": [
+      "类型安全",
+      "边界条件",
+      "契约不一致",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "interface UserProfile {\n  nickname?: string\n}\n\nfunction displayNickname(profile: UserProfile): string {\n  const nickname = profile.nickname\n  if (nickname === undefined) {\n    return 'MISSING'\n  }\n  if (!nickname) {\n    return 'EMPTY'\n  }\n  return nickname.toUpperCase()\n}\n\nconst raw = require('fs').readFileSync(0, 'utf8').trim()\nconst profile: UserProfile = JSON.parse(raw)\nconsole.log(displayNickname(profile))",
+    "referenceFix": "interface UserProfile {\n  nickname?: string | null\n}\n\nfunction displayNickname(profile: UserProfile): string {\n  const nickname = profile.nickname\n  if (nickname === undefined) {\n    return 'MISSING'\n  }\n  if (nickname === null) {\n    return 'NONE'\n  }\n  if (nickname === '') {\n    return 'EMPTY'\n  }\n  return nickname.toUpperCase()\n}\n\nconst raw = require('fs').readFileSync(0, 'utf8').trim()\nconst profile: UserProfile = JSON.parse(raw)\nconsole.log(displayNickname(profile))",
+    "cases": [
+      {
+        "stdin": "{}\n",
+        "expectedOutput": "MISSING",
+        "note": "缺少 nickname 键"
+      },
+      {
+        "stdin": "{\"nickname\":null}\n",
+        "expectedOutput": "NONE",
+        "note": "显式 null"
+      },
+      {
+        "stdin": "{\"nickname\":\"\"}\n",
+        "expectedOutput": "EMPTY",
+        "note": "空字符串"
+      },
+      {
+        "stdin": "{\"nickname\":\"alice\"}\n",
+        "expectedOutput": "ALICE",
+        "note": "普通字符串转大写"
+      },
+      {
+        "stdin": "{\"nickname\":\"MiXeD\",\"role\":\"viewer\"}\n",
+        "expectedOutput": "MIXED",
+        "note": "混合大小写，多余字段忽略"
+      },
+      {
+        "stdin": "{\"id\":1,\"nickname\":null}\n",
+        "expectedOutput": "NONE",
+        "note": "带其它字段的 null"
+      }
+    ],
+    "staticChecks": [],
+    "repro": {
+      "stdin": "{\"nickname\":null}\n",
+      "expectedOutput": "NONE",
+      "note": "API 返回 nickname 为 null"
+    },
+    "lesson": "根因：JSON 里“字段缺失”和“字段为 null”是两种不同状态，但 TypeScript 的可选属性 `nickname?: string` 只描述了缺失；运行时用 `!nickname` 做真值判断，会把 `null`、`\"\"` 和 `undefined` 混为一谈。AI 常这么写是因为它把 JSON 数据直接当成类型声明，忘了 JSON 没有 `undefined`，服务端常用 `null` 表示“没有值”。下次要求：接口字段写成 `string | null`（并明确区分 `undefined` 与 `null`），逐个分支判断输出。\n\n真实项目对照：`honojs/hono (MIT)` · `src/helper/proxy/index.ts` 第 104–114 行（11 行）\n```ts\n  const headers = new Headers()\n  for (const [key, value] of Object.entries(requestInit.headers)) {\n    if (value == null) {\n      // delete header if value is null or undefined\n      headers.delete(key)\n    } else {\n      headers.set(key, value)\n    }\n  }\n  requestInit.headers = headers\n  return requestInit\n```",
+    "explanation": "第 2 行 `nickname?: string` 没有包含 `null`，与真实 API 数据不符；第 10 行 `if (!nickname)` 对 `null` 和 `\"\"` 都成立，于是 `{\"nickname\": null}` 被错输出成 `EMPTY`。修复把类型改成 `nickname?: string | null`，先判断 `=== undefined` 输出 `MISSING`，再判断 `=== null` 输出 `NONE`，再判断 `=== ''` 输出 `EMPTY`，最后才是 `toUpperCase()`。"
+  },
+  "encouragement": "null 和 undefined 不是一回事。"
+}

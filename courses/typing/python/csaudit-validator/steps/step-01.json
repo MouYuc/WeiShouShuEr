@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.0 校验器:必填字段",
+  "concept": "字段校验",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n进入 **v1.0 校验器阶段**。第一个校验:必填字段是否齐全。\n\n设计决策:校验函数 `validate(course)` 返回**错误列表**而不是遇到错就抛——收集全部问题一次报告,这是校验器的黄金法则。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "收集所有错误再一起报告,别逐个抛。",
+  "targetCode": "import sys\nimport json\n\nREQUIRED = {'id', 'language', 'steps'}\n\n\ndef validate(course):\n    errors = []\n    missing = REQUIRED - set(course)\n    if missing:\n        errors.append(f\"missing {sorted(missing)}\")\n    return errors\n\n\nrows = sys.stdin.read().splitlines()\n\nfor row in rows:\n    course = json.loads(row)\n    errs = validate(course)\n    tag = 'FAIL' if errs else 'PASS'\n    print(f\"{tag} {course.get('id', '?')}: {'; '.join(errs) if errs else 'ok'}\")",
+  "stdin": "{\"id\": \"a\", \"language\": \"python\", \"steps\": 6}\n{\"id\": \"b\", \"steps\": 4}\n",
+  "expectedOutput": "PASS a: ok\nFAIL b: missing ['language']",
+  "encouragement": "校验器开门!"
+}

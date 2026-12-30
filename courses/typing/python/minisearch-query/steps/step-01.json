@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "AND 查询:集合交",
+  "concept": "AND",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n查询语法第一课:**AND 交集**——两个词都出现的文档。集合 `&` 运算符就是 AND。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "set & set 就是 AND。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\na, b = 'quick', 'fox'\nresult = index[a] & index[b]\nprint(f\"{a} AND {b}: {sorted(result)}\")",
+  "stdin": "",
+  "expectedOutput": "quick AND fox: ['doc1', 'doc3']",
+  "encouragement": "AND 交集成型!"
+}

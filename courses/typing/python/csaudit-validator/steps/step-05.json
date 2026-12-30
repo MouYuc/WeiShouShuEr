@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.4 步骤文件命名:step-NN.json",
+  "concept": "模式校验",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n真实 csaudit 还校验**步骤文件的命名**:`step-01.json` 到 `step-99.json`,两位数字补零,不能跳号。\n\n要点:`re.fullmatch` 比手写循环校验可靠;`\\d{2}` 两位数字;`zip` 检查连续性——`[1, 2, 4]` 会把缺的 3 号揪出来。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "fullmatch 定死格式,zip 找断号。",
+  "targetCode": "import sys\nimport re\n\nPATTERN = re.compile(r'step-\\d{2}\\.json')\n\nnames = sys.stdin.read().splitlines()\n\nfor lineno, name in enumerate(names, start=1):\n    if not PATTERN.fullmatch(name.strip()):\n        print(f\"BAD_NAME at line {lineno}: {name.strip()}\")\n\nnums = [int(re.search(r'\\d{2}', n).group()) for n in names if PATTERN.fullmatch(n.strip())]\ngaps = [b for a, b in zip(nums, nums[1:]) if b != a + 1]\nif gaps:\n    print(f\"GAP after {gaps[0] - 1}\")\nif not gaps and nums:\n    print(f\"sequence ok: {len(nums)} steps\")",
+  "stdin": "step-01.json\nstep-02.json\nstep-04.json\n",
+  "expectedOutput": "GAP after 3",
+  "encouragement": "断号检测学到了!样例里 01→02→04 的断号被精准揪出。"
+}

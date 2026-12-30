@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "types.ts:TodoItem 数据契约",
+  "concept": "数据契约",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/types.ts` 第 25–48 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n插件的全部状态形状:content/status 展开成完整接口。整包唯一的类型出口——客户端与宿主共享同一份定义,零重复。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "先读契约再读实现,读插件的正确顺序。",
+  "targetCode": "  content: string\n  /** Lifecycle state. `in_progress` marks a task being worked now; parallel work may mark several. */\n  status: 'pending' | 'in_progress' | 'completed'\n}\n\ndeclare module '@deepseek-ai/dsh-session/types' {\n  interface SessionEventMap {\n    /** Whole-list snapshot; latest write wins on replay. Log-only UI state; never derived history. */\n    'todo/write': { todos: TodoItem[] }\n  }\n}\n\ndeclare module '@deepseek-ai/dsh-session-projection/types' {\n  interface SessionProjectionMap {\n    /**\n     * The agent's current whole todo list (the latest `todo/write` snapshot),\n     * or `null` before the first write. Whole-value rule: every `todo/write`\n     * carries the complete replacement list, so the fold is last-wins.\n     * Excluded from Session summary payloads, with `null` kept outside the\n     * exclusion mark so the pre-first-write value stays expressible.\n     */\n    todos: SessionProjectionSummaryExcluded<TodoItem[]> | null\n  }\n}",
+  "encouragement": "真实仓库的手感,拿下!"
+}

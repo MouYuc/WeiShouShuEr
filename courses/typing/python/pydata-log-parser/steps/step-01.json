@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "解析字段:split 三段式",
+  "concept": "字段解析",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n日志分析第一课:**字段提取**。日志行 = 时间(两段)+ 级别 + 键值对,用 split 按空格切开。\n\n要点:`split()` 无参按任意空白切分(比 split(' ') 稳);`maxsplit` 限制切分次数保留 action 尾段。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "无参 split 按任意空白切分。",
+  "targetCode": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    parts = line.split()\n    date, clock, level, user_kv, action_kv = parts\n    print(f\"{level} {user_kv[5:]} {action_kv[7:]}\")",
+  "stdin": "2026-12-12 09:00:01 INFO user=alice action=login\n2026-12-12 09:05:14 WARN user=bob action=upload\n2026-12-12 09:12:33 ERROR user=alice action=query\n2026-12-12 10:20:00 INFO user=carol action=login\n",
+  "expectedOutput": "INFO alice login\nWARN bob upload\nERROR alice query\nINFO carol login",
+  "encouragement": "字段一眼看清!"
+}

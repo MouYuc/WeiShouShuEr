@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "useMemo 派生数据",
+  "concept": "useMemo",
+  "difficulty": "intermediate",
+  "instruction": "输入列表过滤的 useMemo 模板，练习链式调用和依赖。",
+  "hint": "filter 条件和依赖数组要成对出现。",
+  "targetCode": "const activeUsers = useMemo(() => users.filter((user) => user.isActive), [users]);",
+  "encouragement": "派生数据写法很利落。"
+}

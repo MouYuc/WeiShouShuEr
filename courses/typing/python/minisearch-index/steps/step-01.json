@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "索引结构:词到文档的映射",
+  "concept": "索引结构",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n进入 **阶段 2 倒排索引**。核心结构:`{词: {文档 id 集合}}`——从「词找文档」反着建表,搜索从 O(N) 变 O(1)。\n\n要点:`defaultdict(set)` 是倒排索引的最简载体。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "defaultdict(set) 就是最简倒排索引。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nSTOPWORDS = frozenset({'the', 'a', 'an', 'is', 'over'})\nindex = defaultdict(set)\n\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        continue\n    doc_id, body = line.partition('|')[::2]\n    for w in body.strip().lower().split():\n        if w not in STOPWORDS:\n            index[w].add(doc_id)\n\nfor w in sorted(index):\n    print(f\"{w}: {sorted(index[w])}\")",
+  "stdin": "doc1|the quick brown fox\ndoc2|the lazy dog\ndoc3|quick fox jumps over the lazy dog\n",
+  "expectedOutput": "brown: ['doc1']\ndog: ['doc2', 'doc3']\nfox: ['doc1', 'doc3']\njumps: ['doc3']\nlazy: ['doc2', 'doc3']\nquick: ['doc1', 'doc3']",
+  "encouragement": "倒排索引立起来了!"
+}

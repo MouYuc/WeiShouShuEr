@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "二叉树的最大深度",
+  "concept": "递归求深",
+  "difficulty": "basic",
+  "instruction": "给你一棵二叉树的**层序遍历数组**（`-1` 表示空节点），求它的最大深度——从根节点到最远叶子节点的最长路径上的节点数。\n\n输入格式：第一行是数组元素个数 `n`，第二行是 `n` 个整数（层序数组，`-1` 表示空）。\n输出格式：最大深度。\n\n示例输入：\n```\n7\n3 9 20 -1 -1 15 7\n```\n示例输出：\n```\n3\n```\n\n提示：二叉树的问题十有八九是递归：`maxDepth(root) = 1 + max(maxDepth(root.left), maxDepth(root.right))`，空节点深度为 0。starter 里已给出层序数组建树的 `build_tree` 帮手函数，你只需要专注写递归。",
+  "hint": "力扣题号：104。校验关键词：`max_depth(root.left`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n\n    # TODO: 递归求最大深度\n    print(0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_tree(vals):\n    if not vals or vals[0] == -1:\n        return None\n    root = TreeNode(vals[0])\n    queue = [root]\n    i = 1\n    while queue and i < len(vals):\n        node = queue.pop(0)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.left = TreeNode(v)\n                queue.append(node.left)\n        if i < len(vals):\n            v = vals[i]\n            i += 1\n            if v != -1:\n                node.right = TreeNode(v)\n                queue.append(node.right)\n    return root\n\n\ndef max_depth(root):\n    if not root:\n        return 0\n    return 1 + max(max_depth(root.left), max_depth(root.right))\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    vals = list(map(int, lines[1].split()))\n    root = build_tree(vals)\n    print(max_depth(root))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "3",
+  "stdin": "7\n3 9 20 -1 -1 15 7\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "max_depth(root.left"
+    ]
+  },
+  "encouragement": "递归第一步走稳！"
+}

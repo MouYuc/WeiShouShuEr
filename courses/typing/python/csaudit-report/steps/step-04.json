@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.3 分类分布:六类固定序",
+  "concept": "固定顺序",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\ncategory 分布同款:六类白名单(fundamentals / frontend / backend / algorithms / database / devtools)按契约顺序输出——与 Rust 端枚举一致。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "与 Rust 端 CourseCategory 的顺序对齐。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nCATEGORIES = ['fundamentals', 'frontend', 'backend', 'algorithms', 'database', 'devtools']\ncats = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\ncounts = Counter(cats)\n\nfor name in CATEGORIES:\n    if name in counts:\n        print(f\"{name}: {counts[name]}\")",
+  "stdin": "algorithms\nbackend\nalgorithms\nfundamentals\n",
+  "expectedOutput": "fundamentals: 1\nbackend: 1\nalgorithms: 2",
+  "encouragement": "分类报表契约一致!"
+}

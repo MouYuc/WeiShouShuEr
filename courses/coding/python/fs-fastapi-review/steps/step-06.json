@@ -1,0 +1,44 @@
+{
+  "type": "review",
+  "title": "响应模型用错，泄露密码哈希",
+  "concept": "安全漏洞 · 响应模型隔离",
+  "difficulty": "basic",
+  "instruction": "**需求：** 返回当前用户信息时必须使用 UserPublic 作为响应模型（不含 hashed_password 等敏感字段）。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交后按规则校验修复代码",
+  "hint": "response_model 写的是 ORM 模型 `User`——它身上有哪些字段？",
+  "review": {
+    "source": "AI 助手生成 · 3 行（对照 full-stack-fastapi-template 的 models.py）",
+    "code": "@router.get(\"/me\", response_model=User)\ndef read_user_me(current_user: CurrentUser) -> Any:\n    return current_user",
+    "verdict": "revise",
+    "defectLines": [
+      1,
+      2
+    ],
+    "defectTypes": [
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "安全漏洞",
+      "逻辑错误",
+      "性能问题",
+      "需求误解"
+    ],
+    "fixStarter": "@router.get(\"/me\", response_model=User)\ndef read_user_me(current_user: CurrentUser) -> Any:\n    return current_user",
+    "referenceFix": "@router.get(\"/me\", response_model=UserPublic)\ndef read_user_me(current_user: CurrentUser) -> Any:\n    return current_user",
+    "cases": [],
+    "staticChecks": [
+      {
+        "pattern": "response_model\\s*=\\s*UserPublic",
+        "message": "把 response_model 改成 UserPublic"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "response_model\\s*=\\s*User\\b",
+        "message": "不能把 ORM 模型 User 直接作为响应模型"
+      }
+    ],
+    "lesson": "把数据库模型（含 hashed_password 等字段）直接当响应模型，会把敏感字段序列化给客户端。输入/输出用独立的 Public / Create / Update 模型隔离。",
+    "explanation": "第 1 行 response_model=User 会序列化整个表模型，包括 hashed_password。模板里专门定义了 UserPublic 来只暴露安全字段。"
+  },
+  "encouragement": "审查到位!"
+}

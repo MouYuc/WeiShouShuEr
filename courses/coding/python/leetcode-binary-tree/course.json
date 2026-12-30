@@ -1,0 +1,25 @@
+{
+  "id": "leetcode-binary-tree",
+  "title": "力扣·二叉树",
+  "description": "递归遍历三板斧：深度、翻转、对称、同构、最小深度与路径总和",
+  "language": "python",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 5,
+  "concepts": [
+    "递归遍历",
+    "镜像对称",
+    "同构判断",
+    "路径累加"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

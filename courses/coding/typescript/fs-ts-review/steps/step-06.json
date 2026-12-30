@@ -1,0 +1,95 @@
+{
+  "type": "review",
+  "title": "字符串角色绕过了白名单",
+  "concept": "字面量联合",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一行角色名（去掉首尾空白）。合法角色只有三个：`admin`、`member`、`viewer`。`admin` → `ACCESS admin level=full`；`member` → `ACCESS member level=basic`；`viewer` → `ACCESS viewer level=read`。其余任何值（拼写错误如 `amdin`、`superadmin`、大写 `ADMIN`、空串等）→ `INVALID_ROLE`。\n\n**现状：** AI 给出了一个「类型签名看起来没问题」的实现，但 `type Role = string` 让任意字符串都能通过类型检查，代码又把不认识的 role 全部落进高权限分支，`amdin` 会直接拿到 full 权限。\n\n**你的任务：**\n1. 点「复现问题」先确认缺陷（隐藏用例会在提交后逐一运行）；\n2. 回答审查四问：① 结论：可直接合并 / 需修改 / 必须重写；② 缺陷行：点选有问题的代码行；③ 缺陷类型：选标签；④ 修复：在原代码上改成正确版本；\n3. 写完修复后提交审查：同时通过全部隐藏用例与类型规则才算完成。\n\n**修复要求：**\n1. 把 `Role` 定义为字面量联合：`type Role = 'admin' | 'member' | 'viewer'`（值和顺序一致，允许空白差异）。\n2. 用 `unknown` 接收输入，定义类型守卫 `isRole(v: unknown): v is Role` 做运行时校验；守卫失败输出 `INVALID_ROLE`。\n3. 禁止 `type Role = string`；禁止 `as Role` 断言；禁止使用 `any`（`: any` / `as any`）。",
+  "hint": "else 分支把所有不认识的字符串都当成了高权限角色。",
+  "review": {
+    "source": "AI 生成 · 类型看着对但把字符串当合法角色（约 14 行）",
+    "code": "type Role = string\n\nfunction describeRole(role: Role): string {\n  if (role === 'viewer') {\n    return `ACCESS viewer level=read`\n  }\n  if (role === 'member') {\n    return `ACCESS member level=basic`\n  }\n  return `ACCESS ${role} level=full`\n}\n\nconst role = require('fs').readFileSync(0, 'utf8').trim() as Role\nconsole.log(describeRole(role))",
+    "verdict": "revise",
+    "defectLines": [
+      1,
+      10,
+      13
+    ],
+    "defectTypes": [
+      "类型安全",
+      "安全漏洞"
+    ],
+    "typeOptions": [
+      "类型安全",
+      "边界条件",
+      "契约不一致",
+      "安全漏洞",
+      "逻辑错误"
+    ],
+    "fixStarter": "type Role = string\n\nfunction describeRole(role: Role): string {\n  if (role === 'viewer') {\n    return `ACCESS viewer level=read`\n  }\n  if (role === 'member') {\n    return `ACCESS member level=basic`\n  }\n  return `ACCESS ${role} level=full`\n}\n\nconst role = require('fs').readFileSync(0, 'utf8').trim() as Role\nconsole.log(describeRole(role))",
+    "referenceFix": "type Role = 'admin' | 'member' | 'viewer'\n\nfunction isRole(v: unknown): v is Role {\n  return v === 'admin' || v === 'member' || v === 'viewer'\n}\n\nfunction describeRole(role: Role): string {\n  if (role === 'admin') {\n    return 'ACCESS admin level=full'\n  }\n  if (role === 'member') {\n    return 'ACCESS member level=basic'\n  }\n  return 'ACCESS viewer level=read'\n}\n\nconst raw = require('fs').readFileSync(0, 'utf8').trim()\nif (!isRole(raw)) {\n  console.log('INVALID_ROLE')\n} else {\n  console.log(describeRole(raw))\n}",
+    "cases": [
+      {
+        "stdin": "admin\n",
+        "expectedOutput": "ACCESS admin level=full",
+        "note": "admin 角色"
+      },
+      {
+        "stdin": "member\n",
+        "expectedOutput": "ACCESS member level=basic",
+        "note": "member 角色"
+      },
+      {
+        "stdin": "viewer\n",
+        "expectedOutput": "ACCESS viewer level=read",
+        "note": "viewer 角色"
+      },
+      {
+        "stdin": "amdin\n",
+        "expectedOutput": "INVALID_ROLE",
+        "note": "拼错的角色名"
+      },
+      {
+        "stdin": "ADMIN\n",
+        "expectedOutput": "INVALID_ROLE",
+        "note": "大小写不合法：只接受小写白名单"
+      },
+      {
+        "stdin": "  admin  \n",
+        "expectedOutput": "ACCESS admin level=full",
+        "note": "去除首尾空白后合法"
+      }
+    ],
+    "staticChecks": [
+      {
+        "pattern": "type\\s+Role\\s*=\\s*(?:\\|\\s*)?['\"]admin['\"]\\s*\\|\\s*['\"]member['\"]\\s*\\|\\s*['\"]viewer['\"]",
+        "message": "Role 要定义为字面量联合 type Role = 'admin' | 'member' | 'viewer'"
+      },
+      {
+        "pattern": "\\bisRole\\b\\s*=?\\s*\\(\\s*\\w+\\s*:\\s*unknown\\s*\\)\\s*:\\s*\\w+\\s+is\\s+Role\\b",
+        "message": "定义类型守卫 isRole(v: unknown): v is Role"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "type\\s+Role\\s*=\\s*string\\b",
+        "message": "禁止 type Role = string（任意字符串都能通过类型检查）"
+      },
+      {
+        "pattern": "\\bas\\s+Role\\b",
+        "message": "禁止用 as Role 跳过运行时校验"
+      },
+      {
+        "pattern": "(?::\\s*any\\b|\\bas\\s+any\\b)",
+        "message": "禁止使用 any 类型（: any / as any）"
+      }
+    ],
+    "repro": {
+      "stdin": "amdin\n",
+      "expectedOutput": "INVALID_ROLE",
+      "note": "拼错角色名被当成 full 权限"
+    },
+    "lesson": "根因：`type Role = string` 把“角色”这个领域约束完全抹掉了，任何拼错的字符串都合法；代码再按“不是 viewer/member 就放行 admin”写默认分支，小错误直接变成越权。AI 常这么写是因为默认分支只考虑了正常枚举值，没有把未知值当作非法输入处理。下次要求：角色用字面量联合 `'admin' | 'member' | 'viewer'`，入口用 `isRole(v: unknown): v is Role` 守卫，未知值统一拒绝而不是落到最宽松分支。fastify 也把 HTTP 方法定义成字面量联合 `_HTTPMethods`，而不是 `string`。\n\n真实项目对照：`honojs/hono (MIT)` · `src/helper/handler/define-handler.test.ts` 第 597–609 行（13 行）\n```ts\n      const withRole = defineMiddleware<{ Variables: { role: 'admin' | 'member' } }>(\n        async (c, next) => {\n          c.set('role', 'admin')\n          await next()\n        }\n      )\n      const factory = createFactory<{ Bindings: { KV: string } }>()\n      factory.defineHandler(requireAuth, withRole, (c) => {\n        expectTypeOf(c.get('userId')).toEqualTypeOf<string>()\n        expectTypeOf(c.get('role')).toEqualTypeOf<'admin' | 'member'>()\n        expectTypeOf(c.env.KV).toEqualTypeOf<string>()\n        return {}\n      })\n```\n\n真实项目对照：`fastify/fastify (MIT)` · `types/utils.d.ts` 第 13–20 行（8 行）\n```ts\n/**\n * Standard HTTP method strings\n * for internal use\n */\ntype _HTTPMethods = 'DELETE' | 'GET' | 'HEAD' | 'PATCH' | 'POST' | 'PUT' | 'OPTIONS' | 'QUERY' |\n  'PROPFIND' | 'PROPPATCH' | 'MKCOL' | 'COPY' | 'MOVE' | 'LOCK' | 'UNLOCK' | 'TRACE' | 'SEARCH' | 'REPORT' | 'MKCALENDAR'\n\nexport type HTTPMethods = Autocomplete<_HTTPMethods | Lowercase<_HTTPMethods>>\n```",
+    "explanation": "第 1 行 `type Role = string` 让任意字符串都能当角色；第 10 行是最后一个分支，把所有不是 `viewer`/`member` 的值都当成 `full` 权限，`amdin`、`superadmin` 都能越权；第 13 行 `as Role` 只是把字符串断言成角色，没有运行时校验。修复把 `Role` 改成三个字面量的联合，用 `isRole(v: unknown): v is Role` 在入口校验，非法值输出 `INVALID_ROLE`，`describeRole` 只在三个合法角色上分支。"
+  },
+  "encouragement": "白名单之外一律拒绝。"
+}

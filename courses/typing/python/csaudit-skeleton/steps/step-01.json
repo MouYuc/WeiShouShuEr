@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.0 首行代码:解析课程清单",
+  "concept": "清单解析",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n立项!csaudit 的第一个功能:**解析课程清单**。每行一门课,字段用 `|` 分隔(格式:`lang|id|title|steps`)。\n\n运行样例(来自本仓库课程库的简化数据):\n```\n输入:4 行课程清单\n输出:逐行打印 id= / lang= / steps=\n```\n\n要点:一次 `split('|')` 解包四个字段——python 元组解包的一行式。真实工具里清单来自 `os.walk` 扫描 `courses/` 目录。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "split('|') 一次解包四个字段。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\n\nfor line in lines:\n    lang, course_id, title, steps = line.split('|')\n    print(f\"id={course_id} lang={lang} steps={steps}\")",
+  "stdin": "python|leetcode-array-hash|Array and Hash|6\njava|leetcode-array-hash|Array and Hash|6\ntypescript|dsh-agent-loop-heart|Agent Loop Heart|8\npython|python-list|Lists and Tuples|12\n",
+  "expectedOutput": "id=leetcode-array-hash lang=python steps=6\nid=leetcode-array-hash lang=java steps=6\nid=dsh-agent-loop-heart lang=typescript steps=8\nid=python-list lang=python steps=12",
+  "encouragement": "csaudit 第 0 行代码落地!"
+}

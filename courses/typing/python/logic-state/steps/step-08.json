@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "print 执行到才取值(f-string)",
+  "concept": "取值时机",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 01 变量与状态** — 跟手感课不同:每步都要求**先预测输出 → 再跟敲 → 运行验证**。猜对了,逻辑在线;猜错了,那个瞬间就是你的逻辑断点,答完后盯着「逐行解读」把它补上。\n\n【取值时机】f-string 里的变量,是什么时候「看」它的值?先预测两行输出。",
+  "hint": "print 执行到那一刻,才去取变量的值。",
+  "targetCode": "age = 18\nprint(age)\nage = age + 1\nprint(f'now {age}')",
+  "stdin": "",
+  "expectedOutput": "18\nnow 19",
+  "predict": {
+    "answer": "18\nnow 19",
+    "reveal": "**逐行解读:**\n- `print(age)` — 执行到这一行,**当场**取 age 的当前值\n- `age = age + 1` — 盒子换成 19\n- `f'now {age}'` — 同样执行到才取:此刻 19,填进模板\n- 反过来想:若 print 写在赋值**前面**,打印的就是旧值——**取值跟着执行顺序走,不跟着变量走**\n\n**状态推演:** age=18 → 打印 18 → age=19 → 模板取 19 → now 19"
+  },
+  "encouragement": "取值发生在执行瞬间!"
+}

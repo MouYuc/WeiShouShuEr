@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "电话号码字母组合",
+  "concept": "映射回溯",
+  "difficulty": "advanced",
+  "instruction": "**电话号码字母组合**：数字串映射到九宫格字母,输出全部组合。\n\n输入格式：一行数字串(2-9)。\n输出格式：每行一个组合。\n\n示例输入：\n```\n23\n```\n示例输出：\n```\nad\nae\naf\nbd\nbe\nbf\ncd\nce\ncf\n```\n\n提示：PAD 映射 + 按位回溯——i 走到串尾即收答案。",
+  "hint": "力扣题号：17。校验关键词：`backtrack`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static final Map<Character, String> PAD = Map.of(\n        '2', \"abc\", '3', \"def\", '4', \"ghi\", '5', \"jkl\",\n        '6', \"mno\", '7', \"pqrs\", '8', \"tuv\", '9', \"wxyz\");\n    static List<String> result = new ArrayList<>();\n    static String digits;\n\n    static void backtrack(int i, String path) {\n        if (i == digits.length()) {\n            result.add(path);\n            return;\n        }\n        for (char ch : PAD.get(digits.charAt(i)).toCharArray())\n            backtrack(i + 1, path + ch);\n    }\n\n    public static void main(String[] args) throws IOException {\n        digits = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();\n        if (!digits.isEmpty()) backtrack(0, \"\");\n        for (String s : result) System.out.println(s);\n    }\n}",
+  "stdin": "23\n",
+  "expectedOutput": "ad\nae\naf\nbd\nbe\nbf\ncd\nce\ncf",
+  "encouragement": "九宫格映射回溯!"
+}

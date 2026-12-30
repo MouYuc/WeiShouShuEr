@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "apply_rotary_emb:旋转位置编码",
+  "concept": "RoPE",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/model.py` 第 378–395 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\n把复数视角的 freqs_cis 拆实虚、逐对旋转、再拼回实张量。torch.view_as_complex/view_as_real 的复数戏法——跟敲一遍彻底看懂 RoPE 的张量操作。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "复数乘法就是旋转,这是 RoPE 的本体。",
+  "targetCode": "def apply_rotary_emb(x: torch.Tensor, freqs_cis: torch.Tensor) -> torch.Tensor:\n    \"\"\"\n    Applies rotary positional embeddings to the input tensor.\n\n    Args:\n        x (torch.Tensor): Input tensor with positional embeddings to be applied.\n        freqs_cis (torch.Tensor): Precomputed complex exponential values for positional embeddings.\n\n    Returns:\n        torch.Tensor: Tensor with rotary embeddings applied.\n    \"\"\"\n    dtype = x.dtype\n    x = torch.view_as_complex(x.float().view(*x.shape[:-1], -1, 2))\n    freqs_cis = freqs_cis.view(1, x.size(1), 1, x.size(-1))\n    y = torch.view_as_real(x * freqs_cis).flatten(3)\n    return y.to(dtype)",
+  "encouragement": "真实仓库的手感,拿下!"
+}

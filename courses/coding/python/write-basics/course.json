@@ -1,0 +1,27 @@
+{
+  "id": "write-basics",
+  "title": "从零手写 · 01 输入输出与循环",
+  "description": "从空白文件写出完整 Python 程序：读入字符串与数字，用循环和条件完成反转、计数、判断与简单统计。6 道手写小题，难度递进；提交后逐条运行公开样例与隐藏边界用例判定，全部通过才算过关，并记录一次通过率。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "beginner",
+  "group": "从零手写",
+  "groupIndex": 0,
+  "concepts": [
+    "输入输出",
+    "字符串处理",
+    "循环遍历",
+    "条件判断",
+    "计数",
+    "简单数学"
+  ],
+  "estimatedMinutes": 35,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

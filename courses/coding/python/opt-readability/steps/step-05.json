@@ -1,0 +1,83 @@
+{
+  "type": "optimize",
+  "title": "质检汇总：删除布尔标志",
+  "concept": "直接条件",
+  "difficulty": "basic",
+  "instruction": "**代码调优 · 07 可读性重构 · 删除布尔标志**\n\n**需求：** 读入 n 条质检记录（每行 `id status score`，status 为 PASS 或 FAIL，score 为整数），输出三行：\n1. `OVERALL PASS`：所有记录都满足 `status == \"PASS\"` 且 `score >= 60`；否则输出 `OVERALL FAIL`；\n2. `FIRST_FAIL <id>`：第一条不满足上述条件的记录 id；若全部通过输出 `FIRST_FAIL NONE`；\n3. `LOW_SCORE YES`：至少有一条记录 `score < 60`；否则 `LOW_SCORE NO`。\n（n = 0 时输出 OVERALL PASS / FIRST_FAIL NONE / LOW_SCORE NO。）\n\n**现状：** AI 给出的实现功能正确，但塞了 `all_pass`、`has_bad`、`first_bad`、`low_found`、`row_ok` 一堆布尔标志变量，在循环里来回翻转，再用 `== True` / `== False` 判断；读者必须自己模拟状态机才能知道每个标志最终代表什么。\n\n**你的任务：**\n1. 读懂原版每个输出的判定口径（等价用例会逐字符比对输出）；\n2. 回答下方问题，判断原版可读性被什么拖累了；\n3. 按下面的重构要求改写代码，提交后先跑等价用例，再检查静态规则。\n\n**重构要求：**\n- 定义辅助函数 `is_ok(row)`（`row` 为 `(id, status, score)` 三元组），用一行直接的布尔表达式（`and`）`return` 判定结果，不要声明标志变量；\n- 删除原版中的标志变量 `all_pass`、`has_bad`、`low_found`、`row_ok`，也不要用 `== True` / `== False` 比较布尔值；\n- 用内置 `next(..., None)` 找出第一条失败记录的 id（找不到为 `None`），据此输出 OVERALL 与 FIRST_FAIL；\n- 用内置 `any(...)` 判断是否存在 `score < 60` 的记录并输出 LOW_SCORE；\n- 阈值继续使用顶部常量 `PASS_SCORE`，输出必须与原版完全一致。",
+  "hint": "别让读者追踪开关，让条件自己说话。",
+  "optimize": {
+    "source": "AI 生成 · 正确但满屏标志变量（约 50 行）",
+    "code": "import sys\n\nPASS_SCORE = 60\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    all_pass = True\n    has_bad = False\n    first_bad = \"\"\n    low_found = False\n    for line in lines[1:1 + n]:\n        parts = line.split()\n        rid = parts[0]\n        status = parts[1]\n        score = int(parts[2])\n        row_ok = True\n        if status != \"PASS\":\n            row_ok = False\n        if score < PASS_SCORE:\n            row_ok = False\n        if row_ok == False:\n            all_pass = False\n            has_bad = True\n            if first_bad == \"\":\n                first_bad = rid\n        if score < PASS_SCORE:\n            if low_found == False:\n                low_found = True\n    if all_pass == True:\n        print(\"OVERALL PASS\")\n    else:\n        print(\"OVERALL FAIL\")\n    if has_bad == True:\n        print(\"FIRST_FAIL \" + first_bad)\n    else:\n        print(\"FIRST_FAIL NONE\")\n    if low_found == True:\n        print(\"LOW_SCORE YES\")\n    else:\n        print(\"LOW_SCORE NO\")\n\n\nmain()\n",
+    "referenceFix": "import sys\n\nPASS_SCORE = 60\n\n\ndef is_ok(row):\n    _, status, score = row\n    return status == \"PASS\" and score >= PASS_SCORE\n\n\ndef main():\n    lines = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\n    if not lines:\n        return\n    n = int(lines[0])\n    rows = []\n    for line in lines[1:1 + n]:\n        rid, status, score = line.split()\n        rows.append((rid, status, int(score)))\n    first_fail = next((row[0] for row in rows if not is_ok(row)), None)\n    print(\"OVERALL PASS\" if first_fail is None else \"OVERALL FAIL\")\n    print(\"FIRST_FAIL \" + (first_fail if first_fail is not None else \"NONE\"))\n    print(\"LOW_SCORE \" + (\"YES\" if any(row[2] < PASS_SCORE for row in rows) else \"NO\"))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "cases": [
+      {
+        "stdin": "3\nA1 PASS 80\nA2 PASS 90\nA3 PASS 60\n",
+        "expectedOutput": "OVERALL PASS\nFIRST_FAIL NONE\nLOW_SCORE NO",
+        "note": "全部通过：分数恰好 60 算及格，不触发 LOW_SCORE"
+      },
+      {
+        "stdin": "4\nB1 PASS 75\nB2 FAIL 85\nB3 PASS 55\nB4 PASS 40\n",
+        "expectedOutput": "OVERALL FAIL\nFIRST_FAIL B2\nLOW_SCORE YES",
+        "note": "B2 状态为 FAIL 成为第一条失败；B3/B4 低于 60 触发 LOW_SCORE"
+      },
+      {
+        "stdin": "2\nC1 PASS 59\nC2 PASS 90\n",
+        "expectedOutput": "OVERALL FAIL\nFIRST_FAIL C1\nLOW_SCORE YES",
+        "note": "状态 PASS 但分数 59 仍算失败"
+      },
+      {
+        "stdin": "1\nD1 FAIL 60\n",
+        "expectedOutput": "OVERALL FAIL\nFIRST_FAIL D1\nLOW_SCORE NO",
+        "note": "边界：FAIL 但分数不低于 60 -> 有失败项但 LOW_SCORE NO"
+      },
+      {
+        "stdin": "0\n",
+        "expectedOutput": "OVERALL PASS\nFIRST_FAIL NONE\nLOW_SCORE NO",
+        "note": "边界：0 条记录视为全部通过"
+      }
+    ],
+    "timeGate": false,
+    "speedupFactor": 5,
+    "bottleneck": {
+      "prompt": "原版的可读性主要被什么拖累了？",
+      "options": [
+        "用一堆布尔标志变量加 == True/False 绕圈子",
+        "输入数据量太大",
+        "没有用列表推导式",
+        "函数参数太多"
+      ],
+      "answer": "用一堆布尔标志变量加 == True/False 绕圈子"
+    },
+    "complexity": {
+      "timeBefore": "O(n)",
+      "timeAfter": "O(n)"
+    },
+    "lesson": "标志变量把「问题的答案」变成了一台需要读者在脑中运行的状态机：标志在哪翻转、有没有被重置、和哪个条件有关，都要靠推理。直接条件把答案写成表达式：`first_fail = next((...), None)` 一眼看出「第一条失败是谁」，`any(...)` 一眼看出「有没有低分」。AI 常写标志变量，因为命令式循环 + 开关是它从基础教学里学到的「保险写法」，但 Python 的内置函数能更直接地表达「找第一条」和「是否存在」。代价：需要熟悉 `next` 的默认值和生成器表达式，但读懂一次就终身受用。",
+    "explanation": "1. `is_ok(row)` 用一行 `return status == \"PASS\" and score >= PASS_SCORE` 定义什么算通过；布尔表达式本身就是结果，不需要临时变量。\n2. `rows` 先收集成 `(id, status, score)` 三元组列表，后续判断都基于同一份干净数据。\n3. `next((row[0] for row in rows if not is_ok(row)), None)` 找到第一条不通过的 id；若没有，`next` 返回默认值 `None`，同时也就是「全部通过」的信号——一个值替代了 `all_pass` 和 `has_bad` 两个标志。\n4. `any(row[2] < PASS_SCORE for row in rows)` 直接回答「是否存在低于及格线的记录」。\n5. 输出用条件表达式选择文案，不再出现 `if flag == True` 这种绕圈写法。",
+    "staticChecks": [
+      {
+        "pattern": "^def is_ok\\([^\\n]*\\):\\n(?:    [^\\n]*\\n){0,3}    return [^\\n]*and [^\\n]*",
+        "message": "需要函数 is_ok(row)：用一行 return 的布尔表达式（含 and）直接返回是否通过"
+      },
+      {
+        "pattern": "\\bnext\\(",
+        "message": "用内置 next(..., None) 找出第一条失败记录的 id，而不是用标志变量记录"
+      },
+      {
+        "pattern": "\\bany\\(",
+        "message": "用内置 any(...) 直接判断是否存在 score < PASS_SCORE 的记录"
+      }
+    ],
+    "forbiddenChecks": [
+      {
+        "pattern": "\\b(?:all_pass|has_bad|low_found|row_ok)\\b",
+        "message": "仍保留原版的布尔标志变量（all_pass / has_bad / low_found / row_ok）：删除它们，直接由条件得出结果"
+      },
+      {
+        "pattern": "==\\s*(?:True|False)\\b",
+        "message": "不要用 == True / == False 比较布尔值，直接写条件本身"
+      }
+    ]
+  },
+  "encouragement": "删掉开关，代码开始说人话。"
+}

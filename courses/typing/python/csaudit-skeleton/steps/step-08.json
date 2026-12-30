@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.7 版本横幅:骨架收官",
+  "concept": "版本横幅",
+  "difficulty": "basic",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\ncsaudit **v0.1 收官**:读入整份清单,输出汇总横幅——课程数、语言数、步骤总数。\n\n要点:`sum(int(r[3]) for r in rows)` 的生成器表达式;集合推导式 `{r[0] for r in rows}` 去重语言。这就是你以后每次跑审计时看到的横幅。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "生成器表达式求和,集合推导去重。",
+  "targetCode": "import sys\n\nrows = [line.split('|') for line in sys.stdin.read().splitlines() if line.strip()]\nlanguages = {r[0] for r in rows}\ntotal_steps = sum(int(r[3]) for r in rows)\n\nprint(f\"csaudit v0.1 -- scanned {len(rows)} courses in {len(languages)} languages, {total_steps} steps total\")",
+  "stdin": "python|leetcode-array-hash|Array and Hash|6\njava|leetcode-array-hash|Array and Hash|6\ntypescript|dsh-agent-loop-heart|Agent Loop Heart|8\npython|python-list|Lists and Tuples|12\n",
+  "expectedOutput": "csaudit v0.1 -- scanned 4 courses in 3 languages, 32 steps total",
+  "encouragement": "v0.1 收官,下一阶段:校验器!"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.3 测试驱动 2:校验器测试",
+  "concept": "测试驱动",
+  "difficulty": "advanced",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n给校验器也补测试:用例期望值只有两种——**missing**(应报缺字段)与 **ok**(应通过)。\n\n要点:`len(errors) > 0` 与期望布尔对拍;assert 的消息带原始输入,失败时一眼定位用例。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "期望布尔与实际对拍,消息带原始输入。",
+  "targetCode": "import sys\nimport json\n\nREQUIRED = {'id', 'language', 'steps'}\n\n\ndef validate(course):\n    errors = []\n    missing = REQUIRED - set(course)\n    if missing:\n        errors.append(f\"missing {sorted(missing)}\")\n    return errors\n\n\ncases = [line.split('||') for line in sys.stdin.read().splitlines() if '||' in line]\npassed = 0\n\nfor raw, expect_missing in cases:\n    errors = validate(json.loads(raw))\n    got_missing = len(errors) > 0\n    want_missing = expect_missing.strip() == 'missing'\n    assert got_missing == want_missing, f\"case failed: {raw}\"\n    passed += 1\n\nprint(f\"{passed}/{len(cases)} tests passed\")",
+  "stdin": "{\"id\":\"a\",\"language\":\"p\",\"steps\":1}||ok\n{\"id\":\"b\",\"steps\":1}||missing\n",
+  "expectedOutput": "2/2 tests passed",
+  "encouragement": "校验器也有测试兜底!"
+}

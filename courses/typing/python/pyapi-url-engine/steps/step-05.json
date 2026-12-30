@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "分页偏移:page/size 到 offset",
+  "concept": "分页计算",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n列表接口的分页参数换算:`page/size` 到数据库世界的 `offset/limit`。\n\n要点:`offset = (page - 1) * size`,页码从 1 起;`has_more = page * size < total`——分页的两条核心公式。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "offset = (page-1)*size,一条公式走天下。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\npage, size, total = (int(x) for x in lines[0].split(','))\n\noffset = (page - 1) * size\nhas_more = page * size < total\nprint(f\"offset={offset} limit={size}\")\nprint(f\"has_more: {'true' if has_more else 'false'}\")",
+  "stdin": "3,20,95\n",
+  "expectedOutput": "offset=40 limit=20\nhas_more: true",
+  "encouragement": "分页公式刻进脑子!"
+}

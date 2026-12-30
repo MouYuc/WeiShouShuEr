@@ -1,0 +1,39 @@
+{
+  "id": "build-vocab-trainer",
+  "title": "从零盖项目 · 01 单词背诵机",
+  "description": "连载:12 步把一个真实可用的单词背诵 CLI 从空文件盖到成品——词库、抽卡、判分、计分、正确率、错题本、词库外置、打乱、函数化、错题重练、练到全对、判分多解法。每步是一个可运行的版本增量,跟敲+运行演示(随机步骤固定种子,结果可复现)。",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "beginner",
+  "group": "从零盖项目",
+  "groupIndex": 0,
+  "concepts": [
+    "项目增量",
+    "随机抽卡",
+    "分支判分",
+    "计数统计",
+    "f-string",
+    "列表收集",
+    "数据解析",
+    "原地打乱",
+    "函数化",
+    "字典查找",
+    "while 收敛",
+    "多解法"
+  ],
+  "estimatedMinutes": 50,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json",
+    "steps/step-11.json",
+    "steps/step-12.json"
+  ]
+}

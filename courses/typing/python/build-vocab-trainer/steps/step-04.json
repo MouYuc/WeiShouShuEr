@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.4 连考三题,记分",
+  "concept": "循环与计数",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 一张卡能判了。**本步增量:** 连抽 3 张、每张都判,统计对几题。先预测 score。\n```\n输入:\nnight / apple / cloud (共 3 行)\n输出:\n三题判分 + score: 2 / 3\n```\n\n**逐行解读:**\n- `score = 0` — 计数器**先于循环建立**(逻辑重建 01 的覆盖规则:它会被 += 一次次改写)\n- `for i in range(3):` — 连抽三次;循环体里每次 choice 都不同(种子固定,顺序 night→river→cloud)\n- `score += 1` — 只在对的分支里加:计数器跟着**分支**走\n- `print('score:', score, '/ 3')` — 循环外收账:循环内攒状态,循环外汇报\n\n**逻辑点:** 状态推演实战——`score` 在三次循环里的变化:0 → 1 → 1 → 2。你在跟敲前把它推出来了吗?",
+  "hint": "计数器在循环外建,循环内 +=,循环外打印。",
+  "targetCode": "import random\nrandom.seed(7)\n\nvocab = [\n    ('apple', 'a round fruit'),\n    ('river', 'flowing water'),\n    ('night', 'time of darkness'),\n    ('cloud', 'floats in the sky'),\n    ('train', 'runs on rails'),\n]\nscore = 0\nfor i in range(3):\n    card = random.choice(vocab)\n    print('Q:', card[1])\n    ans = input()\n    if ans == card[0]:\n        score += 1\n        print('correct!')\n    else:\n        print('wrong, it is', card[0])\nprint('score:', score, '/ 3')",
+  "stdin": "night\napple\ncloud\n",
+  "expectedOutput": "Q: time of darkness\ncorrect!\nQ: flowing water\nwrong, it is river\nQ: floats in the sky\ncorrect!\nscore: 2 / 3",
+  "encouragement": "计分系统上线!"
+}

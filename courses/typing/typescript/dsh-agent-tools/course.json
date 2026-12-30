@@ -1,0 +1,25 @@
+{
+  "id": "dsh-agent-tools",
+  "title": "DeepSeek Harness·工具批处理",
+  "description": "Agent 执行工具的批处理调度:并发上限、计划调用、settlement 与 pipelines 策略",
+  "language": "typescript",
+  "category": "devtools",
+  "difficulty": "advanced",
+  "group": "真实项目切片",
+  "groupIndex": 2,
+  "concepts": [
+    "工具批处理",
+    "并发上限",
+    "调度策略",
+    "settlement"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

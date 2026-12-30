@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "二选一:if / else",
+  "concept": "互斥分支",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 02 分支与边界** — 先预测输出 → 再跟敲 → 运行验证。重点:条件从上往下判断、命中即停;边界值决定走哪条路。\n\n【二选一】score 为 72 时,程序走 if 还是 else?会打印什么?",
+  "hint": "先判断 if 的条件:成立走 if,否则才走 else;另一支整块跳过。",
+  "targetCode": "score = 72\nif score >= 60:\n    print('pass')\nelse:\n    print('fail')",
+  "stdin": "",
+  "expectedOutput": "pass",
+  "predict": {
+    "answer": "pass",
+    "reveal": "**逐行解读:**\n- `score >= 60` → 72 >= 60 为真,进入 if 分支\n- `print('pass')` 执行;else 整块被跳过\n- 两个分支只会走一个\n\n**状态推演:** score=72 → 条件真 → 打印 pass"
+  },
+  "encouragement": "二选一,永远只走一条路!"
+}

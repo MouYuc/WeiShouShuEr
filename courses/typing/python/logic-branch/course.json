@@ -1,0 +1,31 @@
+{
+  "id": "logic-branch",
+  "title": "逻辑重建 · 02 分支与边界",
+  "description": "先预测输出、再跟敲、运行验证。掌握 if / elif / else 的互斥与顺序、独立 if、边界值(> 与 >=)、and/or 短路、真假值、嵌套与 else 归属。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "beginner",
+  "group": "逻辑重建",
+  "groupIndex": 1,
+  "concepts": [
+    "if/elif/else",
+    "分支顺序",
+    "边界值",
+    "短路求值",
+    "真假值",
+    "嵌套条件"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json",
+    "steps/step-09.json",
+    "steps/step-10.json"
+  ]
+}

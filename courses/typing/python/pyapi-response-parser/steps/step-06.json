@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "响应管道:一次跑通",
+  "concept": "响应管道",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:状态分流 → 提取 → 分页 → 汇总,**一个管道跑通所有合法响应**。\n\n要点:单循环多产出(与日志解析器同款);最终汇总行给调用方一个总览——解析器的完整形态。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "单循环多产出,解析器完整形态。",
+  "targetCode": "import sys\nimport json\n\nlines = sys.stdin.read().splitlines()\nok_count = 0\nerr_count = 0\nitems_seen = 0\n\nfor row in lines:\n    rec = json.loads(row)\n    if rec.get('code') == 0:\n        ok_count += 1\n        items_seen += len(rec['data']['items'])\n    else:\n        err_count += 1\n        print(f\"error {rec['code']}: {rec.get('message', 'unknown')}\")\n\nprint(f\"responses: {len(lines)}, ok: {ok_count}, errors: {err_count}, items: {items_seen}\")",
+  "stdin": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}], \"total\": 2, \"page\": 1, \"pages\": 1}}\n{\"code\": 401, \"message\": \"token expired\"}\n{\"code\": 0, \"data\": {\"items\": [], \"total\": 0, \"page\": 1, \"pages\": 1}}\n{\"code\": 0, \"data\": {\"items\": [{\"id\": 3, \"name\": \"gamma\"}], \"total\": 9, \"page\": 1, \"pages\": 9}}\n",
+  "expectedOutput": "error 401: token expired\nresponses: 4, ok: 3, errors: 1, items: 3",
+  "encouragement": "解析器 v1.0 收官!"
+}

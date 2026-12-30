@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "del 删除:列表重排",
+  "concept": "删除重排",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`del N` 删除任务:pop 之后**后面的自动前移**——编号重排是删除操作的天然副作用。\n\n要点:`list.pop(idx)` 删除并返回;下标重算后 `[ ]`/`[x]` 标记依然对——**用集合存完成态,删除后不乱**(对比用列表存完成态的常见 bug)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "pop 删除 + 完成态用集合存,重排不乱。",
+  "targetCode": "import sys\n\ntodos = []\ndone = set()\nfor line in sys.stdin.read().splitlines():\n    cmd, _, arg = line.partition(' ')\n    if cmd == 'add':\n        todos.append(arg)\n        print(f\"added: {arg}\")\n    elif cmd == 'done':\n        idx = int(arg) - 1\n        if 0 <= idx < len(todos):\n            done.add(idx)\n            print(f\"done: {todos[idx]}\")\n    elif cmd == 'del':\n        idx = int(arg) - 1\n        if 0 <= idx < len(todos):\n            removed = todos.pop(idx)\n            done = {i - 1 if i > idx else i for i in done}\n            print(f\"removed: {removed}\")\n    elif cmd == 'list':\n        for i, t in enumerate(todos, 1):\n            mark = 'x' if i - 1 in done else ' '\n            print(f\"{i}. [{mark}] {t}\")",
+  "stdin": "add milk\nadd eggs\nadd bread\ndone 2\ndel 1\nlist\n",
+  "expectedOutput": "added: milk\nadded: eggs\nadded: bread\ndone: eggs\nremoved: milk\n1. [x] eggs\n2. [ ] bread",
+  "encouragement": "删除重排不乱号!"
+}

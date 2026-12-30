@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v2.2 难度分布:白名单顺序",
+  "concept": "固定顺序",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\nCounter 的 most_common 按次数排,但**难度分布要按档位排**(basic → hell)——业务顺序优先于数量顺序。\n\n要点:遍历白名单 `ORDER`,只在 Counter 里查数;未知档位单独聚合成 UNKNOWN 行——报表宽容但诚实。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "业务顺序 > 数量顺序:遍历白名单取数。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nORDER = ['basic', 'intermediate', 'advanced', 'hell']\ndiffs = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\ncounts = Counter(diffs)\n\nfor name in ORDER:\n    if name in counts:\n        print(f\"{name}: {counts[name]}\")\nunknown = [d for d in diffs if d not in ORDER]\nif unknown:\n    print(f\"UNKNOWN: {sorted(set(unknown))}\")",
+  "stdin": "basic\nintermediate\nbasic\nadvanced\n",
+  "expectedOutput": "basic: 2\nintermediate: 1\nadvanced: 1",
+  "encouragement": "顺序权在报表不在数据!"
+}

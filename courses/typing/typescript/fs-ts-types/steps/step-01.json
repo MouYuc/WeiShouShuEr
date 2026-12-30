@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "安全解析：判别联合结果类型",
+  "concept": "判别联合",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · colinhacks/zod (MIT) · 以类型推断为核心的 schema 校验库**\n源文件：`packages/zod/src/v4/classic/parse.ts` 第 1–6 行（6 行）\n\n`safeParse` 不抛异常，而是把结果包装成一个以 `success` 字段为判别标签的联合类型：成功分支携带 `data: T`，失败分支携带 `issues` 与 `error`，并用 `?: never` 禁止另一分支的专属字段出现。调用方只要写 `if (result.success)`，TypeScript 就能自动把 result 收窄到对应分支；文件开头先导入 core 命名空间与错误类，为这三个类型别名提供 `$ZodIssue`、`ZodError` 等引用。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "盯住 success 判别字段，以及 never 如何排除多余分支。",
+  "targetCode": "import * as core from \"../core/index.js\";\nimport { type ZodError, ZodRealError } from \"./errors.js\";\n\nexport type ZodSafeParseResult<T> = ZodSafeParseSuccess<T> | ZodSafeParseError<T>;\nexport type ZodSafeParseSuccess<T> = { success: true; data: T; error?: never; issues?: never };\nexport type ZodSafeParseError<T> = { success: false; data?: never; issues: core.$ZodIssue[]; error: ZodError<T> };",
+  "encouragement": "判别联合是类型收窄的入口，拿下它。"
+}

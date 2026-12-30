@@ -1,0 +1,28 @@
+{
+  "id": "csaudit-skeleton",
+  "title": "csaudit ① 骨架与扫描",
+  "description": "连载项目第 1 阶段:从零搭起课程审计 CLI 的骨架——清单解析、JSON 加载、错误处理、分组排序与版本横幅",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "真实项目连载",
+  "groupIndex": 0,
+  "concepts": [
+    "清单解析",
+    "JSON 加载",
+    "错误处理",
+    "groupby",
+    "集合运算"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json"
+  ]
+}

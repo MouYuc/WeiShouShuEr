@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "持久化收件箱:模块契约",
+  "concept": "模块契约",
+  "difficulty": "basic",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/core/agent-loop/src/inbox.ts` 第 1–13 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\ninbox 的定位一句话说清:**driver 持有的持久化收件箱投影 + 命令门面**。import 全部是 type-only——零运行时开销,这是 monorepo 边界的纪律。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "type-only import 是包边界的标准姿势。",
+  "targetCode": "/**\n * Driver-owned durable agent inbox projection and command facade.\n *\n * @module @deepseek-ai/dsh-agent-loop/inbox\n */\n\nimport type { MessageId } from '@deepseek-ai/dsh-llm'\nimport type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'\nimport type { Session, SessionEvent, SessionEventMap, UserMessage } from '@deepseek-ai/dsh-session'\nimport type {\n  AgentEventDispatch,\n  Inbox as InboxContract,\n  InboxState,",
+  "encouragement": "真实仓库的手感,拿下!"
+}

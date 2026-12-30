@@ -1,0 +1,25 @@
+{
+  "id": "leetcode-array-hash",
+  "title": "力扣·数组与哈希",
+  "description": "用哈希表和双指针拿下力扣数组高频题",
+  "language": "java",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 0,
+  "concepts": [
+    "哈希表",
+    "双指针",
+    "原地修改",
+    "数组轮转"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

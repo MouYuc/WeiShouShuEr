@@ -1,0 +1,53 @@
+{
+  "type": "review",
+  "title": "一眼像对的切片边界",
+  "concept": "切片边界 · 少算第一个",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入一列整数（空格分隔），输出它们的总和。\n\n下面是 AI 给出的代码。先读懂它，再回答审查四问：\n① 结论：可直接合并 / 需修改 / 必须重写\n② 缺陷行：点选有问题的代码行（没有缺陷就留空）\n③ 缺陷类型：选标签（没有缺陷就留空）\n④ 修复：直接在原代码上改成正确版本，提交审查后会用隐藏用例验证",
+  "hint": "循环的起点是 `nums[1:]`——从第几个元素开始？第一个数加进去了吗？",
+  "review": {
+    "source": "AI 助手生成 · 7 行",
+    "code": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\ntotal = 0\nfor n in nums[1:]:\n    total += n\nprint(total)",
+    "verdict": "revise",
+    "defectLines": [
+      5
+    ],
+    "defectTypes": [
+      "逻辑错误"
+    ],
+    "typeOptions": [
+      "逻辑错误",
+      "边界条件",
+      "性能问题",
+      "类型陷阱",
+      "安全漏洞"
+    ],
+    "fixStarter": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\ntotal = 0\nfor n in nums[1:]:\n    total += n\nprint(total)",
+    "referenceFix": "import sys\n\nnums = list(map(int, sys.stdin.read().split()))\ntotal = 0\nfor n in nums:\n    total += n\nprint(total)",
+    "cases": [
+      {
+        "stdin": "1 2 3\n",
+        "expectedOutput": "6",
+        "note": "三个数求和"
+      },
+      {
+        "stdin": "5\n",
+        "expectedOutput": "5",
+        "note": "只有一个数"
+      },
+      {
+        "stdin": "\n",
+        "expectedOutput": "0",
+        "note": "空输入"
+      }
+    ],
+    "repro": {
+      "stdin": "1 2 3\n",
+      "expectedOutput": "6",
+      "note": "三个数求和"
+    },
+    "lesson": "AI 代码最常见的隐蔽问题：切片边界。`nums[1:]` 跳过第一个元素——一眼扫过去很像对的，逐个边界才是审查。",
+    "explanation": "`nums[1:]` 从第二个元素开始，`total` 初始为 0，于是第一个数永远加不进去。改成 `for n in nums:`。"
+  },
+  "encouragement": "审查到位!"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "工具实现:参数与前置校验",
+  "concept": "参数校验",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 58–90 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\ntodo_write 主体开段:把模型给的 todos 逐项过 schema,坏参数抛 ToolArgsError——错误信息直接成为模型可见的反馈。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "校验错误是给模型看的错误消息。",
+  "targetCode": "   * description then instructs the model to mark every actively worked task. False restores the\n   * single-active discipline: the description asks for exactly one, and a call marking more is\n   * rejected.\n   */\n  allowParallelInProgress: boolean\n  /** Optional stale-list update reminder policy; disabled by default until opted in. */\n  reminder?: ReminderConfig\n}\n\n/** Schemastery configuration for the todo tool consumer. */\nexport const Config: z<Config> = z.object({\n  allowParallelInProgress: z.boolean().required(),\n  reminder: z.object({\n    enabled: z.boolean().default(false),\n    intervalSteps: z.number()\n      .step(1)\n      .min(1)\n      .max(Number.MAX_SAFE_INTEGER)\n      .default(DEFAULT_REMINDER_INTERVAL_STEPS),\n    maxReminderChars: z.number()\n      .step(1)\n      .min(MIN_REMINDER_CHARS)\n      .max(Number.MAX_SAFE_INTEGER)\n      .default(DEFAULT_MAX_REMINDER_CHARS),\n  }).default({}),\n})\n\nconst DESCRIPTION_HEAD =\n  'Record and update a task list to plan multi-step work and show progress; skip it for trivial '\n  + 'single-step tasks. Add one todo per concrete step before you start. '\n\nconst DESCRIPTION_PARALLEL =\n  'While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. '",
+  "encouragement": "真实仓库的手感,拿下!"
+}

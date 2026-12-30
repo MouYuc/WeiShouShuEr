@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "AsyncExitStack 中间件",
+  "concept": "ASGI 中间件 · 退出栈",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · fastapi/fastapi (MIT)**\n源文件：`fastapi/middleware/asyncexitstack.py` 第 1–18 行（18 行）\n\nFastAPI 用这个自定义 ASGI 中间件把 `AsyncExitStack` 放进 `scope[\"fastapi_middleware_astack\"]`：请求处理期间，文件等需要收尾的资源注册到栈里，`async with` 退出（无论正常返回还是抛异常）时统一关闭（依赖则由 FastAPI 自己的 `AsyncExitStack` 关闭）。\n它是 ASGI 中间件的最小范式：`__call__` 只负责 `await self.app(scope, receive, send)`，清理工作交给上下文管理器 `AsyncExitStack`。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "`async with` 包住下游调用，退出时自动关闭栈内资源。",
+  "targetCode": "from contextlib import AsyncExitStack\n\nfrom starlette.types import ASGIApp, Receive, Scope, Send\n\n\n# Used mainly to close files after the request is done, dependencies are closed\n# in their own AsyncExitStack\nclass AsyncExitStackMiddleware:\n    def __init__(\n        self, app: ASGIApp, context_name: str = \"fastapi_middleware_astack\"\n    ) -> None:\n        self.app = app\n        self.context_name = context_name\n\n    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:\n        async with AsyncExitStack() as stack:\n            scope[self.context_name] = stack\n            await self.app(scope, receive, send)",
+  "encouragement": "退出栈：进入时登记，离开时统一收尾。"
+}

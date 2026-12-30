@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "综合：部门薪资分组报表",
+  "concept": "interface + Record 分组 + 多关键字排序 + 报表输出",
+  "difficulty": "intermediate",
+  "instruction": "**需求：** 读入一批员工的姓名、部门和薪资，用 `interface` 描述员工，按部门分组生成文本报表：先输出部门人数与薪资总和，再列出部门内按薪资降序（薪资相同按姓名升序）排列的名单和名次。\n\n**输入格式：** 第一行是整数 n（0 ≤ n ≤ 100）；接下来 n 行，每行是一条员工记录 `name dept salary`：name 与 dept 由小写英文字母组成（长度 1~10），salary 是 0~1000000 的整数，字段之间用一个或多个空格分隔，行首、行尾可能有多余空格。\n\n**输出格式：** 按部门名称字典序升序输出每个部门的报表块，相邻两个块之间用一个空行分隔，最后一个块后不要多出空行。每块第一行是 `[<dept>] count=<人数> total=<薪资总和>`；其后每人一行 `#<名次> <name> <salary>`，名次从 1 开始按排好后的位置连续编号（不做并列跳号）。若 n = 0，只输出一行 `NO DATA`。\n\n**示例输入：**\n```\n6\nalice eng 3000\nbob eng 2500\ncarol sales 4000\ndave eng 3000\nerin sales 2000\nfrank ops 3500\n```\n\n**示例输出：**\n```\n[eng] count=3 total=8500\n#1 alice 3000\n#2 dave 3000\n#3 bob 2500\n\n[ops] count=1 total=3500\n#1 frank 3500\n\n[sales] count=2 total=6000\n#1 carol 4000\n#2 erin 2000\n```\n\n**注意：** 部门排序与姓名排序都按 ASCII 字典序（a 在前、z 在后）；同一部门内先按薪资从高到低，薪资相同再按姓名升序；即使薪资相同，名次也按姓名排好后的位置连续编号为 1、2、3…，不出现并列名次；`count` 是该部门人数，`total` 是该部门薪资之和；输出中的方括号、`=`、`#`、空格和空行都必须与示例一致。\n\n本题按 TypeScript 判题：文件为 `main.ts`，采用 CommonJS 脚本风格（不要写 `import`/`export`）；`require`、`console`、`process` 以及 `fs` 模块由执行器全局提供，可以用 `const fs = require(\"fs\");` 与 `const input: string = fs.readFileSync(0, \"utf8\");` 读取标准输入；提交后先执行 `tsc --noEmit --strict` 严格类型检查，通过后再用 `node main.ts` 运行。请为所有函数参数与返回值显式标注类型，不要用 `any`、`@ts-ignore` 或类型断言绕过检查；输出只使用 ASCII 字符，不要输出多余提示语。",
+  "hint": "用 Record 按部门分组存数组，再排序、求和、拼出报表块。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\ninterface Employee { name: string; dept: string; salary: number; }\n\nfunction parseEmployee(line: string): Employee {\n  const p: string[] = line.split(/\\s+/);\n  return { name: p[0], dept: p[1], salary: Number(p[2]) };\n}\n\nfunction formatDept(dept: string, list: Employee[]): string {\n  const s: Employee[] = list.slice().sort((a: Employee, b: Employee): number => b.salary - a.salary || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));\n  const total: number = s.reduce((t: number, e: Employee): number => t + e.salary, 0);\n  const body: string[] = s.map((e: Employee, i: number): string => `#${i + 1} ${e.name} ${e.salary}`);\n  return [`[${dept}] count=${s.length} total=${total}`, ...body].join(\"\\n\");\n}\n\nconst lines: string[] = String(fs.readFileSync(0, \"utf8\")).split(/\\r?\\n/).map((l: string): string => l.trim()).filter((l: string): boolean => l.length > 0);\nconst n: number = Number(lines[0]);\nconst groups: Record<string, Employee[]> = {};\nfor (let i = 1; i <= n; i++) {\n  const emp: Employee = parseEmployee(lines[i]);\n  (groups[emp.dept] ??= []).push(emp);\n}\nconst blocks: string[] = Object.keys(groups).sort().map((d: string): string => formatDept(d, groups[d]));\nconsole.log(n === 0 ? \"NO DATA\" : blocks.join(\"\\n\\n\"));\n",
+  "stdin": "6\nalice eng 3000\nbob eng 2500\ncarol sales 4000\ndave eng 3000\nerin sales 2000\nfrank ops 3500\n",
+  "expectedOutput": "[eng] count=3 total=8500\n#1 alice 3000\n#2 dave 3000\n#3 bob 2500\n\n[ops] count=1 total=3500\n#1 frank 3500\n\n[sales] count=2 total=6000\n#1 carol 4000\n#2 erin 2000",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "NO DATA",
+      "note": "空报表"
+    },
+    {
+      "stdin": "1\nzoe dev 0\n",
+      "expectedOutput": "[dev] count=1 total=0\n#1 zoe 0",
+      "note": "单条零薪"
+    },
+    {
+      "stdin": "4\n  mike hr 5000\nanna   hr 5000\nzoe hr 5000  \nbob hr 1000\n",
+      "expectedOutput": "[hr] count=4 total=16000\n#1 anna 5000\n#2 mike 5000\n#3 zoe 5000\n#4 bob 1000",
+      "note": "并列按姓名"
+    },
+    {
+      "stdin": "4\nx zeta 100\ny alpha 200\nz alpha 100\nw beta 300\n",
+      "expectedOutput": "[alpha] count=2 total=300\n#1 y 200\n#2 z 100\n\n[beta] count=1 total=300\n#1 w 300\n\n[zeta] count=1 total=100\n#1 x 100",
+      "note": "部门排序"
+    },
+    {
+      "stdin": "3\np ai 900000\nq ai 999999\nr ai 500000\n",
+      "expectedOutput": "[ai] count=3 total=2399999\n#1 q 999999\n#2 p 900000\n#3 r 500000",
+      "note": "大数求和"
+    },
+    {
+      "stdin": "5\nann qa 70\nben ux 90\ncid qa 70\ndee ux 90\neve qa 60\n",
+      "expectedOutput": "[qa] count=3 total=200\n#1 ann 70\n#2 cid 70\n#3 eve 60\n\n[ux] count=2 total=180\n#1 ben 90\n#2 dee 90",
+      "note": "多组并列"
+    }
+  ],
+  "explanation": "**思路**：用 `interface Employee { name: string; dept: string; salary: number; }` 描述记录，`parseEmployee` 解析一行；用 `Record<string, Employee[]>` 按部门分组，`(groups[dept] ??= []).push(emp)` 在键不存在时先创建空数组。`formatDept` 先 `slice()` 复制再 `sort`：先比 `b.salary - a.salary`（降序），相等时用 `(a.name < b.name ? -1 : a.name > b.name ? 1 : 0)` 显式按姓名升序（不依赖运行环境 locale）；`reduce` 求薪资总和，`map` 生成 `#名次 姓名 薪资` 明细行，标题行与明细行一起用换行符拼成一块。主流程按 `Object.keys(groups).sort()` 的顺序调用 `formatDept`，再用 `\"\\n\\n\"` 连接各块，块之间正好是一个空行。\n\n**边界**：n = 0 时没有任何分组，直接输出 `NO DATA`；只有一名员工且薪资为 0 时输出 `total=0`；同部门三人并列 5000 时按姓名升序编号 1、2、3，不跳号；部门在输入中乱序出现时最终仍按名称字典序输出；薪资总和最大到 10^8 量级，`number` 完全够用；块之间只有一个空行，最后一块之后不再追加空行。",
+  "encouragement": "分组、排序、报表一气呵成，TS 第一章通关！"
+}

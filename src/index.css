@@ -1,0 +1,858 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Caveat 手写体（OFL 许可，见 src/assets/fonts/OFL.txt） */
+@font-face {
+  font-family: 'Caveat';
+  src: url('@/assets/fonts/Caveat.ttf') format('truetype-variations');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* devicon 字体子集（MIT 许可）：仅打包 woff 与项目用到的 7 个字形 */
+@font-face {
+  font-family: 'devicon';
+  src: url('@/assets/fonts/devicon-subset.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.devicon {
+  font-family: 'devicon' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  display: inline-block;
+  -webkit-font-smoothing: antialiased;
+}
+
+.devicon-javascript-plain:before { content: '\ea81'; }
+.devicon-typescript-original:before { content: '\ec63'; }
+.devicon-python-plain:before { content: '\eb9c'; }
+.devicon-java-plain:before { content: '\ea7f'; }
+.devicon-cplusplus-plain:before { content: '\e999'; }
+.devicon-vim-plain:before { content: '\ec83'; }
+.devicon-react-plain:before { content: '\uebbc'; }
+
+.devicon-javascript-plain.colored { color: #b59b1f; }
+.devicon-typescript-original.colored { color: #2f6fae; }
+.devicon-python-plain.colored { color: #3b78a8; }
+.devicon-java-plain.colored { color: #b8612a; }
+.devicon-cplusplus-plain.colored { color: #3f6ea8; }
+.devicon-vim-plain.colored { color: #2f8a4a; }
+.devicon-react-plain.colored { color: #1f8fa3; }
+
+/* ============================================================
+   设计令牌 —— 沿用 XiangHua「浅色纸面 · 墨色极简」定稿
+   （design/D-focus.html → frontend/src/styles/tokens.css）
+   浅色为默认纸面；html[data-theme="dark"] 切到暗色纸面。
+   ============================================================ */
+@layer base {
+  :root {
+    --c-bg: 250 249 246;          /* 纸面 #FAF9F6 */
+    --c-surface: 255 255 255;     /* 白卡 #FFFFFF */
+    --c-surface2: 242 240 234;    /* 淡墨底 #F2F0EA */
+    --c-surface3: 239 237 230;    /* #EFEDE6 */
+    --c-border: 228 226 219;      /* 细线 #E4E2DB */
+    --c-border2: 201 198 190;     /* 强线 #C9C6BE */
+    --c-text: 25 24 23;           /* 墨色 #191817 */
+    --c-text2: 87 84 78;          /* 次级文字 #57544E */
+    --c-text3: 139 135 127;       /* 辅助文字 #8B877F */
+    --c-disabled: 176 171 161;
+    --c-ink-hover: 0 0 0;
+    --c-on-primary: 250 249 246;
+
+    --c-ok: 21 128 61;
+    --c-ok-bg: 240 253 244;
+    --c-ok-bd: 220 252 231;
+    --c-warn: 150 105 27;
+    --c-warn-bg: 248 240 222;
+    --c-warn-bd: 217 192 140;
+    --c-err: 154 59 54;
+    --c-err-bg: 248 236 234;
+    --c-err-bd: 205 169 165;
+
+    --c-border-line: #E4E2DB;
+    --c-bg-solid: #FAF9F6;
+    --shadow-pop: 0 8px 24px -14px rgba(25, 24, 23, 0.18), 0 0 0 1px var(--c-border-line);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+
+    /* 纸面代码着色：低饱和、可读 */
+    --syn-str: #8a5a14;
+    --syn-kw: #8a3656;
+    --syn-num: #1c6b74;
+    --syn-com: #9b968c;
+    --syn-type: #2d5b86;
+    --syn-plain: #191817;
+
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    --c-bg: 9 9 11;
+    --c-surface: 16 16 18;
+    --c-surface2: 28 28 31;
+    --c-surface3: 36 36 40;
+    --c-border: 38 38 42;
+    --c-border2: 63 63 70;
+    --c-text: 250 250 250;
+    --c-text2: 161 161 170;
+    --c-text3: 156 156 166;
+    --c-disabled: 100 100 110;
+    --c-ink-hover: 212 212 216;
+    --c-on-primary: 24 24 27;
+
+    --c-ok: 74 222 128;
+    --c-ok-bg: 12 31 20;
+    --c-ok-bd: 20 83 45;
+    --c-warn: 251 191 36;
+    --c-warn-bg: 33 26 5;
+    --c-warn-bd: 113 63 18;
+    --c-err: 248 113 113;
+    --c-err-bg: 37 11 11;
+    --c-err-bd: 127 29 29;
+
+    --c-border-line: #26262A;
+    --c-bg-solid: #09090B;
+    --shadow-pop: 0 10px 38px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--c-border-line);
+
+    --syn-str: #d8b26a;
+    --syn-kw: #e197b5;
+    --syn-num: #7cc7cf;
+    --syn-com: #77777f;
+    --syn-type: #8fb8e6;
+    --syn-plain: #fafafa;
+
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-line;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: var(--c-bg-solid);
+  }
+
+  body {
+    @apply bg-bg-app text-text-primary font-sans;
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* 焦点环：墨色细线，不使用发光 */
+  :focus-visible {
+    outline: 1.5px solid rgb(var(--c-text2));
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: rgb(var(--c-text) / 0.14);
+  }
+
+  ::placeholder {
+    color: rgb(var(--c-text3));
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+/* ============================================================
+   通用小组件（对应 XiangHua base.css 的 .btn / .tag / .seg / .panel）
+   ============================================================ */
+@layer components {
+  .lbl {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--c-text3));
+  }
+
+  .cs-btn {
+    @apply inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[2px] border border-text-primary bg-text-primary text-bg-app text-[13px] font-semibold leading-none transition-colors duration-150;
+    user-select: none;
+  }
+  .cs-btn:hover {
+    @apply bg-primary-600 border-primary-600;
+  }
+  .cs-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .cs-btn-outline {
+    @apply inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-[2px] border border-text-primary bg-transparent text-text-primary text-[13px] font-medium leading-none transition-colors duration-150;
+    user-select: none;
+  }
+  .cs-btn-outline:hover {
+    @apply bg-text-primary text-bg-app;
+  }
+  .cs-btn-outline:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .cs-btn-sm {
+    @apply inline-flex items-center justify-center gap-1 h-8 px-3 rounded-[2px] border border-text-primary bg-text-primary text-bg-app text-xs font-semibold leading-none transition-colors duration-150;
+  }
+  .cs-btn-sm:hover {
+    @apply bg-primary-600 border-primary-600;
+  }
+  .cs-btn-sm:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .cs-btn-ghost {
+    @apply inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-[2px] text-xs text-text-secondary leading-none transition-colors duration-150;
+  }
+  .cs-btn-ghost:hover {
+    @apply bg-bg-surface text-text-primary;
+  }
+  .cs-btn-ghost:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .cs-icon-btn {
+    @apply inline-flex items-center justify-center w-8 h-8 rounded-[2px] text-text-secondary transition-colors duration-150;
+  }
+  .cs-icon-btn:hover {
+    @apply bg-bg-surface text-text-primary;
+  }
+
+  .cs-tag {
+    @apply inline-flex items-center gap-1 font-mono text-[10.5px] leading-none px-1.5 py-1 rounded-[2px] border border-line-strong text-text-secondary whitespace-nowrap;
+  }
+  .cs-tag-solid {
+    @apply bg-text-primary text-bg-app border-text-primary;
+  }
+  .cs-tag-ok {
+    color: rgb(var(--c-ok));
+    background: rgb(var(--c-ok-bg));
+    border-color: rgb(var(--c-ok-bd));
+  }
+  .cs-tag-warn {
+    color: rgb(var(--c-warn));
+    background: rgb(var(--c-warn-bg));
+    border-color: rgb(var(--c-warn-bd));
+  }
+  .cs-tag-err {
+    color: rgb(var(--c-err));
+    background: rgb(var(--c-err-bg));
+    border-color: rgb(var(--c-err-bd));
+  }
+  .cs-tag-dim {
+    color: rgb(var(--c-text3));
+    border-color: rgb(var(--c-border));
+  }
+
+  .cs-card {
+    @apply bg-bg-panel border border-line rounded-[2px];
+  }
+
+  .cs-input {
+    @apply h-9 w-full rounded-[2px] border border-line-strong bg-bg-panel px-3 text-[13px] text-text-primary transition-colors;
+  }
+  .cs-input:focus {
+    @apply outline-none border-text-primary;
+  }
+
+  .cs-link {
+    @apply text-text-secondary transition-colors;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+  }
+  .cs-link:hover {
+    @apply text-text-primary;
+    border-bottom-color: rgb(var(--c-text));
+  }
+
+  .cs-note {
+    @apply flex items-start gap-2 rounded-[2px] border border-line bg-bg-surface px-3 py-2.5 text-xs leading-relaxed text-text-secondary;
+  }
+
+  /* 细进度条 */
+  .cs-progress {
+    height: 3px;
+    border-radius: 1px;
+    background: rgb(var(--c-surface3));
+    overflow: hidden;
+  }
+  .cs-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: 1px;
+    background: rgb(var(--c-text));
+    transition: width 0.3s ease;
+  }
+}
+
+/* ============================================================
+   唯手熟尔 虚拟键盘皮肤（react-simple-keyboard）
+   纸面默认：白键帽 + 墨字 + 1px 描边；当前按键反白（墨底纸字）
+   ============================================================ */
+.cs-keyboard {
+  background: transparent !important;
+  padding: 2px 0;
+
+  --kb-cap-1: #ffffff;
+  --kb-cap-2: #fdfcf9;
+  --kb-cap-3: #f4f2ec;
+  --kb-cap-border: rgb(var(--c-border2));
+  --kb-cap-edge: rgb(var(--c-border2));
+  --kb-cap-text: rgb(var(--c-text));
+  --kb-cap-hover-1: #f2f0ea;
+  --kb-cap-hover-2: #efede6;
+  --kb-cap-active-1: #efede6;
+  --kb-cap-active-2: #e6e3da;
+  --kb-command-bg: linear-gradient(180deg, #f2f0ea 0%, #efede6 100%);
+  --kb-command-text: rgb(var(--c-text2));
+  --kb-home-border: rgba(21, 128, 61, 0.42);
+  --kb-home-bg: rgba(21, 128, 61, 0.08);
+  --kb-next-bg: rgb(var(--c-text));
+  --kb-next-text: rgb(var(--c-on-primary));
+  --kb-next-border: rgb(var(--c-text));
+}
+
+/* 暗色主题下的默认「纸面」键帽：翻转为墨色键帽，保证可读（奶油 / 墨黑皮肤不受影响） */
+html[data-theme='dark'] .cs-keyboard:not(.cs-skin-cream):not(.cs-skin-ink) {
+  --kb-cap-1: #242428;
+  --kb-cap-2: #1e1e22;
+  --kb-cap-3: #18181b;
+  --kb-cap-border: #3f3f46;
+  --kb-cap-edge: #09090b;
+  --kb-cap-text: #e4e4e7;
+  --kb-cap-hover-1: #2e2e33;
+  --kb-cap-hover-2: #26262b;
+  --kb-cap-active-1: #3a3a40;
+  --kb-cap-active-2: #2e2e33;
+  --kb-command-bg: linear-gradient(180deg, #2c2c31 0%, #222226 100%);
+  --kb-command-text: #a1a1aa;
+  --kb-home-border: rgba(74, 222, 128, 0.35);
+  --kb-home-bg: rgba(74, 222, 128, 0.08);
+  --kb-next-bg: #fafafa;
+  --kb-next-text: #18181b;
+  --kb-next-border: #fafafa;
+}
+
+/* 奶油配色（暖纸） */
+.cs-keyboard.cs-skin-cream {
+  --kb-cap-1: #f4ecdc;
+  --kb-cap-2: #efe4cf;
+  --kb-cap-3: #e3d5ba;
+  --kb-cap-border: #c2ad88;
+  --kb-cap-edge: #b29c76;
+  --kb-cap-text: #4a3b27;
+  --kb-cap-hover-1: #faf3e4;
+  --kb-cap-hover-2: #efe3cb;
+  --kb-cap-active-1: #e6d8bd;
+  --kb-cap-active-2: #dccbaa;
+  --kb-command-bg: linear-gradient(180deg, #e9dcc3 0%, #dccbaa 100%);
+  --kb-command-text: #5b4a33;
+  --kb-next-bg: #4a3b27;
+  --kb-next-text: #faf3e4;
+  --kb-next-border: #4a3b27;
+}
+
+/* 墨黑配色（暗色键帽） */
+.cs-keyboard.cs-skin-ink {
+  --kb-cap-1: #242428;
+  --kb-cap-2: #1c1c1f;
+  --kb-cap-3: #141416;
+  --kb-cap-border: #3f3f46;
+  --kb-cap-edge: #09090b;
+  --kb-cap-text: #e4e4e7;
+  --kb-cap-hover-1: #2e2e33;
+  --kb-cap-hover-2: #242428;
+  --kb-cap-active-1: #3a3a40;
+  --kb-cap-active-2: #2e2e33;
+  --kb-command-bg: linear-gradient(180deg, #2a2a2f 0%, #1f1f23 100%);
+  --kb-command-text: #a1a1aa;
+  --kb-home-border: rgba(74, 222, 128, 0.35);
+  --kb-home-bg: rgba(74, 222, 128, 0.08);
+  --kb-next-bg: #fafafa;
+  --kb-next-text: #18181b;
+  --kb-next-border: #fafafa;
+}
+
+.cs-keyboard .hg-button {
+  background: linear-gradient(180deg, var(--kb-cap-1) 0%, var(--kb-cap-2) 60%, var(--kb-cap-3) 100%) !important;
+  border: 1px solid var(--kb-cap-border) !important;
+  border-bottom: 3px solid var(--kb-cap-edge) !important;
+  border-radius: 2px !important;
+  color: var(--kb-cap-text) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  font-family: var(--font-mono) !important;
+  height: 36px !important;
+  box-shadow: none !important;
+  transition: transform 60ms ease, background-color 100ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.cs-keyboard .hg-button:hover {
+  background: linear-gradient(180deg, var(--kb-cap-hover-1) 0%, var(--kb-cap-hover-2) 100%) !important;
+  color: var(--kb-cap-text) !important;
+}
+
+/* 物理键盘按下 → 虚拟键下沉 */
+.cs-keyboard .hg-button:active,
+.cs-keyboard .hg-button.hg-active {
+  transform: translateY(2px);
+  border-bottom-width: 1px !important;
+  background: linear-gradient(180deg, var(--kb-cap-active-1) 0%, var(--kb-cap-active-2) 100%) !important;
+  box-shadow: none !important;
+}
+
+/* home row 指法分区：常驻淡绿（被 next/ok/err 状态覆盖） */
+.cs-keyboard .hg-button.cs-home {
+  background: var(--kb-home-bg) !important;
+  border-color: var(--kb-home-border) !important;
+  color: var(--kb-cap-text) !important;
+}
+
+/* 当前应按键：反白（墨底纸字）+ 轻微上浮 */
+.cs-keyboard .hg-button.cs-next {
+  background: var(--kb-next-bg) !important;
+  border-color: var(--kb-next-border) !important;
+  color: var(--kb-next-text) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px var(--kb-next-border) !important;
+}
+
+/* 命令键：略沉底色；Enter 反白 */
+.cs-keyboard .hg-button.cs-command {
+  background: var(--kb-command-bg) !important;
+  color: var(--kb-command-text) !important;
+}
+
+.cs-keyboard .hg-button.cs-enter {
+  background: var(--kb-command-bg) !important;
+  border-color: var(--kb-cap-border) !important;
+  color: var(--kb-command-text) !important;
+}
+
+/* 正确输入：绿框短闪 */
+.cs-keyboard .hg-button.cs-ok {
+  animation: cs-key-ok 240ms ease-out;
+  border-color: rgb(var(--c-ok)) !important;
+  color: rgb(var(--c-ok)) !important;
+  background: rgb(var(--c-ok-bg)) !important;
+}
+
+/* 错误输入：红框 + 抖动 */
+.cs-keyboard .hg-button.cs-err {
+  animation: cs-key-err 200ms ease-out;
+  border-color: rgb(var(--c-err)) !important;
+  color: rgb(var(--c-err)) !important;
+  background: rgb(var(--c-err-bg)) !important;
+}
+
+@keyframes cs-key-ok {
+  0% { transform: translateY(2px); border-bottom-width: 1px; }
+  100% { transform: translateY(0); }
+}
+
+@keyframes cs-key-err {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+}
+
+/* 指引栏里的当前按键预览键帽 */
+.cs-keycap-preview {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-bottom: 3px solid var(--c-border2);
+}
+
+.cs-keycap-preview.cs-next {
+  background: rgb(var(--c-text));
+  border-color: rgb(var(--c-text));
+  color: rgb(var(--c-on-primary));
+  box-shadow: none;
+}
+
+/* ============================================================
+   打字界面：语法高亮 + 光标（纸面配色）
+   ============================================================ */
+.syn-str { color: var(--syn-str); }
+.syn-kw { color: var(--syn-kw); }
+.syn-num { color: var(--syn-num); }
+.syn-com { color: var(--syn-com); }
+.syn-type { color: var(--syn-type); }
+
+.ch-pending { color: var(--syn-plain); opacity: 0.32; }
+
+.ch-ok { opacity: 1; }
+
+.ch-err {
+  color: rgb(var(--c-err)) !important;
+  opacity: 1 !important;
+  background: rgb(var(--c-err-bg));
+  border-radius: 2px;
+  text-decoration: underline wavy rgb(var(--c-err)) 1px;
+  text-underline-offset: 3px;
+}
+
+.cs-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin: 0 1.5px;
+  vertical-align: text-bottom;
+  background: rgb(var(--c-text));
+  border-radius: 0;
+  box-shadow: none;
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.15; }
+}
+
+/* CodeMirror 主题（纸面） */
+.cm-editor {
+  height: 100%;
+  font-family: var(--font-mono);
+  background: transparent !important;
+  color: rgb(var(--c-text));
+}
+.cm-editor .cm-content {
+  padding: 12px 0;
+  caret-color: rgb(var(--c-text));
+}
+.cm-editor .cm-line {
+  padding: 0 16px;
+}
+.cm-editor .cm-gutters {
+  color: rgb(var(--c-text3));
+  background: transparent !important;
+  border: none !important;
+  font-size: 11px;
+}
+.cm-editor .cm-activeLine {
+  background: rgb(var(--c-surface2) / 0.7);
+}
+.cm-editor .cm-activeLineGutter {
+  background: transparent;
+  color: rgb(var(--c-text));
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor ::selection {
+  background: rgb(var(--c-text) / 0.14) !important;
+}
+.cm-editor .cm-cursor {
+  border-left-color: rgb(var(--c-text));
+}
+.cm-editor .cm-matchingBracket {
+  background: rgb(var(--c-text) / 0.1);
+  outline: 1px solid rgb(var(--c-border2));
+}
+.cm-editor .cm-tooltip {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-border));
+}
+.cm-tok-keyword { color: var(--syn-kw); }
+.cm-tok-string { color: var(--syn-str); }
+.cm-tok-number { color: var(--syn-num); }
+.cm-tok-comment { color: var(--syn-com); font-style: italic; }
+.cm-tok-type { color: var(--syn-type); }
+.cm-tok-atom { color: var(--syn-num); }
+
+@layer components {
+  .cm-correct-char {
+    @apply text-success-400 bg-success-500/10;
+  }
+
+  .cm-error-char {
+    @apply text-error-400 bg-error-500/20 underline decoration-wavy decoration-error-500;
+  }
+
+  .cm-cursor-char {
+    @apply bg-primary-500/30 border-l-2 border-primary-400;
+  }
+
+  /* TypingEditor 键帽式字符 */
+  .ty-char {
+    display: inline-block;
+    min-width: 1.5ch;
+    text-align: center;
+    padding: 1px 3px;
+    margin: 1.5px 1px;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .ty-pending {
+    @apply text-text-secondary bg-bg-surface border-line;
+  }
+
+  .ty-correct {
+    @apply text-success-400 bg-success-500/10 border-success-500/25;
+  }
+
+  .ty-error {
+    @apply text-error-400 bg-error-500/20 border-error-500/40 underline decoration-wavy decoration-error-500;
+  }
+
+  .ty-cursor {
+    @apply text-text-primary bg-primary-500/10 border-primary-500;
+  }
+
+  .ty-break {
+    @apply text-text-disabled;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-border2));
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--c-text3));
+}
+
+/* ============================================================
+   动效层（降噪版：短、克制、纸面风格）
+   ============================================================ */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in { animation: fade-in 0.24s ease-out forwards; }
+.animate-slide-up-fade { animation: slide-up-fade 0.32s ease-out forwards; }
+.animate-slide-up { animation: slide-up 0.24s ease-out forwards; }
+
+.animate-combo-bounce { animation: combo-bounce 0.26s ease-out; }
+.animate-combo-shake { animation: combo-shake 0.36s ease-out; }
+.animate-combo-newbest-in { animation: combo-newbest-in 0.3s ease-out forwards; }
+.animate-combo-newbest-out { animation: combo-newbest-out 0.4s ease-in forwards; }
+
+@keyframes combo-bounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  70% { transform: scale(0.99); }
+  100% { transform: scale(1); }
+}
+@keyframes combo-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes combo-newbest-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes combo-newbest-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+/* 打字火花：敲对字符时溅出的细小墨点（克制） */
+.ch-spark {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgb(var(--c-text2));
+  pointer-events: none;
+  opacity: 0;
+  animation: ch-spark 380ms ease-out forwards;
+}
+@keyframes ch-spark {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.9; }
+  100% { transform: translate(var(--dx, 0px), -11px) scale(0.4); opacity: 0; }
+}
+
+/* Combo 呼吸：仅做轻微缩放，不做火焰光晕 */
+.combo-breathe-1 { animation: combo-breathe 2.4s ease-in-out infinite; }
+.combo-breathe-2 { animation: combo-breathe 1.6s ease-in-out infinite; }
+.combo-breathe-3 { animation: combo-breathe 1.1s ease-in-out infinite; }
+@keyframes combo-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* 30 连击余烬粒子（回落的小墨点） */
+.combo-ember {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgb(var(--c-warn));
+  pointer-events: none;
+  opacity: 0;
+  animation: ember-rise 1.4s ease-out var(--delay, 0ms) infinite;
+}
+@keyframes ember-rise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+  100% { transform: translate(var(--dx, 0px), -16px) scale(0.3); opacity: 0; }
+}
+
+/* 结算印章入场：轻落 + 回弹 */
+.result-trophy-in {
+  animation: result-trophy-in 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes result-trophy-in {
+  0% { transform: translateY(-14px) scale(0.9); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* 金光扫过：降级为一道极淡的纸面高光 */
+.result-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.result-sweep::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -80%;
+  width: 60%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 30%, rgb(var(--c-text) / 0.06) 50%, transparent 70%);
+  transform: skewX(-18deg);
+  animation: result-sweep 900ms ease-out 420ms forwards;
+}
+@keyframes result-sweep {
+  to { left: 130%; }
+}
+
+/* 新纪录礼花 */
+.result-confetti-piece {
+  position: absolute;
+  top: -12px;
+  border-radius: 1px;
+  pointer-events: none;
+  opacity: 0;
+  animation: result-confetti var(--dur, 1.4s) ease-in var(--delay, 0ms) forwards;
+}
+@keyframes result-confetti {
+  0% { transform: translate(0, -12px) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx, 0px), var(--dy, 320px)) rotate(var(--rot, 540deg)); opacity: 0; }
+}
+
+/* 氛围层：萤火虫 / 星星（保留给需要插画的场景） */
+.ambient-firefly {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.95), rgba(245, 158, 11, 0.4) 60%, transparent 75%);
+  filter: blur(1px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: firefly-drift var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes firefly-drift {
+  0% { transform: translate(0, 0); opacity: 0.15; }
+  45% { opacity: 0.95; }
+  100% { transform: translate(var(--dx, 30px), var(--dy, -20px)); opacity: 0.3; }
+}
+
+.ambient-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  pointer-events: none;
+  animation: star-twinkle var(--dur, 3s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.9; }
+}
+
+.hero-breathe {
+  animation: hero-breathe 9s ease-in-out infinite;
+}
+@keyframes hero-breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.6; }
+}
+
+/* Perfect Strike：墨色印章弹入 */
+@keyframes badge-spring-in {
+  0% { opacity: 0; transform: translateY(-18px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(2px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.perfect-badge-in {
+  animation: badge-spring-in 0.4s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+}
+
+/* 路由转场 */
+.animate-page-in {
+  animation: page-in 180ms ease-out;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reduce motion (accessibility)：全局兜底，所有装饰动效自动降级 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

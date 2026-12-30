@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "单词首字母缩写",
+  "concept": "split / map / join 与字符串大小写",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入一行英文短语，取每个单词的首字母并转成大写，按顺序拼成一个缩写字符串输出。\n\n**输入格式：** 只有一行，包含至少一个由英文字母组成的单词；单词之间用一个或多个空格分隔，行首或行尾可能有多余空格。单词只由英文字母组成，不含数字或标点。\n\n**输出格式：** 输出一行：按单词出现的顺序，把每个单词的首字母转成大写后直接拼在一起，中间不加任何空格或标点。\n\n**运行环境：** 请编写单文件 `main.js`（Node.js 环境，CommonJS 模块，不要使用 `import`/`export`）。用 `const fs = require(\"fs\");` 读入全部标准输入：`const input = fs.readFileSync(0, \"utf8\");`，用 `console.log(...)` 把结果写到标准输出；不要读写磁盘文件，也不要输出任何多余提示语。\n\n**示例输入：**\n```\nportable network graphics\n```\n\n**示例输出：**\n```\nPNG\n```\n\n**注意：** 连续的多个空格以及行首、行尾空白都要忽略；每个单词只取第一个字符并转成大写，忽略单词其余字母的大小写；如果只有一个单词，输出它的首字母大写。",
+  "hint": "按空白拆成单词，取每个单词首字母转大写，最后用空串 join。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\nconst line = fs.readFileSync(0, \"utf8\").trim();\nconst words = line ? line.split(/\\s+/) : [];\n\nconst acronym = words\n  .map((word) => word[0].toUpperCase())\n  .join(\"\");\nconsole.log(acronym);\n",
+  "stdin": "portable network graphics\n",
+  "expectedOutput": "PNG",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "hello\n",
+      "expectedOutput": "H",
+      "note": "单个单词"
+    },
+    {
+      "stdin": "  Hello   World  \r\n",
+      "expectedOutput": "HW",
+      "note": "多余空格"
+    },
+    {
+      "stdin": "hyper text markup language\n",
+      "expectedOutput": "HTML",
+      "note": "四词短语"
+    },
+    {
+      "stdin": "iOS macOS linux\n",
+      "expectedOutput": "IML",
+      "note": "混合大小写"
+    },
+    {
+      "stdin": "a b c\n",
+      "expectedOutput": "ABC",
+      "note": "单字母单词"
+    }
+  ],
+  "explanation": "**思路**：先 `trim()` 去掉行首行尾空白，再用 `split(/\\s+/)` 按一个或多个空白拆成单词数组（空串时用 `[]` 兜底）。`map(word => word[0].toUpperCase())` 取每个单词第一个字符并转大写，最后 `join(\"\")` 拼成一个不含空格的缩写。\n\n**边界**：`split(/\\s+/)` 把连续多个空格当作一个分隔符，配合 `trim()` 去掉首尾空白；单词内部的大小写（如 `iOS`）不影响结果，只看首字母；单字母单词取首字母就是它本身的大写；只有一个单词时缩写就是该首字母。",
+  "encouragement": "拆词、取首字母、拼接，文本处理很顺手！"
+}

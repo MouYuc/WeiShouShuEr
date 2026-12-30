@@ -1,0 +1,25 @@
+{
+  "id": "leetcode-string-two-pointers",
+  "title": "力扣·字符串与双指针",
+  "description": "字符串判定、双指针与模拟加法的高频题",
+  "language": "java",
+  "category": "algorithms",
+  "difficulty": "intermediate",
+  "group": "算法实战",
+  "groupIndex": 4,
+  "concepts": [
+    "双指针",
+    "字符串处理",
+    "字符计数",
+    "进位模拟"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "嵌套循环的轮数",
+  "concept": "嵌套循环",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【嵌套循环】外层 3 轮,内层 2 轮。最内层的 `count += 1` 一共会执行几次?",
+  "hint": "外层的每一轮,内层都要完整跑一遍。",
+  "targetCode": "count = 0\nfor i in range(3):\n    for j in range(2):\n        count += 1\nprint(count)",
+  "stdin": "",
+  "expectedOutput": "6",
+  "predict": {
+    "answer": "6",
+    "reveal": "**逐行解读:**\n- 外层 i 每取一个值,内层 j 都要从 0 到 1 完整跑一遍\n- 外层 3 轮 × 内层 2 轮 = 6 次\n- 外层跑一轮,内层跑一整圈——总次数是**相乘**\n\n**状态推演:** count: 0 → 1 → 2 → 3 → 4 → 5 → 6"
+  },
+  "encouragement": "外层一轮,内层一整圈:次数相乘!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "计数 → dict",
+  "concept": "字典计数",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 07 从需求到数据模型** — 先预测输出 → 再跟敲 → 运行验证。写代码之前先选对容器:去重用 set、计数/映射用 dict、有序处理用 list。\n\n【需求:每个词出现几次】counts.get(w, 0) + 1 是固定写法。打印的字典是什么?",
+  "hint": "w 已经出现过就用旧计数 + 1;第一次见到就当 0 + 1。",
+  "targetCode": "words = ['cat', 'dog', 'cat']\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)",
+  "stdin": "",
+  "expectedOutput": "{'cat': 2, 'dog': 1}",
+  "predict": {
+    "answer": "{'cat': 2, 'dog': 1}",
+    "reveal": "**逐行解读:**\n- cat:get 返回 0 → counts['cat']=1\n- dog:get 返回 0 → counts['dog']=1\n- cat:get 返回 1 → counts['cat']=2\n- 字典按插入顺序打印:{'cat': 2, 'dog': 1}\n\n**状态推演:** {} → {'cat':1} → {'cat':1,'dog':1} → {'cat':2,'dog':1}"
+  },
+  "encouragement": "计数用 dict:get(w, 0) + 1!"
+}

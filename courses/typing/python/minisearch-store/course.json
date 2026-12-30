@@ -1,0 +1,26 @@
+{
+  "id": "minisearch-store",
+  "title": "minisearch ⑤ 持久化",
+  "description": "迷你搜索引擎第 5 阶段:JSON 序列化、反序列化、版本头、增量更新、删除与存储统计",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "advanced",
+  "group": "真实项目连载",
+  "groupIndex": 6,
+  "concepts": [
+    "序列化",
+    "反序列化",
+    "版本头",
+    "增量更新",
+    "删除"
+  ],
+  "estimatedMinutes": 24,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

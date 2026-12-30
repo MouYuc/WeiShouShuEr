@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "岛屿数量(DFS)",
+  "concept": "DFS 沉岛",
+  "difficulty": "intermediate",
+  "instruction": "给你一个由 `'1'`（陆地）和 `'0'`（水）组成的二维网格，请计算**岛屿的数量**。岛屿被水包围，且由水平或垂直相邻的陆地连接而成。\n\n输入格式：若干行,每行是网格的一行(0/1 字符串)。\n输出格式：岛屿数量。\n\n示例输入：\n```\n11000\n11000\n00100\n00011\n```\n示例输出：\n```\n3\n```\n\n提示：遍历每个格子,遇到未访问的 `'1'` 就把**整个连通块**沉掉(DFS/BFS 标记),计数加一。",
+  "hint": "力扣题号：200。校验关键词：`seen`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static char[][] grid;\n    static boolean[][] seen;\n    static int rows, cols;\n\n    static void sink(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n        if (grid[r][c] != '1' || seen[r][c]) return;\n        seen[r][c] = true;\n        sink(r + 1, c);\n        sink(r - 1, c);\n        sink(r, c + 1);\n        sink(r, c - 1);\n    }\n\n    static int numIslands() {\n        int count = 0;\n        for (int r = 0; r < rows; r++) {\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] == '1' && !seen[r][c]) {\n                    count++;\n                    sink(r, c);\n                }\n            }\n        }\n        return count;\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        List<String> lines = new ArrayList<>();\n        String line;\n        while ((line = br.readLine()) != null) lines.add(line);\n        rows = lines.size();\n        cols = lines.get(0).length();\n        grid = new char[rows][cols];\n        seen = new boolean[rows][cols];\n        for (int r = 0; r < rows; r++) grid[r] = lines.get(r).toCharArray();\n        System.out.println(numIslands());\n    }\n}",
+  "stdin": "11000\n11000\n00100\n00011\n",
+  "expectedOutput": "3",
+  "encouragement": "沉岛 DFS 启动!"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "while 先判断再执行",
+  "concept": "while 循环",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 03 循环与不变量** — 先预测输出 → 再跟敲 → 运行验证。重点:循环体执行几次、每一轮变量变成几。\n\n【while】条件是 n > 0。程序会依次打印什么?什么时候停下?",
+  "hint": "每轮开始前先看条件;n -= 1 让 n 越来越小。",
+  "targetCode": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\nprint('liftoff')",
+  "stdin": "",
+  "expectedOutput": "3\n2\n1\nliftoff",
+  "predict": {
+    "answer": "3\n2\n1\nliftoff",
+    "reveal": "**逐行解读:**\n- 每轮**先判断条件**,为真才执行循环体\n- n=3 打印 3 → n=2;n=2 打印 2 → n=1;n=1 打印 1 → n=0\n- n=0 时 `0 > 0` 为假 → 循环结束 → 打印 liftoff\n\n**状态推演:** n=3 → 2 → 1 → 0(停) → liftoff"
+  },
+  "encouragement": "while 每轮开头先看条件!"
+}

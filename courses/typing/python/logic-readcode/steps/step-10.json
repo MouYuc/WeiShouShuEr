@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合:购物篮总价",
+  "concept": "字典 + 循环",
+  "difficulty": "basic",
+  "instruction": "**逻辑重建连载 · 05 读代码 · 预测输出** — 先预测输出 → 再跟敲 → 运行验证。这一课把学过的规则放进真实代码里,靠纸上运行得出结果。\n\n【综合】按篮子里的每件商品查价并累加。total 打印几?",
+  "hint": "basket 里 apple 出现两次。",
+  "targetCode": "prices = {'apple': 3, 'pear': 5}\nbasket = ['apple', 'pear', 'apple']\ntotal = 0\nfor item in basket:\n    total += prices[item]\nprint(total)",
+  "stdin": "",
+  "expectedOutput": "11",
+  "predict": {
+    "answer": "11",
+    "reveal": "**逐行解读:**\n- 每轮用 item 当 key 查 prices → 价格\n- apple 3 → pear 5 → apple 3;累加:0 → 3 → 8 → 11\n\n**状态推演:** total: 0 → 3 → 8 → 11"
+  },
+  "encouragement": "字典查价 + 循环累加,一气呵成!"
+}

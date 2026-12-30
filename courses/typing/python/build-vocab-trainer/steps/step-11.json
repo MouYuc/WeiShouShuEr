@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.1 总验收:练到全对为止",
+  "concept": "while 收敛",
+  "difficulty": "beginner",
+  "instruction": "**连载项目 · 单词背诵机** — 这次不是碎片练习:从空文件把一个真实可用的背诵工具一路盖到成品。每步 = 一个版本增量,可独立运行;跟敲后自动运行样例。\n随机步骤开头有 `random.seed(7)`:固定种子让每次运行结果一致(课程可复现),真实使用时删掉这一行即可。\n\n**上一版:** 重练一轮就完。**本步增量(最终版):** 一轮没全对就**再来一轮**,循环到全对为止。\n```\n输入:4 行 CSV + -- 哨兵行 + 第一轮 cloud/apple/apple/night + 第二轮 river\n输出:\n-- round 1 (3 对 1 错) → -- round 2 → mastered in 2 rounds (4 words)\n```\n\n**逐行解读:**\n- `deck = quiz_round(deck, answers)` — 每轮把**还没会的卡**带回来,答题流贯穿所有轮次:状态在轮与轮之间接力\n- `while deck:` — 错题列表非空就继续;每轮至少消灭一张卡(答对即移出),**列表必然缩短**\n- 「每轮必缩短」+「列表有下界(空)」= 循环必然终止——这就是**循环收敛**,while 正确性的核心\n- `report(rounds, len(vocab))` — 全局状态(轮数)与输入(词数)在循环外汇总\n\n**逻辑点(全课总纲):** 从 v0.1 的「数据形状」到 v1.1 的「状态接力 + 收敛」,你已经盖完一个真实工具。回头看:每一步都是同一套逻辑——**先算右边、再覆盖左边;列表/字典是状态,函数是职责,循环要收敛。**",
+  "hint": "while deck: 错题非空就再来一轮;每轮至少消灭一张卡,所以必然结束。",
+  "targetCode": "import random\nimport sys\nrandom.seed(7)\n\ndef load_vocab(lines):\n    vocab = []\n    for line in lines:\n        if not line:\n            continue\n        word, meaning = line.split(',')\n        vocab.append((word, meaning))\n    return vocab\n\ndef quiz_round(deck, answers):\n    wrong = []\n    for card in deck:\n        print('Q:', card[1])\n        ans = next(answers)\n        if ans == card[0]:\n            print('correct!')\n        else:\n            print('wrong, it is', card[0])\n            wrong.append(card)\n    return wrong\n\nlines = sys.stdin.read().splitlines()\nsep = lines.index('--')\nvocab = load_vocab(lines[:sep])\nanswers = iter(lines[sep + 1:])\nrandom.shuffle(vocab)\ndeck = vocab\nrounds = 0\nwhile deck:\n    rounds += 1\n    print('-- round', rounds)\n    deck = quiz_round(deck, answers)\nprint(f'mastered in {rounds} rounds ({len(vocab)} words)')",
+  "stdin": "apple,a round fruit\nriver,flowing water\nnight,time of darkness\ncloud,floats in the sky\n--\ncloud\napple\napple\nnight\nriver\n",
+  "expectedOutput": "-- round 1\nQ: floats in the sky\ncorrect!\nQ: flowing water\nwrong, it is river\nQ: a round fruit\ncorrect!\nQ: time of darkness\ncorrect!\n-- round 2\nQ: flowing water\ncorrect!\nmastered in 2 rounds (4 words)",
+  "encouragement": "成品验收:你从零盖完了一个真实工具!"
+}

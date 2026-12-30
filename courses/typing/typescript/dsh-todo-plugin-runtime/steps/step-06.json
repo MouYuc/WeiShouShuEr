@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "插件出口:装配提醒器",
+  "concept": "插件装配",
+  "difficulty": "advanced",
+  "instruction": "**真实项目跟敲** · 源文件:`packages/todo/tool-todo/src/index.ts` 第 223–256 行 · DeepSeek Harness(deepseek-ai/deepseek-harness,293k★,MIT License)\n\n出口处把 reminder 装进 pre-step 瀑布:列表久未更新时注入提醒消息。config.reminder.enabled 开关 + 默认间隔,插件生命周期在这里收口。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "『一切皆插件』的最后一环:装配即启用。",
+  "targetCode": "          },\n        },\n      },\n      render: (_args, value) => [{\n        type: 'text',\n        text: `Updated todo list: ${value.counts.pending} pending, ${value.counts.inProgress} in progress, ${value.counts.completed} completed.`,\n      }],\n    },\n    execute(args, exec) {\n      const todos = toTodoList(args.todos, allowParallel)\n      if (!exec.agent) {\n        // The list is per-agent-session state; a non-agent caller (no owning\n        // session) has nowhere to write it. Reject rather than silently no-op.\n        throw new ToolContextUnavailableError('todo_write requires an owning agent session')\n      }\n      exec.agent.session.append('todo/write', { todos })\n      const count = (status: TodoItem['status']): number => todos.filter(t => t.status === status).length\n      return Promise.resolve({\n        todos: todos.map(todo => ({ content: todo.content, status: todo.status })),\n        counts: {\n          pending: count('pending'),\n          inProgress: count('in_progress'),\n          completed: count('completed'),\n        },\n      })\n    },\n    presentCall: args => ({ card: 'generic', title: 'Update todo list', kind: 'other', rawInput: args.todos }),\n  }))\n\n  const reminder = config.reminder as Required<ReminderConfig>\n  if (reminder.enabled) {\n    await installTodoReminder(ctx, reminder)\n  }\n}",
+  "encouragement": "真实仓库的手感,拿下!"
+}

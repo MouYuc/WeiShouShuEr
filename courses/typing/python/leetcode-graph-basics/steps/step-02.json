@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "岛屿最大面积(DFS)",
+  "concept": "DFS 计面积",
+  "difficulty": "intermediate",
+  "instruction": "还是岛屿网格,这次求**最大岛屿的面积**(格子数)。\n\n输入格式：若干行 0/1 字符串网格。\n输出格式：最大岛屿面积。\n\n示例输入：\n```\n0110\n1110\n1111\n```\n示例输出：\n```\n9\n```\n\n提示：DFS 时**返回累计面积**——沉岛时数格子,取所有连通块的最大值。",
+  "hint": "力扣题号：695。校验关键词：`area`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef max_area(grid):\n    rows, cols = len(grid), len(grid[0])\n    seen = set()\n\n    def area(r, c):\n        if not (0 <= r < rows and 0 <= c < cols):\n            return 0\n        if grid[r][c] != '1' or (r, c) in seen:\n            return 0\n        seen.add((r, c))\n        return 1 + area(r + 1, c) + area(r - 1, c) + area(r, c + 1) + area(r, c - 1)\n\n    best = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1' and (r, c) not in seen:\n                best = max(best, area(r, c))\n    return best\n\n\nlines = sys.stdin.read().splitlines()\ngrid = [list(row) for row in lines]\nprint(max_area(grid))",
+  "stdin": "0110\n1110\n1111\n",
+  "expectedOutput": "9",
+  "encouragement": "面积就是数格子!"
+}

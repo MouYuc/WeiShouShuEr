@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v0.6 缺失字段扫描:集合运算",
+  "concept": "集合运算",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n校验器的预演:**哪些必填字段缺失?** REQUIRED 集合与课程 keys 的差集就是缺失项。\n\n要点:`REQUIRED - set(course)` 的集合差运算;`sorted()` 保证报告顺序稳定(字典序)。真实 csaudit 的字段校验就是这个形状。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "集合差 REQUIRED - keys 即缺失字段。",
+  "targetCode": "import sys\nimport json\n\nREQUIRED = {'id', 'language', 'category', 'steps'}\n\nrows = sys.stdin.read().splitlines()\n\nfor row in rows:\n    course = json.loads(row)\n    missing = REQUIRED - set(course)\n    if missing:\n        print(f\"{course.get('id', '?')}: missing {sorted(missing)}\")\n    else:\n        print(f\"{course['id']}: complete\")",
+  "stdin": "{\"id\": \"python-list\", \"language\": \"python\", \"category\": \"fundamentals\", \"steps\": 12}\n{\"id\": \"no-category\", \"language\": \"python\", \"steps\": 4}\n",
+  "expectedOutput": "python-list: complete\nno-category: missing ['category']",
+  "encouragement": "缺失字段无处藏身!"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "向量加法与越界保护",
+  "concept": "向量加法",
+  "difficulty": "basic",
+  "instruction": "向量加法 `c[i] = a[i] + b[i]` 是 CUDA 的 Hello World：启动 `grid × block` 个线程，每个线程算一个元素，**超出数组范围的线程直接返回**。给你数组 `a`、`b` 和 block 大小 `T`，模拟一次向量加法 kernel。\n\n输入格式：\n第一行是数组长度 `n`；\n第二行是 `n` 个整数 `a`；\n第三行是 `n` 个整数 `b`；\n第四行是 block 大小 `T`。\n\n输出格式：结果数组 `c`，用空格分隔。\n\n示例输入：\n```\n6\n1 2 3 4 5 6\n10 20 30 40 50 60\n4\n```\n示例输出：\n```\n11 22 33 44 55 66\n```\n`grid = ceil(6 / 4) = 2`，共启动 8 个线程，线程 6、7 越界被 `if (i < n)` 拦下。\n\n为了让答案在本机直接可运行，这里用纯标准库 Python 模拟 kernel 的**索引与调度数学**；真实 GPU 运行需要 nvcc 或 PyTorch + CUDA 环境，但索引公式与本题完全一致。\n\n提示：先算 `grid = (n + T - 1) // T`，再循环 `range(grid * T)`，对 `i < n` 的线程写入 `c[i] = a[i] + b[i]`。这个「向上取整 + 越界保护」的组合是每个 kernel 的固定开头。",
+  "hint": "对应向量加法 kernel 的向上取整与越界保护。校验关键词：`grid`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    a = list(map(int, lines[1].split()))\n    b = list(map(int, lines[2].split()))\n    block = int(lines[3])\n    grid = (n + block - 1) // block\n    c = [0] * n\n    # TODO: 模拟 grid*block 个线程，越界线程跳过\n    print(\" \".join(map(str, c)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    a = list(map(int, lines[1].split()))\n    b = list(map(int, lines[2].split()))\n    block = int(lines[3])\n    grid = (n + block - 1) // block\n    c = [0] * n\n    for i in range(grid * block):\n        if i < n:\n            c[i] = a[i] + b[i]\n    print(\" \".join(map(str, c)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "11 22 33 44 55 66",
+  "stdin": "6\n1 2 3 4 5 6\n10 20 30 40 50 60\n4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "grid"
+    ]
+  },
+  "encouragement": "CUDA Hello World 完成！"
+}

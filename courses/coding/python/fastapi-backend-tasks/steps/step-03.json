@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "筛选与排序",
+  "concept": "筛选排序",
+  "difficulty": "basic",
+  "instruction": "真实后台的列表接口永远带着**筛选与排序**：`/orders?status=paid&min_price=50&sort=price&order=desc`。给你一批订单和筛选排序参数，输出过滤后的名字序列。\n\n输入格式：\n第一行是订单数 `n`；\n接下来 `n` 行，每行 `name price status`（价格整数）；\n最后一行是 `status min_price sort_key order`（`order` 为 `asc` 或 `desc`）。\n\n输出格式：一行，过滤并排序后的订单名，空格分隔。\n\n示例输入：\n```\n5\nalpha 80 paid\nbeta 30 unpaid\ngamma 60 paid\ndelta 120 paid\neps 45 unpaid\npaid 50 price desc\n```\n示例输出：\n```\ndelta alpha gamma\n```\n状态 `paid` 且价格 `>= 50` 的是 alpha(80)、gamma(60)、delta(120)，按价格降序。\n\n为了让答案在本机直接可运行，这里抽取业务**核心逻辑**（`fastapi` 包不参与运行）；它们正是 handler、`Query()` / `Depends` / `Body` 背后真正跑的代码，语义一一对应。\n\n提示：先把每行解析成 dict（`{\"name\": ..., \"price\": ..., \"status\": ...}`），用列表推导筛出满足状态和最低价的记录放进 `filtered`，再 `sort(key=..., reverse=(order == \"desc\"))`。这就是 handler 里最常见的一段。",
+  "hint": "对应列表接口的筛选与排序参数。校验关键词：`filtered`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    records = []\n    for i in range(n):\n        name, price, status = lines[1 + i].split()\n        records.append({\"name\": name, \"price\": int(price), \"status\": status})\n    status, min_price, sort_key, order = lines[1 + n].split()\n\n    # TODO: 筛选出 filtered，再按 sort_key 排序\n    print(\"\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    records = []\n    for i in range(n):\n        name, price, status = lines[1 + i].split()\n        records.append({\"name\": name, \"price\": int(price), \"status\": status})\n    status, min_price, sort_key, order = lines[1 + n].split()\n\n    filtered = [r for r in records\n                if r[\"status\"] == status and r[\"price\"] >= int(min_price)]\n    filtered.sort(key=lambda r: r[sort_key], reverse=(order == \"desc\"))\n    print(\" \".join(r[\"name\"] for r in filtered))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "delta alpha gamma",
+  "stdin": "5\nalpha 80 paid\nbeta 30 unpaid\ngamma 60 paid\ndelta 120 paid\neps 45 unpaid\npaid 50 price desc\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "filtered"
+    ]
+  },
+  "encouragement": "列表接口的日常！"
+}

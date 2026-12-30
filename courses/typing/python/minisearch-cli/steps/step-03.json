@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "stats 命令:索引仪表盘",
+  "concept": "stats 命令",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n`stats`:词条数、文档数、平均 postings——索引的仪表盘一行输出。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "词条数、文档数、平均 postings 一行。",
+  "targetCode": "import sys\n\nindex = {'quick': ['doc1', 'doc3'], 'fox': ['doc1', 'doc3'], 'lazy': ['doc2', 'doc3']}\ndocs = {'doc1', 'doc2', 'doc3'}\n\npostings = sum(len(v) for v in index.values())\nfor line in sys.stdin.read().splitlines():\n    if line == 'stats':\n        print(f\"terms: {len(index)}, docs: {len(docs)}, avg postings: {postings / len(index):.1f}\")",
+  "stdin": "stats\n",
+  "expectedOutput": "terms: 3, docs: 3, avg postings: 2.0",
+  "encouragement": "仪表盘上线!"
+}

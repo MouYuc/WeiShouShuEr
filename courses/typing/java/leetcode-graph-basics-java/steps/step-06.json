@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "岛屿周长(计数)",
+  "concept": "共享边计数",
+  "difficulty": "intermediate",
+  "instruction": "**岛屿周长**：网格中所有岛屿的周长之和。每个陆地格贡献 4 条边,**每有一个相邻陆地格减 2**(共享边)。\n\n输入格式：若干行 0/1 字符网格。\n输出格式：周长。\n\n示例输入：\n```\n0110\n0110\n```\n示例输出：\n```\n8\n```\n\n提示：`4 × 陆地格数 − 2 × 相邻对数`(横竖各数一遍相邻对)。",
+  "hint": "力扣题号：463。校验关键词：`shared`，代码里要出现它。",
+  "targetCode": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        List<String> lines = new ArrayList<>();\n        String line;\n        while ((line = br.readLine()) != null) lines.add(line);\n        int rows = lines.size(), cols = lines.get(0).length();\n        char[][] grid = new char[rows][cols];\n        for (int r = 0; r < rows; r++) grid[r] = lines.get(r).toCharArray();\n        int land = 0, shared = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] != '1') continue;\n                land++;\n                if (r + 1 < rows && grid[r + 1][c] == '1') shared++;\n                if (c + 1 < cols && grid[r][c + 1] == '1') shared++;\n            }\n        System.out.println(land * 4 - shared * 2);\n    }\n}",
+  "stdin": "0110\n0110\n",
+  "expectedOutput": "8",
+  "encouragement": "周长公式一减!"
+}

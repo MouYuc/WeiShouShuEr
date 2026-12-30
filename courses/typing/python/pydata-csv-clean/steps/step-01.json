@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "解析 CSV:csv 模块首秀",
+  "concept": "csv 模块",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n数据清洗的第 0 步:**正确解析**。标准库 `csv` 模块处理引号转义等坑,比手写 split 可靠。\n\n运行样例:5 行销售记录(字段 id,name,age,city),含空行、重复行与坏数据——为后面所有步提供素材。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "csv.reader 逐行产出字段列表。",
+  "targetCode": "import sys\nimport csv\n\nfor row in csv.reader(sys.stdin.read().splitlines()):\n    if not row:\n        continue\n    print(f\"id={row[0]} name={row[1]} age={row[2]} city={row[3]}\")",
+  "stdin": "1,Alice,30,Shanghai\n2,Bob,25,\n3,Carol,28,Beijing\n1,Alice,30,Shanghai\n\n4,Dave,notanumber,Xian\n",
+  "expectedOutput": "id=1 name=Alice age=30 city=Shanghai\nid=2 name=Bob age=25 city=\nid=3 name=Carol age=28 city=Beijing\nid=1 name=Alice age=30 city=Shanghai\nid=4 name=Dave age=notanumber city=Xian",
+  "encouragement": "解析稳如老狗!"
+}

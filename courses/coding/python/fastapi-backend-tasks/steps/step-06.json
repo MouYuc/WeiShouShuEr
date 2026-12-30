@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "滑动窗口限流",
+  "concept": "限流",
+  "difficulty": "intermediate",
+  "instruction": "接口防刷靠**限流**：滑动窗口算法维护最近 `window` 毫秒内放行的请求，超过 `limit` 就拒绝——FastAPI 里它通常住在 middleware 或 `Depends` 里。给你一批按时间升序到达的请求时间戳，输出每个请求是放行还是拒绝。\n\n输入格式：第一行是请求数 `n`；第二行是限制 `limit`（窗口内最多放行数）；接下来 `n` 行，每行一个整数时间戳（单位毫秒，升序）。\n输出格式：每个请求一行，`allow` 或 `deny`。窗口宽度固定 1000 毫秒，判断时只统计**窗口内已放行**的请求（不含被拒绝的）。\n\n示例输入：\n```\n6\n2\n100\n200\n500\n1000\n1100\n1200\n```\n示例输出：\n```\nallow\nallow\ndeny\ndeny\nallow\nallow\n```\n100、200 放行后窗口已满；500、1000 被拒；1100 时 100 已滑出窗口，重新有空位。\n\n为了让答案在本机直接可运行，这里抽取业务**核心逻辑**（`fastapi` 包不参与运行）；它们正是 handler、`Query()` / `Depends` / `Body` 背后真正跑的代码，语义一一对应。\n\n提示：维护已放行时间戳列表，每个新请求先筛掉 `<= t - window` 的旧记录，再判断 `len < limit`。函数签名建议 `rate_limit(times, limit, window=1000.0)`。时间戳用整数毫秒，避免浮点比较的边界误差。",
+  "hint": "对应 middleware/Depends 的限流器。校验关键词：`window`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef rate_limit(times, limit, window=1000.0):\n    # TODO: 维护窗口内已放行时间戳，逐个判定 allow / deny\n    return []\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    limit = int(lines[1])\n    times = [float(t) for t in lines[2:2 + n]]\n    for res in rate_limit(times, limit):\n        print(res)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef rate_limit(times, limit, window=1000.0):\n    allowed_ts = []\n    results = []\n    for t in times:\n        allowed_ts = [x for x in allowed_ts if x > t - window]\n        if len(allowed_ts) < limit:\n            allowed_ts.append(t)\n            results.append(\"allow\")\n        else:\n            results.append(\"deny\")\n    return results\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0])\n    limit = int(lines[1])\n    times = [float(t) for t in lines[2:2 + n]]\n    for res in rate_limit(times, limit):\n        print(res)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "allow\nallow\ndeny\ndeny\nallow\nallow",
+  "stdin": "6\n2\n100\n200\n500\n1000\n1100\n1200\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "window"
+    ]
+  },
+  "encouragement": "限流器你也能写！"
+}

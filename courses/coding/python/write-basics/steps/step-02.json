@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "统计元音字母",
+  "concept": "遍历字符与成员判断",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 统计一行英文文本中元音字母（a、e、i、o、u，不区分大小写）出现的总次数。\n\n**输入格式：** 输入最多一行文本，可能为空（没有任何内容，或只有一行空行）；字符只包含英文字母、空格和常见英文标点。\n\n**输出格式：** 输出一个整数，表示元音字母的总个数；没有元音字母或输入为空时输出 0。\n\n**示例输入：**\n```\nHello World\n```\n\n**示例输出：**\n```\n3\n```\n\n**注意：** 字母 y 不算元音；大写和小写都要计入；空格和标点不计入；只输出整数，不要输出提示文字。",
+  "hint": "把整行转成小写，逐个字符判断是否属于 aeiou，属于就加一。",
+  "starter": "",
+  "answer": "import sys\n\n\ndef main():\n    text = sys.stdin.readline()\n    count = 0\n    for ch in text.lower():\n        if ch in \"aeiou\":\n            count += 1\n    print(count)\n\n\nmain()\n",
+  "stdin": "Hello World\n",
+  "expectedOutput": "3",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "",
+      "expectedOutput": "0",
+      "note": "空输入"
+    },
+    {
+      "stdin": "\n",
+      "expectedOutput": "0",
+      "note": "只有空行"
+    },
+    {
+      "stdin": "rhythm\n",
+      "expectedOutput": "0",
+      "note": "没有元音"
+    },
+    {
+      "stdin": "AEIOU aeiou\n",
+      "expectedOutput": "10",
+      "note": "大小写混合"
+    },
+    {
+      "stdin": "Hi, there! How are you?\n",
+      "expectedOutput": "8",
+      "note": "含标点符号"
+    },
+    {
+      "stdin": "queue\n",
+      "expectedOutput": "4",
+      "note": "连续元音"
+    }
+  ],
+  "explanation": "**思路**：用 `readline()` 读入整行，`text.lower()` 把大写统一成小写；`for` 循环逐个检查字符，`ch in \"aeiou\"` 为真就累加计数。\n\n**边界**：空输入或空行时循环一次也不执行，输出 0；`y` 不在 `aeiou` 中，因此不算元音；多个元音连续出现会逐个计数（如 `queue` 有 4 个）；空格和标点自然被跳过。",
+  "encouragement": "遍历加判断，循环的手感来了！"
+}

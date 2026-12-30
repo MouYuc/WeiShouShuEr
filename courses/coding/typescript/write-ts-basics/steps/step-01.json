@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "带类型的数值函数",
+  "concept": "函数参数与返回值类型标注",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入两个整数 a 和 b，分别用带完整类型标注的函数计算它们的和、差（a - b）、积以及较大值，并按固定格式输出。\n\n**输入格式：** 只有一行，包含两个整数 a 和 b（-1000000 ≤ a, b ≤ 1000000），用一个或多个空格分隔，行首、行尾可能有多余空格。输入保证合法且非空。\n\n**输出格式：** 输出一行：`sum=<a+b> diff=<a-b> prod=<a*b> max=<max(a,b)>`，四个字段顺序固定，字段之间用一个空格分隔，行首、行尾不加空格。\n\n**示例输入：**\n```\n6 4\n```\n\n**示例输出：**\n```\nsum=10 diff=2 prod=24 max=6\n```\n\n**注意：** `diff` 按 a - b 计算，结果可能为负数；`max` 取较大的那个数；乘积可能超过 10^9，按普通整数直接输出，不要加千位分隔符；只输出一行结果。\n\n本题按 TypeScript 判题：文件为 `main.ts`，采用 CommonJS 脚本风格（不要写 `import`/`export`）；`require`、`console`、`process` 以及 `fs` 模块由执行器全局提供，可以用 `const fs = require(\"fs\");` 与 `const input: string = fs.readFileSync(0, \"utf8\");` 读取标准输入；提交后先执行 `tsc --noEmit --strict` 严格类型检查，通过后再用 `node main.ts` 运行。请为所有函数参数与返回值显式标注类型，不要用 `any`、`@ts-ignore` 或类型断言绕过检查；输出只使用 ASCII 字符，不要输出多余提示语。",
+  "hint": "先写四个带参数与返回类型的小函数，再读入两个整数调用它们。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\nfunction add(a: number, b: number): number {\n  return a + b;\n}\n\nfunction sub(a: number, b: number): number {\n  return a - b;\n}\n\nfunction mul(a: number, b: number): number {\n  return a * b;\n}\n\nfunction maxOf(a: number, b: number): number {\n  return a > b ? a : b;\n}\n\nconst raw: string = String(fs.readFileSync(0, \"utf8\"));\nconst parts: string[] = raw.trim().split(/\\s+/);\nconst a: number = Number(parts[0]);\nconst b: number = Number(parts[1]);\nconsole.log(`sum=${add(a, b)} diff=${sub(a, b)} prod=${mul(a, b)} max=${maxOf(a, b)}`);\n",
+  "stdin": "6 4\n",
+  "expectedOutput": "sum=10 diff=2 prod=24 max=6",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "-5 -3\n",
+      "expectedOutput": "sum=-8 diff=-2 prod=15 max=-3",
+      "note": "全负数"
+    },
+    {
+      "stdin": "0 9\n",
+      "expectedOutput": "sum=9 diff=-9 prod=0 max=9",
+      "note": "含零"
+    },
+    {
+      "stdin": "7 7\n",
+      "expectedOutput": "sum=14 diff=0 prod=49 max=7",
+      "note": "两数相等"
+    },
+    {
+      "stdin": "1000000 1000000\n",
+      "expectedOutput": "sum=2000000 diff=0 prod=1000000000000 max=1000000",
+      "note": "大数乘积"
+    },
+    {
+      "stdin": "-10 25\n",
+      "expectedOutput": "sum=15 diff=-35 prod=-250 max=25",
+      "note": "一正一负"
+    },
+    {
+      "stdin": "  12   -3  \n",
+      "expectedOutput": "sum=9 diff=15 prod=-36 max=12",
+      "note": "多余空格"
+    }
+  ],
+  "explanation": "**思路**：为每个运算写一个独立函数，参数和返回值都标注成 `number`，函数体只做纯计算；用 `String(fs.readFileSync(0, \"utf8\"))` 读出全部输入，按空白切成 token 后用 `Number(...)` 转成数字，再在模板字符串里调用各个函数拼出结果。\n\n**边界**：`diff` 在 a < b 时为负，`max` 在都是负数时要取更接近 0 的那个；某一数为 0 时乘积为 0；`number` 能精确表示到 2^53 - 1，本题乘积最大 10^12，不会溢出；`-0` 在模板字符串里会显示为 `0`。",
+  "encouragement": "四个带类型的小函数，类型与函数第一步稳了！"
+}

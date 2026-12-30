@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "岛屿周长(计数)",
+  "concept": "共享边计数",
+  "difficulty": "intermediate",
+  "instruction": "**岛屿周长**：网格中所有岛屿的周长之和。每个陆地格贡献 4 条边,**每有一个相邻陆地格减 2**(共享边)。\n\n输入格式：若干行 0/1 字符网格。\n输出格式：周长。\n\n示例输入：\n```\n0110\n0110\n```\n示例输出：\n```\n8\n```\n\n提示：`4 × 陆地格数 − 2 × 相邻对数`(横竖各数一遍相邻对)。",
+  "hint": "力扣题号：463。校验关键词：`shared`，代码里要出现它。",
+  "targetCode": "import sys\n\n\ndef perimeter(grid):\n    rows, cols = len(grid), len(grid[0])\n    land = 0\n    shared = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] != '1':\n                continue\n            land += 1\n            if r + 1 < rows and grid[r + 1][c] == '1':\n                shared += 1\n            if c + 1 < cols and grid[r][c + 1] == '1':\n                shared += 1\n    return land * 4 - shared * 2\n\n\nlines = sys.stdin.read().splitlines()\ngrid = [list(row) for row in lines]\nprint(perimeter(grid))",
+  "stdin": "0110\n0110\n",
+  "expectedOutput": "8",
+  "encouragement": "周长公式一减!"
+}

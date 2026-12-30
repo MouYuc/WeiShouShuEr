@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "单笔之最与均值",
+  "concept": "统计",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n三个数字:**最大单笔、平均单笔、总笔数**——剁手程度的量化。\n\n要点:max/sum/len 统计三件套;`:2f` 金额精度——和销售报表那门课的套路互相印证。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "max/avg/count,剁手三指标。",
+  "targetCode": "import sys\n\namounts = [float(line.split()[1]) for line in sys.stdin.read().splitlines()]\n\nprint(f\"max: {max(amounts):.2f}\")\nprint(f\"avg: {sum(amounts) / len(amounts):.2f}\")\nprint(f\"count: {len(amounts)}\")",
+  "stdin": "food 12.5\ntransport 3.0\nfood 8.0\nshopping 45.9\n",
+  "expectedOutput": "max: 45.90\navg: 17.35\ncount: 4",
+  "encouragement": "剁手量化报告!"
+}

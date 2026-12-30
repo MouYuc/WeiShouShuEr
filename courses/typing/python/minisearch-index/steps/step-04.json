@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "索引查询:一词找文档",
+  "concept": "索引查询",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n倒排索引的第一个查询:**一个词 → 哪些文档**。O(1) 的集合查找——搜索引擎快就快在这。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "index[word] 一次哈希,查询 O(1)。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\nfor word in ('fox', 'dog', 'cat'):\n    print(f\"{word}: {sorted(index.get(word, set()))}\")",
+  "stdin": "",
+  "expectedOutput": "fox: ['doc1', 'doc3']\ndog: ['doc2', 'doc3']\ncat: []",
+  "encouragement": "查询 O(1)!"
+}

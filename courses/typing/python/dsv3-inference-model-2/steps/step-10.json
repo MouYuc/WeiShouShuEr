@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "generate.py:采样与生成循环",
+  "concept": "生成循环",
+  "difficulty": "intermediate",
+  "instruction": "**真实项目跟敲** · 源文件:`inference/generate.py` 第 14–40 行 · DeepSeek-V3(deepseek-ai/DeepSeek-V3,105k★,MIT License)\n\nsample 的温度分流(>0 采样 / 0 贪心 argmax)与 generate 的 KV-cache 增量解码骨架——推理服务的最外层节奏。\n\n片段为仓库原文(个别非 ASCII 注释行已略去)。跟敲真实代码,把工业级手感刻进手指。",
+  "hint": "采样一行分流,生成循环全程增量。",
+  "targetCode": "def sample(logits, temperature: float = 1.0):\n    \"\"\"\n    Samples a token from the logits using temperature scaling.\n\n    Args:\n        logits (torch.Tensor): The logits tensor for token predictions.\n        temperature (float, optional): Temperature for scaling logits. Defaults to 1.0.\n\n    Returns:\n        torch.Tensor: The sampled token.\n    \"\"\"\n    logits = logits / max(temperature, 1e-5)\n    probs = torch.softmax(logits, dim=-1)\n    return probs.div_(torch.empty_like(probs).exponential_(1)).argmax(dim=-1)\n\n\n@torch.inference_mode()\ndef generate(\n    model: Transformer,\n    prompt_tokens: List[List[int]],\n    max_new_tokens: int,\n    eos_id: int,\n    temperature: float = 1.0\n) -> List[List[int]]:\n    \"\"\"\n    Generates new tokens based on the given prompt tokens using the specified model.",
+  "encouragement": "真实仓库的手感,拿下!"
+}

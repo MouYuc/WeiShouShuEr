@@ -1,0 +1,27 @@
+{
+  "id": "review-security",
+  "title": "AI 代码审查 · 04 安全与输出契约",
+  "description": "安全与输出专项：SQL 注入、硬编码密钥、路径穿越、权限判断绕过、JSON 输出契约、调试输出泄露密码。",
+  "language": "python",
+  "category": "fundamentals",
+  "difficulty": "intermediate",
+  "group": "AI 代码审查",
+  "groupIndex": 3,
+  "concepts": [
+    "SQL 注入",
+    "硬编码密钥",
+    "路径穿越",
+    "权限判断",
+    "输出契约",
+    "敏感信息泄露"
+  ],
+  "estimatedMinutes": 30,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

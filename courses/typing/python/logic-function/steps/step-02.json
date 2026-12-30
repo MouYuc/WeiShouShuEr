@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "return 之后不再执行",
+  "concept": "提前返回",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 04 函数与分解** — 先预测输出 → 再跟敲 → 运行验证。重点:函数被调用时才执行;return 把结果交回调用处。\n\n【提前返回】check 对正数会执行到哪一行?两个 print 分别是什么?",
+  "hint": "return 一旦执行,函数立刻结束,后面的代码不再执行。",
+  "targetCode": "def check(n):\n    if n > 0:\n        return 'positive'\n    return 'not positive'\n\nprint(check(5))\nprint(check(-1))",
+  "stdin": "",
+  "expectedOutput": "positive\nnot positive",
+  "predict": {
+    "answer": "positive\nnot positive",
+    "reveal": "**逐行解读:**\n- `check(5)`:n > 0 为真 → 执行 return 'positive',**函数立刻结束**\n- `check(-1)`:n > 0 为假 → 跳过 if → 执行最后一行 return 'not positive'\n- return 之后的代码不会执行,而且可以出现在函数里多个位置\n\n**状态推演:** 5 → 真 → positive;-1 → 假 → not positive"
+  },
+  "encouragement": "return 一执行,函数立刻收工!"
+}

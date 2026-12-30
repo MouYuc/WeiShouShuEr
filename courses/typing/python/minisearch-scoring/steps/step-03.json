@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "TF-IDF:相乘打分",
+  "concept": "TF-IDF",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n**TF × IDF** = 在本文档频繁出现、又在全语料稀有的词分数最高——信息检索的黄金公式。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "tf * idf,黄金公式一行乘。",
+  "targetCode": "import sys\nimport math\n\nN = 3\ntf = {'quick': 0.222, 'the': 0.111, 'cat': 0.0}\ndf = {'quick': 2, 'the': 3, 'cat': 0}\n\nfor w in tf:\n    idf = math.log(N / max(df[w], 1))\n    print(f\"{w}: {tf[w] * idf:.3f}\")",
+  "stdin": "",
+  "expectedOutput": "quick: 0.090\nthe: 0.000\ncat: 0.000",
+  "encouragement": "黄金公式通了!"
+}

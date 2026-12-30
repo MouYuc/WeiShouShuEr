@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v3.0 重复标题检测",
+  "concept": "去重检测",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\n进入 **v3.0 工程化阶段**。第一个工程检查:**重复标题**——课程库里同名课程会让 UI 混淆。\n\n要点:`most_common()` 取全部计数,`n >= 2` 过滤重复;没有重复时也明确输出一行『no duplicates』——工具的沉默也是信息。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "计数 >= 2 即重复,无重复也明说。",
+  "targetCode": "import sys\nfrom collections import Counter\n\ntitles = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]\ncounts = Counter(titles)\n\ndups = [(t, n) for t, n in counts.most_common() if n >= 2]\nif dups:\n    for t, n in dups:\n        print(f\"DUP: {t} (x{n})\")\nelse:\n    print(\"no duplicates\")",
+  "stdin": "Array and Hash\nArray and Hash\nLists and Tuples\n",
+  "expectedOutput": "DUP: Array and Hash (x2)",
+  "encouragement": "重复标题无处藏身!"
+}

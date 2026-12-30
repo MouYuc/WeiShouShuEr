@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "v1.7 退出码:CI 友好",
+  "concept": "退出码",
+  "difficulty": "intermediate",
+  "instruction": "**连载项目 csaudit** — csaudit(本仓库的课程审计 CLI,正在连载构建)\n\nCLI 的最后一块拼图:**退出码**。0 = 全部通过,1 = 有错误——CI 流水线靠它决定流水线成败。\n\n要点:报错时置 `exit code 1`,CI 一眼知道审计失败(真实版用 `sys.exit(1)`,这里把退出码**打印**出来便于观察)。报告先明细后总结,协议固定。\n\n跟敲后自动运行样例数据;片段为纯标准库实现(真实工具里这一步读的是 `courses/` 目录)。",
+  "hint": "exit code 0/1 是所有审计工具的通用协议。",
+  "targetCode": "import sys\n\nlines = sys.stdin.read().splitlines()\nerrors = [line for line in lines if '|ERR|' in line]\n\nfor line in lines:\n    course_id, _, tail = line.partition('|')\n    has_err = tail.startswith('ERR|')\n    msg = tail[4:] if has_err else tail\n    status = 'FAIL' if has_err else 'PASS'\n    print(f\"{status} {course_id}: {msg.strip() or 'ok'}\")\n\nif errors:\n    print(f\"audit: FAILED ({len(errors)} course(s) with errors)\")\n    print(\"exit code: 1\")\nelse:\n    print(\"audit: PASSED\")\n    print(\"exit code: 0\")",
+  "stdin": "a|ok\nb|ERR|missing language\n",
+  "expectedOutput": "PASS a: ok\nFAIL b: missing language\naudit: FAILED (1 course(s) with errors)\nexit code: 1",
+  "encouragement": "CI 协议接通,校验器 v1.7 收官!"
+}

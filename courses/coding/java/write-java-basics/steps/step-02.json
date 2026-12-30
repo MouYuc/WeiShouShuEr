@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "n 个整数的最大值与平均值",
+  "concept": "循环、最值、整数除法与小数格式化",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入 n 个整数，输出其中的最大值与平均值（平均值四舍五入保留 2 位小数）。\n\n**输入格式：** 第一行一个整数 n（1 <= n <= 1000）。接下来是 n 个整数，每个整数满足 -10^6 <= x <= 10^6，相邻整数之间用空白（空格或换行）分隔，因此这些整数可能分布在一行或多行中。\n\n**输出格式：** 共两行。第一行输出 `max=<最大值>`；第二行输出 `avg=<平均值>`，平均值用十进制小数表示，四舍五入保留恰好 2 位小数，不足 2 位时用 0 补齐（例如 10.4 输出 10.40，-5 输出 -5.00）。小数点和其余字符均为 ASCII。\n\n**示例输入：**\n```\n5\n12 7 19 4 10\n```\n\n**示例输出：**\n```\nmax=19\navg=10.40\n```\n\n**注意：** 文件为 Main.java，主类名必须写 `Main`，入口写 `main` 方法，不要写 `package`。所有整数都可能为负数，最大值也可能是负数（不要把最大值初始化为 0）；平均值必须用浮点数计算：Java 中 `int / int` 会截断小数部分（如 7 / 6 得 1），需要先转成 `double` 再除；可以用 `String.format(Locale.US, \"%.2f\", avg)` 四舍五入保留 2 位小数并保证小数点是 `.`；只输出这两行，不要多余提示语。",
+  "hint": "边读边更新最大值并累加总和，最后把总和转成 double 再除以 n。",
+  "starter": "",
+  "answer": "import java.util.Locale;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int max = Integer.MIN_VALUE;\n        long sum = 0;\n        for (int i = 0; i < n; i++) {\n            int x = sc.nextInt();\n            if (x > max) {\n                max = x;\n            }\n            sum += x;\n        }\n        double avg = (double) sum / n;\n        System.out.println(\"max=\" + max);\n        System.out.println(\"avg=\" + String.format(Locale.US, \"%.2f\", avg));\n        sc.close();\n    }\n}\n",
+  "stdin": "5\n12 7 19 4 10\n",
+  "expectedOutput": "max=19\navg=10.40",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "1\n-5\n",
+      "expectedOutput": "max=-5\navg=-5.00",
+      "note": "单个元素"
+    },
+    {
+      "stdin": "3\n-8 -2 -11\n",
+      "expectedOutput": "max=-2\navg=-7.00",
+      "note": "全负数"
+    },
+    {
+      "stdin": "3\n1 1 2\n",
+      "expectedOutput": "max=2\navg=1.33",
+      "note": "小数舍去"
+    },
+    {
+      "stdin": "6\n1 1 1 1 1 2\n",
+      "expectedOutput": "max=2\navg=1.17",
+      "note": "小数进位"
+    },
+    {
+      "stdin": "4\n7 7 7 7\n",
+      "expectedOutput": "max=7\navg=7.00",
+      "note": "全部相同"
+    },
+    {
+      "stdin": "4\n1 2\n3 4\n",
+      "expectedOutput": "max=4\navg=2.50",
+      "note": "跨行输入"
+    }
+  ],
+  "explanation": "**思路**：`Scanner.nextInt()` 会跳过所有空白（包括换行），所以 n 个数无论写在一行还是多行，都能依次读到。用 `int max = Integer.MIN_VALUE` 初始化最大值，用 `long sum = 0` 累加；循环 n 次，每读一个数就更新最大值并累加。循环结束后 `double avg = (double) sum / n;` 先转成 `double` 再做除法，并用 `String.format(Locale.US, \"%.2f\", avg)` 格式化为 2 位小数。\n\n**边界**：只有一个数时最大值和平均值都是它本身；全部为负数时，`Integer.MIN_VALUE` 保证最大值能被正确更新（若初始化为 0 就会输出错误的 0）；整数除法会截断（如 `7 / 6 == 1`），所以必须写 `(double) sum / n`；`%.2f` 会自动四舍五入并用 0 补齐到 2 位（10.4 → 10.40，4/3 → 1.33，7/6 → 1.17）。\n\n**容易忽略**：`String.format` 在部分语言环境下会用逗号作小数点，显式传入 `Locale.US` 可保证输出永远是 `.`。",
+  "encouragement": "最值和平均值一起拿下！"
+}

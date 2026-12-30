@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "解法三:temp 暂存(所有语言通用)",
+  "concept": "暂存变量",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 01 变量与状态** — 跟手感课不同:每步都要求**先预测输出 → 再跟敲 → 运行验证**。猜对了,逻辑在线;猜错了,那个瞬间就是你的逻辑断点,答完后盯着「逐行解读」把它补上。\n\n【同一目标 · 第三种解法】C/Java 里没有一行交换,靠「第三只手」。预测输出,并想清楚 temp 救了谁。",
+  "hint": "覆盖之前,先把旧值抄到 temp。",
+  "targetCode": "a = 1\nb = 2\ntemp = a\na = b\nb = temp\nprint(a, b)",
+  "stdin": "",
+  "expectedOutput": "2 1",
+  "predict": {
+    "answer": "2 1",
+    "reveal": "**逐行解读:**\n- `temp = a` — 覆盖发生**前**,先把旧值 1 抄到 temp:1 得救\n- `a = b` — a 换成 2(1 丢了,但 temp 里有备份)\n- `b = temp` — b 拿回 1\n- 对比第 4 步:同样是 `a = b; b = a`,多了 temp 就成功——**逻辑差一行,结果天壤之别**\n\n**状态推演:** a=1,b=2 → temp=1 → a=2 → b=1 → 打印 2 1"
+  },
+  "encouragement": "temp 就是第三只手!"
+}

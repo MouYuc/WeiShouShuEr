@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "34 首尾位置 · 上下界双二分",
+  "concept": "上下界",
+  "difficulty": "intermediate",
+  "instruction": "「查找元素的第一个和最后一个位置」（力扣 34）：非递减数组里找 target 的首尾下标。\n\n跟敲后自动运行示例：\n```\n输入：\n8\n1 2 3 4 4 4 5 6\n4\n输出：\n3 5\n```\n\n**逐行解读：**\n- `def lower_bound(t):` — 函数定义：返回第一个 `>= t` 的下标（内部就是左边界二分）\n- `first = lower_bound(target)` — 首位置\n- `last = lower_bound(target + 1) - 1` — 妙处：查「第一个 > target」的位置再退一步，**同一个函数复用两次**\n- `if first <= last` — first 越过 last 说明 target 不存在，输出 `-1 -1`",
+  "hint": "lower_bound(target + 1) 的复用技巧就是本步的灵魂。",
+  "targetCode": "import sys\n\ndata = sys.stdin.read().split()\nnums = list(map(int, data[1:-1]))\ntarget = int(data[-1])\n\n# one function for both bounds: query target and target+1\ndef lower_bound(t):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\nfirst = lower_bound(target)\n# first > target then step back = last position\nlast = lower_bound(target + 1) - 1\nif first <= last:\n    print(first, last)\nelse:\n    print(-1, -1)",
+  "stdin": "8\n1 2 3 4 4 4 5 6\n4\n",
+  "expectedOutput": "3 5",
+  "encouragement": "上下界一次写对，值钱！"
+}

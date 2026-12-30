@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "多文档合并索引",
+  "concept": "合并",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n多文档依次入索引:**postings(倒排列表)自动合并**——同一词出现在多篇文档,集合里就是多个 id。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "集合的 add 就是 postings 合并。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog'), ('doc3', 'quick fox jumps over the lazy dog')]\n\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\nfor w in ('quick', 'fox', 'lazy'):\n    print(f\"{w}: {sorted(index[w])}\")",
+  "stdin": "",
+  "expectedOutput": "quick: ['doc1', 'doc3']\nfox: ['doc1', 'doc3']\nlazy: ['doc2', 'doc3']",
+  "encouragement": "postings 合并完毕!"
+}

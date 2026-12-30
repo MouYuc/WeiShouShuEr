@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "最小栈",
+  "concept": "栈设计",
+  "difficulty": "intermediate",
+  "instruction": "设计一个支持 `push`、`pop`、`top` 操作，并能在常数时间内检索到最小元素的栈。\n\n输入格式：每行一个操作。`push x` 表示入栈 `x`；`pop`、`top`、`getMin`、`size` 不带参数。\n输出格式：对每个 `getMin`、`top`、`size` 操作，按顺序输出一行结果（`pop` 不输出）。\n\n示例输入：\n```\npush -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin\nsize\n```\n示例输出：\n```\n-3\n0\n-2\n2\n```\n先压入 `-2 0 -3`，最小值是 `-3`；弹出 `-3` 后栈顶是 `0`，最小值变回 `-2`，栈里剩 2 个元素。\n\n提示：用一个辅助栈记录「当前栈内的最小值」。Python 可以直接用元组 `(val, min_so_far)` 存；Java 用第二个栈。",
+  "hint": "力扣题号：155。校验关键词：`min`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass MinStack:\n    def __init__(self):\n        # TODO: 用一个辅助结构记录当前最小值\n        self.stack = []\n\n    def push(self, x):\n        pass\n\n    def pop(self):\n        pass\n\n    def top(self):\n        pass\n\n    def get_min(self):\n        pass\n\n    def size(self):\n        return len(self.stack)\n\n\ndef main():\n    ops = [line.split() for line in sys.stdin.read().splitlines() if line.strip()]\n\n    stack = MinStack()\n    out = []\n    for op in ops:\n        if op[0] == \"push\":\n            stack.push(int(op[1]))\n        elif op[0] == \"pop\":\n            stack.pop()\n        elif op[0] == \"top\":\n            out.append(stack.top())\n        elif op[0] == \"getMin\":\n            out.append(stack.get_min())\n        elif op[0] == \"size\":\n            out.append(stack.size())\n    print(\"\\n\".join(map(str, out)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass MinStack:\n    def __init__(self):\n        self.stack = []\n\n    def push(self, x):\n        current_min = min(x, self.stack[-1][1]) if self.stack else x\n        self.stack.append((x, current_min))\n\n    def pop(self):\n        if self.stack:\n            self.stack.pop()\n\n    def top(self):\n        return self.stack[-1][0]\n\n    def get_min(self):\n        return self.stack[-1][1]\n\n    def size(self):\n        return len(self.stack)\n\n\ndef main():\n    ops = [line.split() for line in sys.stdin.read().splitlines() if line.strip()]\n\n    stack = MinStack()\n    out = []\n    for op in ops:\n        if op[0] == \"push\":\n            stack.push(int(op[1]))\n        elif op[0] == \"pop\":\n            stack.pop()\n        elif op[0] == \"top\":\n            out.append(stack.top())\n        elif op[0] == \"getMin\":\n            out.append(stack.get_min())\n        elif op[0] == \"size\":\n            out.append(stack.size())\n    print(\"\\n\".join(map(str, out)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "-3\n0\n-2\n2",
+  "stdin": "push -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin\nsize\n",
+  "validation": {
+    "type": "contains",
+    "value": "min"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

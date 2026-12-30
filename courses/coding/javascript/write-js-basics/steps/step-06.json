@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "综合：学生总分排行",
+  "concept": "多行解析、Map 累加、多关键字排序",
+  "difficulty": "basic",
+  "instruction": "**需求：** 输入若干行，每行是「姓名 分数」。同一个学生可能出现多次，需要把他的所有分数累加为总分；最后按总分从高到低输出所有学生的姓名与总分。\n\n**输入格式：** 由若干行组成（至少 1 行有效数据），每行两个字段：姓名和分数，用一个或多个空格分隔，行首行尾可能有空格；姓名只含小写英文字母（如 alice），分数是 0 到 100 的整数；可能混有空行。同一个姓名可以出现多次，表示多条成绩。\n\n**输出格式：** 每个学生输出一行：`name total`（姓名、一个空格、总分）。按总分从高到低排序；总分相同的，按姓名的字典序（a 到 z 升序）排列。行尾不加空格。\n\n**运行环境：** 请编写单文件 `main.js`（Node.js 环境，CommonJS 模块，不要使用 `import`/`export`）。用 `const fs = require(\"fs\");` 读入全部标准输入：`const input = fs.readFileSync(0, \"utf8\");`，用 `console.log(...)` 把结果写到标准输出；不要读写磁盘文件，也不要输出任何多余提示语。\n\n**示例输入：**\n```\nalice 80\nbob 70\nalice 15\ncarol 95\nbob 30\n```\n\n**示例输出：**\n```\nbob 100\nalice 95\ncarol 95\n```\n\n**注意：** 同一学生的多条成绩必须累加，不能取最高分或最后一条；总分并列时按姓名字典序升序（例如 alice 排在 carol 前面）；空行要忽略；只输出 `name total`，不要输出名次编号、表头或其它文字。",
+  "hint": "用 Map 按姓名累加总分，再写比较器：总分降序，并列时姓名升序。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\nconst lines = fs.readFileSync(0, \"utf8\").split(/\\r?\\n/);\nconst totals = new Map();\nfor (const line of lines) {\n  const parts = line.trim().split(/\\s+/);\n  if (parts.length < 2) continue;\n  totals.set(parts[0], (totals.get(parts[0]) || 0) + Number(parts[1]));\n}\n\nconst names = [...totals.keys()];\nnames.sort((a, b) => {\n  const diff = totals.get(b) - totals.get(a);\n  return diff !== 0 ? diff : a < b ? -1 : 1;\n});\nfor (const name of names) {\n  console.log(`${name} ${totals.get(name)}`);\n}\n",
+  "stdin": "alice 80\nbob 70\nalice 15\ncarol 95\nbob 30\n",
+  "expectedOutput": "bob 100\nalice 95\ncarol 95",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "zoe 88\n",
+      "expectedOutput": "zoe 88",
+      "note": "只有一人"
+    },
+    {
+      "stdin": "mike 50\nalice 50\ncarol 50\n",
+      "expectedOutput": "alice 50\ncarol 50\nmike 50",
+      "note": "完全并列"
+    },
+    {
+      "stdin": "tom 40\ntom 35\namy 80\namy 10\ntom 5\n",
+      "expectedOutput": "amy 90\ntom 80",
+      "note": "同一人多行"
+    },
+    {
+      "stdin": "bob 60\nbob 20\nanna 40\nanna 40\ncarl 75\n",
+      "expectedOutput": "anna 80\nbob 80\ncarl 75",
+      "note": "累加后并列"
+    },
+    {
+      "stdin": "dave    30\r\n\r\nerin  20\r\ndave 5\r\n",
+      "expectedOutput": "dave 35\nerin 20",
+      "note": "空行多空格"
+    },
+    {
+      "stdin": "yuki 0\nxavi 0\n",
+      "expectedOutput": "xavi 0\nyuki 0",
+      "note": "零分并列"
+    }
+  ],
+  "explanation": "**思路**：把全部输入按行拆分；每行 `trim()` 后 `split(/\\s+/)`，跳过空行，取姓名和分数。用 `Map` 保存「姓名 → 总分」，每次用 `(totals.get(name) || 0) + Number(score)` 完成累加。排序时取出所有姓名，比较器先按总分从大到小（`totals.get(b) - totals.get(a)`），总分相等时用 `a < b ? -1 : 1` 按姓名字典序升序；最后逐行输出 `name total`。\n\n**边界**：同一个学生出现多次时累加而不是覆盖；`|| 0` 让第一次出现从 0 开始累加；总分并列（包括累加之后才并列）时按姓名升序，结果唯一确定；空行、行内多个空格与 `\\r\\n` 换行都会被忽略；只有一个学生或零分并列也能正常输出。",
+  "encouragement": "解析、累加、双关键字排序，综合题漂亮通关！"
+}

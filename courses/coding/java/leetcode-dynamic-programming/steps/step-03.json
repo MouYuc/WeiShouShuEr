@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "最大子数组和",
+  "concept": "Kadane 算法",
+  "difficulty": "intermediate",
+  "instruction": "给定一个整数数组 `nums`，找出**和最大**的连续子数组（至少包含一个元素），返回其最大和。\n\n输入格式：第一行是数组长度 `n`，第二行是 `n` 个整数（可正可负）。\n输出格式：最大子数组和。\n\n示例输入：\n```\n9\n-2 1 -3 4 -1 2 1 -5 4\n```\n示例输出：\n```\n6\n```\n最大子数组是 `[4, -1, 2, 1]`，和为 `6`。\n\n提示：用 `cur` 记录「以当前元素结尾」的最大子数组和：要么接上前面的（`cur + x`），要么从自己重新开始（`x`），二者取大；`best` 随时记录历史最大值。",
+  "hint": "力扣题号：53。校验关键词：`cur`，代码里要出现它。",
+  "starter": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        int[] nums = parseInts(br.readLine().trim());\n\n        // TODO: cur 记录以当前元素结尾的最大和，best 记录全局最大\n        System.out.println(0);\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "answer": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        int[] nums = parseInts(br.readLine().trim());\n\n        int cur = nums[0], best = nums[0];\n        for (int i = 1; i < n; i++) {\n            cur = Math.max(nums[i], cur + nums[i]);\n            best = Math.max(best, cur);\n        }\n        System.out.println(best);\n    }\n\n    static int[] parseInts(String line) {\n        String[] parts = line.trim().split(\"\\\\s+\");\n        int[] arr = new int[parts.length];\n        for (int i = 0; i < parts.length; i++) arr[i] = Integer.parseInt(parts[i]);\n        return arr;\n    }\n}",
+  "expectedOutput": "6",
+  "stdin": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "cur"
+    ]
+  },
+  "encouragement": "Kadane 五行写完！"
+}

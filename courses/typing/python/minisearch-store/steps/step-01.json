@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "索引存盘:JSON 序列化",
+  "concept": "序列化",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n进入 **阶段 5 持久化**。索引存成 JSON:set 转 sorted list(上阶段的序列化套路)。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "set → sorted list → json.dumps。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\nindex = defaultdict(set)\ndocs = [('doc1', 'the quick brown fox'), ('doc2', 'the lazy dog')]\nfor doc_id, body in docs:\n    for w in body.lower().split():\n        index[w].add(doc_id)\n\nprint(json.dumps({w: sorted(ps) for w, ps in sorted(index.items())}))",
+  "stdin": "",
+  "expectedOutput": "{\"brown\": [\"doc1\"], \"dog\": [\"doc2\"], \"fox\": [\"doc1\"], \"lazy\": [\"doc2\"], \"quick\": [\"doc1\"], \"the\": [\"doc1\", \"doc2\"]}",
+  "encouragement": "索引可以存盘!"
+}

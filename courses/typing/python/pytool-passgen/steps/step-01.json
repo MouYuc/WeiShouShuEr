@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "字符集与长度校验",
+  "concept": "字符集",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n密码生成器的地基:**字符集**与长度规则。大写、小写、数字、符号四套字符集,长度不足直接拒绝。\n\n要点:字符串常量拼四类;`len < minimum` 的前置校验——**先拒绝坏输入,再谈生成**。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "四类字符集 + 前置长度校验。",
+  "targetCode": "import sys\n\nLOWER = 'abcdefghijklmnopqrstuvwxyz'\nUPPER = LOWER.upper()\nDIGITS = '0123456789'\nSYMBOLS = '!@#$%'\n\nlength = int(sys.stdin.read().strip())\nif length < 8:\n    print('REJECTED: minimum length is 8')\nelse:\n    pool = LOWER + UPPER + DIGITS + SYMBOLS\n    print(f'pool ready: {len(pool)} chars, length={length}')",
+  "stdin": "10\n",
+  "expectedOutput": "pool ready: 67 chars, length=10",
+  "encouragement": "地基打牢!"
+}

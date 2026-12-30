@@ -1,0 +1,26 @@
+{
+  "id": "minisearch-tokenize",
+  "title": "minisearch ① 分词器",
+  "description": "迷你搜索引擎第 1 阶段:文档解析、分词、去标点、停用词过滤与词频统计",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "真实项目连载",
+  "groupIndex": 4,
+  "concepts": [
+    "文档解析",
+    "分词",
+    "停用词",
+    "词频",
+    "管道"
+  ],
+  "estimatedMinutes": 20,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json"
+  ]
+}

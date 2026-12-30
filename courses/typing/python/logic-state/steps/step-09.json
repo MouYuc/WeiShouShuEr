@@ -1,0 +1,16 @@
+{
+  "type": "typing",
+  "title": "综合盲猜:六行连推",
+  "concept": "状态推演综合",
+  "difficulty": "beginner",
+  "instruction": "**逻辑重建连载 · 01 变量与状态** — 跟手感课不同:每步都要求**先预测输出 → 再跟敲 → 运行验证**。猜对了,逻辑在线;猜错了,那个瞬间就是你的逻辑断点,答完后盯着「逐行解读」把它补上。\n\n【综合盲猜】前面所有规律一起上。逐行推演,预测两个 print 的输出。",
+  "hint": "一行一行写状态表:每个变量当前是几。",
+  "targetCode": "total = 10\nbonus = total * 2\ntotal = total + bonus\nprint(total)\nbonus = 0\nprint(total)",
+  "stdin": "",
+  "expectedOutput": "30\n30",
+  "predict": {
+    "answer": "30\n30",
+    "reveal": "**逐行解读(核对你的推演):**\n- `bonus = total * 2` — 先算右:10*2=20 存进 bonus\n- `total = total + bonus` — 先算右:10+20=30,覆盖 total\n- `bonus = 0` — bonus 归零,但 total 已经抄走了 30\n- 第二个 `print(total)` 仍是 30——**被抄走的值,不会因为源头变化而变化**\n\n**状态推演:** total=10 → bonus=20 → total=30 → 打印 30 → bonus=0 → 打印 30"
+  },
+  "encouragement": "全程盲猜通过 = 状态推演已上线!"
+}

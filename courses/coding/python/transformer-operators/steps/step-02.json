@@ -1,0 +1,19 @@
+{
+  "type": "coding",
+  "title": "交叉熵损失",
+  "concept": "交叉熵",
+  "difficulty": "basic",
+  "instruction": "训练大模型的每一步都在算**交叉熵损失**：给定 logits 和正确标签，输出 `-log(softmax(logits)[label])`。\n\n输入格式：第一行是若干个浮点数 `logits`，第二行是整数 `label`（0 开始）。\n输出格式：交叉熵损失，保留 4 位小数。\n\n示例输入：\n```\n2.0 1.0 0.1\n0\n```\n示例输出：\n```\n0.4170\n```\n正确类别的概率约 0.6590，`-ln(0.6590) ≈ 0.4170`。\n\n为了让答案在本机直接可运行，我们用纯标准库 Python（只用 `math`）实现算子的数学逻辑，不依赖 torch。\n\n提示：别先算完整 softmax 再取 log——那样既溢出又浪费。数学上 `loss = log(Σexp(xi)) - logits[label]`（配合减 max 技巧），写一个 `cross_entropy(logits, label)`，里面用到 `log`。这就是 HF 训练循环里 `CrossEntropyLoss` 的内核。",
+  "hint": "对应训练循环里的 CrossEntropyLoss。校验关键词：`log`，代码里要出现它。",
+  "starter": "import sys\nimport math\n\n\ndef cross_entropy(logits, label):\n    # TODO: log(Σexp(xi)) - logits[label]，配合减 max\n    return 0.0\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    logits = [float(v) for v in lines[0].split()]\n    label = int(lines[1])\n    loss = cross_entropy(logits, label)\n    print(f\"{loss:.4f}\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\nimport math\n\n\ndef cross_entropy(logits, label):\n    m = max(logits)\n    exps = [math.exp(x - m) for x in logits]\n    log_sum = math.log(sum(exps)) + m\n    return log_sum - logits[label]\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    logits = [float(v) for v in lines[0].split()]\n    label = int(lines[1])\n    loss = cross_entropy(logits, label)\n    print(f\"{loss:.4f}\")\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "0.4170",
+  "stdin": "2.0 1.0 0.1\n0\n",
+  "validation": {
+    "type": "contains",
+    "keywords": [
+      "log"
+    ]
+  },
+  "encouragement": "训练的损失函数就是它！"
+}

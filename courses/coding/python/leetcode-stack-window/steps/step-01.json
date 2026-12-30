@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "有效的括号",
+  "concept": "栈",
+  "difficulty": "basic",
+  "instruction": "给定一个只包括 `(`、`)`、`{`、`}`、`[`、`]` 的字符串，判断字符串是否有效。有效字符串需满足：左括号必须用相同类型的右括号闭合，且必须以正确的顺序闭合。\n\n输入格式：一行括号字符串。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\n()[]{}\n```\n示例输出：\n```\ntrue\n```\n\n提示：用一个栈。遇到左括号就入栈；遇到右括号时检查栈顶是否为对应的左括号，匹配就弹出，否则直接失败。最后栈必须为空。",
+  "hint": "力扣题号：20。校验关键词：`stack`，代码里要出现它。",
+  "starter": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = lines[0].strip() if lines else \"\"\n\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    # TODO: 用栈匹配左右括号\n    print(False)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    s = lines[0].strip() if lines else \"\"\n\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                print(False)\n                return\n            stack.pop()\n        else:\n            stack.append(ch)\n    print(len(stack) == 0)\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "True",
+  "stdin": "()[]{}\n",
+  "validation": {
+    "type": "contains",
+    "value": "stack"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

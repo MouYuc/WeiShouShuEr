@@ -1,0 +1,28 @@
+{
+  "id": "csaudit-validator",
+  "title": "csaudit ② 校验器",
+  "description": "连载项目第 2 阶段:字段/类型/枚举/命名/ASCII 五重校验,聚合报告与 CI 退出码",
+  "language": "python",
+  "category": "devtools",
+  "difficulty": "intermediate",
+  "group": "真实项目连载",
+  "groupIndex": 1,
+  "concepts": [
+    "字段校验",
+    "类型校验",
+    "枚举白名单",
+    "模式校验",
+    "退出码"
+  ],
+  "estimatedMinutes": 25,
+  "steps": [
+    "steps/step-01.json",
+    "steps/step-02.json",
+    "steps/step-03.json",
+    "steps/step-04.json",
+    "steps/step-05.json",
+    "steps/step-06.json",
+    "steps/step-07.json",
+    "steps/step-08.json"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "typing",
+  "title": "创建用户：先哈希密码再入库",
+  "concept": "CRUD 写入",
+  "difficulty": "intermediate",
+  "instruction": "**真实开源项目跟敲 · tiangolo/full-stack-fastapi-template (MIT) · 带 FastAPI + SQLModel + React 的全栈项目模板**\n源文件：`backend/app/crud.py` 第 10–17 行（8 行）\n\n`create_user` 是项目里写用户的唯一入口：`User.model_validate(user_create, update={...})` 把请求 DTO 转成表对象，同时用 `update` 把 `hashed_password` 填成 `get_password_hash(user_create.password)`——明文 `password` 从未落到表字段上。\n随后 `session.add` → `session.commit` → `session.refresh` 是 SQLModel 写入并拿回数据库生成字段（如 `id`、`created_at`）的标准三步。参数前的 `*` 强制关键字传参，避免 `session` 与 `user_create` 传反。\n\n先读懂每一行在项目里负责什么，再原样敲一遍。",
+  "hint": "先看 `update=` 里把哪个字段替换成了哈希。",
+  "targetCode": "def create_user(*, session: Session, user_create: UserCreate) -> User:\n    db_obj = User.model_validate(\n        user_create, update={\"hashed_password\": get_password_hash(user_create.password)}\n    )\n    session.add(db_obj)\n    session.commit()\n    session.refresh(db_obj)\n    return db_obj",
+  "encouragement": "加 → 提交 → 刷新，三步拿到完整对象。"
+}

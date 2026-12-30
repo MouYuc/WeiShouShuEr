@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "级别统计:分级别计数",
+  "concept": "Counter",
+  "difficulty": "basic",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n运维最关心:**ERROR 有几条?** 分级别计数,ERROR 永远排前面。\n\n要点:Counter + 固定顺序输出(ERROR 优先),未知级别归 OTHER——监控面板的数据源就这一段。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "ERROR 优先输出,监控视角。",
+  "targetCode": "import sys\nfrom collections import Counter\n\nlevels = Counter()\n\nfor line in sys.stdin.read().splitlines():\n    parts = line.split()\n    levels[parts[2]] += 1\n\nfor lv in ('ERROR', 'WARN', 'INFO', 'OTHER'):\n    if lv == 'OTHER':\n        n = sum(v for k, v in levels.items() if k not in ('ERROR', 'WARN', 'INFO'))\n        if n: print(f\"OTHER: {n}\")\n    elif lv in levels:\n        print(f\"{lv}: {levels[lv]}\")",
+  "stdin": "2026-12-12 09:00:01 INFO user=alice action=login\n2026-12-12 09:05:14 WARN user=bob action=upload\n2026-12-12 09:12:33 ERROR user=alice action=query\n2026-12-12 10:20:00 INFO user=carol action=login\n",
+  "expectedOutput": "ERROR: 1\nWARN: 1\nINFO: 2",
+  "encouragement": "监控数据源就位!"
+}

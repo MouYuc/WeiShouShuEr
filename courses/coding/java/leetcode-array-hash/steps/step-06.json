@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "轮转数组",
+  "concept": "数组",
+  "difficulty": "intermediate",
+  "instruction": "给定一个整数数组 `nums` 和一个非负整数 `k`，请将数组向右轮转 `k` 个位置。\n\n输入格式：第一行是 `n`，第二行是 `n` 个整数，第三行是 `k`。\n输出格式：轮转后的数组，用空格分隔。\n\n示例输入：\n```\n7\n1 2 3 4 5 6 7\n3\n```\n示例输出：\n```\n5 6 7 1 2 3 4\n```\n\n提示：轮转 `n` 次等于没动，所以先做 `k % n`。用辅助数组：新位置 `(i + k) % n`。",
+  "hint": "力扣题号：189。校验关键词：`%`，代码里要出现它。",
+  "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        String[] parts = br.readLine().trim().split(\"\\\\s+\");\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = Integer.parseInt(parts[i]);\n        int k = Integer.parseInt(br.readLine().trim());\n\n        // TODO: 先对 n 取模，再把元素放到新位置\n        int[] res = nums.clone();\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < n; i++) sb.append(i == 0 ? \"\" : \" \").append(res[i]);\n        System.out.println(sb.toString());\n    }\n}",
+  "answer": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        String[] parts = br.readLine().trim().split(\"\\\\s+\");\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = Integer.parseInt(parts[i]);\n        int k = Integer.parseInt(br.readLine().trim());\n\n        k %= n;\n        int[] res = new int[n];\n        for (int i = 0; i < n; i++) {\n            res[(i + k) % n] = nums[i];\n        }\n\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < n; i++) sb.append(i == 0 ? \"\" : \" \").append(res[i]);\n        System.out.println(sb.toString());\n    }\n}",
+  "expectedOutput": "5 6 7 1 2 3 4",
+  "stdin": "7\n1 2 3 4 5 6 7\n3\n",
+  "validation": {
+    "type": "contains",
+    "value": "%"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

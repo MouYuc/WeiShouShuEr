@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "IDF:逆文档频率",
+  "concept": "IDF",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n**IDF** = log(文档总数 / 含词文档数)——越稀有的词 IDF 越大,the 这种人人都有的词 IDF 趋近 0。\n\n要点:`math.log(N / df)`;df 为 0 时除零——`max(df, 1)` 兜底。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "idf = log(N/df),稀有词权重高。",
+  "targetCode": "import sys\nimport math\n\nN = 3\ndfs = {'quick': 2, 'the': 3, 'cat': 0}\n\nfor w, df in dfs.items():\n    idf = math.log(N / max(df, 1))\n    print(f\"{w}: idf={idf:.3f}\")",
+  "stdin": "",
+  "expectedOutput": "quick: idf=0.405\nthe: idf=0.000\ncat: idf=1.099",
+  "encouragement": "IDF 到手!"
+}

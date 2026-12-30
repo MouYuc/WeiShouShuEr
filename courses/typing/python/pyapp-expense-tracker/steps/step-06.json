@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "月度报表:Markdown 收官",
+  "concept": "月度报表",
+  "difficulty": "advanced",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n收官:**Markdown 月度报表**——类目汇总表直接可贴到个人财务笔记里。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "Markdown 报表,记账工具的正式输出。",
+  "targetCode": "import sys\nfrom collections import defaultdict\n\nby_cat = defaultdict(float)\nfor line in sys.stdin.read().splitlines():\n    cat, amount = line.split()\n    by_cat[cat] += float(amount)\n\nprint(\"| Category | Amount |\")\nprint(\"|---|---|\")\nfor cat, amount in sorted(by_cat.items(), key=lambda t: -t[1]):\n    print(f\"| {cat} | {amount:.2f} |\")\nprint(f\"| **total** | **{sum(by_cat.values()):.2f}** |\")",
+  "stdin": "food 12.5\ntransport 3.0\nfood 8.0\nshopping 45.9\n",
+  "expectedOutput": "| Category | Amount |\n|---|---|\n| shopping | 45.90 |\n| food | 20.50 |\n| transport | 3.00 |\n| **total** | **69.40** |",
+  "encouragement": "记账工具 v1.0 收官!"
+}

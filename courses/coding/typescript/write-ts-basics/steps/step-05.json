@@ -1,0 +1,50 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "Record 统计选课人数",
+  "concept": "Record<string, number> 计数与按键排序",
+  "difficulty": "basic",
+  "instruction": "**需求：** 读入若干条选课记录（每行一位学生和一门课程），用 `Record<string, number>` 统计每门课程的选课次数，并按课程名排序输出。\n\n**输入格式：** 第一行是整数 n（0 ≤ n ≤ 200）；接下来 n 行，每行是一条选课记录 `student course`：student 和 course 都是由小写英文字母组成的字符串（长度 1~10），中间用一个或多个空格分隔，行首、行尾可能有多余空格。\n\n**输出格式：** 按课程名的 ASCII 字典序升序，每门课程输出一行：`<course>: <次数>`（冒号后有一个空格）。若 n = 0，只输出一行 `NONE`。\n\n**示例输入：**\n```\n6\nalice math\nbob art\nalice cs\ncarol math\nbob cs\ndave math\n```\n\n**示例输出：**\n```\nart: 1\ncs: 2\nmath: 3\n```\n\n**注意：** 每条记录独立计数：同一位学生选了多门课、同一门课被多人选择、甚至同一行记录重复出现，都各计 1 次；输出按课程名升序排序，不是按次数排序；课程名可能互为前缀（如 `art` 与 `arts`），较短者排在前面；只统计出现过的课程，次数为 0 的不输出。\n\n本题按 TypeScript 判题：文件为 `main.ts`，采用 CommonJS 脚本风格（不要写 `import`/`export`）；`require`、`console`、`process` 以及 `fs` 模块由执行器全局提供，可以用 `const fs = require(\"fs\");` 与 `const input: string = fs.readFileSync(0, \"utf8\");` 读取标准输入；提交后先执行 `tsc --noEmit --strict` 严格类型检查，通过后再用 `node main.ts` 运行。请为所有函数参数与返回值显式标注类型，不要用 `any`、`@ts-ignore` 或类型断言绕过检查；输出只使用 ASCII 字符，不要输出多余提示语。",
+  "hint": "用 `Record<string, number>` 计数，再按键排序输出。",
+  "starter": "",
+  "answer": "const fs = require(\"fs\");\n\nconst lines: string[] = String(fs.readFileSync(0, \"utf8\")).split(/\\r?\\n/).map((l: string): string => l.trim()).filter((l: string): boolean => l.length > 0);\nconst n: number = Number(lines[0]);\nconst counts: Record<string, number> = {};\n\nfor (let i = 1; i <= n; i++) {\n  const parts: string[] = lines[i].split(/\\s+/);\n  const course: string = parts[1];\n  counts[course] = (counts[course] ?? 0) + 1;\n}\n\nconst courses: string[] = Object.keys(counts).sort();\n\nif (courses.length === 0) {\n  console.log(\"NONE\");\n} else {\n  for (const course of courses) {\n    console.log(`${course}: ${counts[course]}`);\n  }\n}\n",
+  "stdin": "6\nalice math\nbob art\nalice cs\ncarol math\nbob cs\ndave math\n",
+  "expectedOutput": "art: 1\ncs: 2\nmath: 3",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "0\n",
+      "expectedOutput": "NONE",
+      "note": "空记录"
+    },
+    {
+      "stdin": "1\nalice math\n",
+      "expectedOutput": "math: 1",
+      "note": "单条记录"
+    },
+    {
+      "stdin": "5\nbob art\nbob art\nbob art\namy art\ncat art\n",
+      "expectedOutput": "art: 5",
+      "note": "单一课程"
+    },
+    {
+      "stdin": "4\n  zoe physics  \nann   bio\nann chemistry   \nzoe bio\n",
+      "expectedOutput": "bio: 2\nchemistry: 1\nphysics: 1",
+      "note": "多课程排序"
+    },
+    {
+      "stdin": "5\na art\nb arts\nc art\nd arts\ne art\n",
+      "expectedOutput": "art: 3\narts: 2",
+      "note": "前缀课程名"
+    },
+    {
+      "stdin": "4\nsam ai\nsam ai\nlee ml\nlee ai\n",
+      "expectedOutput": "ai: 3\nml: 1",
+      "note": "重复记录"
+    }
+  ],
+  "explanation": "**思路**：声明 `const counts: Record<string, number> = {}`，对每条记录的课程名做 `counts[course] = (counts[course] ?? 0) + 1`；`?? 0` 让首次出现时从 0 开始累加，`Record<string, number>` 保证每个键对应的值都是 `number`。统计完成后用 `Object.keys(counts).sort()` 取出按字典序排好的课程名，再逐个输出 `课程名: 次数`。\n\n**边界**：n = 0 时对象没有任何键，输出 `NONE`；同一门课出现多次只输出一行；所有记录可能指向同一门课，也可能每门课只出现一次；`art` 与 `arts` 比较时短前缀排前；`sort()` 不传比较器时按 UTF-16 码元排序，小写英文单词正好就是字典序；完全相同的记录重复出现也会分别计数。",
+  "encouragement": "Record 计数 + 按键排序，统计类题目轻松拿捏！"
+}

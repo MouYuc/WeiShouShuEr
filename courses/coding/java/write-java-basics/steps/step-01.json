@@ -1,0 +1,45 @@
+{
+  "type": "coding",
+  "handWrite": true,
+  "title": "A+B 与偶数判断",
+  "concept": "Main 类结构、Scanner 读入、算术与取余",
+  "difficulty": "beginner",
+  "instruction": "**需求：** 读入两个整数 a 和 b，计算它们的和，并判断这个和是偶数还是奇数。请从零写出完整的 Java 程序，从标准输入读取数据并把结果写到标准输出。\n\n**输入格式：** 只有一行，包含两个整数 a 和 b，用一个或多个空格分隔；数据范围：-10^9 <= a, b <= 10^9。\n\n**输出格式：** 共两行。第一行输出 `sum=<和>`；第二行输出 `parity=even`（和为偶数）或 `parity=odd`（和为奇数）。所有字母均为小写，不要输出多余空格或提示语。\n\n**示例输入：**\n```\n12 3\n```\n\n**示例输出：**\n```\nsum=15\nparity=odd\n```\n\n**注意：** 文件为 Main.java，主类名必须写 `Main`，入口写 `main` 方法，不要写 `package`。判断的是两个数的「和」的奇偶性，不是 a 或 b 各自的奇偶性；输入可能包含负数和 0；负数的奇偶判断同样用 `% 2 == 0`（Java 中 `-4 % 2` 为 0，`-7 % 2` 为 -1）；输出格式中的 `sum=`、`parity=`、`even`、`odd` 必须与题面完全一致。",
+  "hint": "用 Scanner 读两个整数，先求和，再用 % 2 判断奇偶。",
+  "starter": "",
+  "answer": "import java.util.Scanner;\n\npublic class Main {\n    static String parity(int value) {\n        if (value % 2 == 0) {\n            return \"even\";\n        }\n        return \"odd\";\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        int sum = a + b;\n        System.out.println(\"sum=\" + sum);\n        System.out.println(\"parity=\" + parity(sum));\n        sc.close();\n    }\n}\n",
+  "stdin": "12 3\n",
+  "expectedOutput": "sum=15\nparity=odd",
+  "validation": {
+    "type": "contains"
+  },
+  "hiddenCases": [
+    {
+      "stdin": "-7 3\n",
+      "expectedOutput": "sum=-4\nparity=even",
+      "note": "负偶数"
+    },
+    {
+      "stdin": "-4 -5\n",
+      "expectedOutput": "sum=-9\nparity=odd",
+      "note": "负奇数"
+    },
+    {
+      "stdin": "0 0\n",
+      "expectedOutput": "sum=0\nparity=even",
+      "note": "全零"
+    },
+    {
+      "stdin": "1000000000 1000000000\n",
+      "expectedOutput": "sum=2000000000\nparity=even",
+      "note": "大数边界"
+    },
+    {
+      "stdin": "-10 3\n",
+      "expectedOutput": "sum=-7\nparity=odd",
+      "note": "正负相加"
+    }
+  ],
+  "explanation": "**思路**：用 `Scanner sc = new Scanner(System.in)` 打开标准输入，`sc.nextInt()` 依次读出 `a` 和 `b`，`int sum = a + b` 得到和。把奇偶判断单独写成 `static String parity(int value)`：`value % 2 == 0` 时返回 `\"even\"`，否则返回 `\"odd\"`；主方法里再用字符串拼接输出 `sum=` 和 `parity=` 两行。\n\n**边界**：Java 的取余对负数同样适用：`-4 % 2` 得 0（偶数），`-7 % 2` 得 -1（奇数），所以只写 `value % 2 == 0` 就能正确判断负数和 0；两个 10^9 相加是 2×10^9，仍在 `int` 范围（2147483647）内；`0` 是偶数。\n\n**结构**：类名 `Main` 必须与文件名 `Main.java` 一致，入口固定为 `public static void main(String[] args)`，否则 `javac` 或 `java` 会报错。",
+  "encouragement": "第一个 Java 程序，稳稳跑通！"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "coding",
+  "title": "回文链表",
+  "concept": "快慢指针",
+  "difficulty": "intermediate",
+  "instruction": "给你一个单链表的头节点 `head`，请你判断该链表是否为回文链表。\n\n输入格式：第一行 `n`，第二行 `n` 个节点值。\n输出格式：`true` 或 `false`。\n\n示例输入：\n```\n4\n1 2 2 1\n```\n示例输出：\n```\ntrue\n```\n\n提示：先用快慢指针找到中间结点，把后半段反转，再和前半段逐个比较。`slow` 指针用来定位中间位置。",
+  "hint": "力扣题号：234。校验关键词：`dummy`，代码里要出现它。",
+  "starter": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef is_palindrome(head):\n    # TODO: 快慢指针找中点，反转后半段，再逐位比较\n    return False\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split())) if n > 0 else []\n\n    print(is_palindrome(build(values)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "answer": "import sys\n\n\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for v in reversed(values):\n        head = ListNode(v, head)\n    return head\n\n\ndef to_list(head):\n    res = []\n    while head:\n        res.append(head.val)\n        head = head.next\n    return res\n\n\ndef is_palindrome(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n\n    dummy = None\n    while slow:\n        nxt = slow.next\n        slow.next = dummy\n        dummy = slow\n        slow = nxt\n\n    left, right = head, dummy\n    while right:\n        if left.val != right.val:\n            return False\n        left = left.next\n        right = right.next\n    return True\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    n = int(lines[0].strip())\n    values = list(map(int, lines[1].split())) if n > 0 else []\n\n    print(is_palindrome(build(values)))\n\n\nif __name__ == \"__main__\":\n    main()",
+  "expectedOutput": "True",
+  "stdin": "4\n1 2 2 1\n",
+  "validation": {
+    "type": "contains",
+    "value": "dummy"
+  },
+  "encouragement": "力扣经典题，拿下！"
+}

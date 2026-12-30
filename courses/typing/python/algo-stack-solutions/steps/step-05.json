@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "232 用栈实现队列 · 双栈",
+  "concept": "双栈摊还",
+  "difficulty": "intermediate",
+  "instruction": "「用栈实现队列」（力扣 232）：两个栈实现先进先出。\n\n跟敲后自动运行示例：\n```\n输入：\npush 1\npush 2\npeek\npop\nempty\n输出：\n1\n1\nfalse\n```\n\n**逐行解读：**\n- `inbox, outbox = [], []` — inbox 只负责进，outbox 只负责出\n- `elif op in ('pop', 'peek')` — 元组 in：两种操作共用倒栈逻辑\n- `if not outbox: while inbox: outbox.append(inbox.pop())` — 出侧空了才把 inbox **整体倒序**转入 outbox\n- `value = outbox.pop() if op == 'pop' else outbox[-1]` — pop 弹出，peek 只读栈顶（`[-1]`）\n- 每个元素一生最多被倒一次：摊还 O(1)。",
+  "hint": "op in ('pop', 'peek') 先保证 outbox 非空，再按需取值。",
+  "targetCode": "import sys\n\n# inbox only pushes, outbox only pops\ninbox, outbox = [], []\nfor cmd in sys.stdin.read().splitlines():\n    op, *args = cmd.split()\n    if op == 'push':\n        inbox.append(int(args[0]))\n    elif op in ('pop', 'peek'):\n        # pour only when outbox empty: each element poured once\n        if not outbox:\n            while inbox:\n                outbox.append(inbox.pop())\n        value = outbox.pop() if op == 'pop' else outbox[-1]\n        print(value)\n    elif op == 'empty':\n        print('true' if not inbox and not outbox else 'false')",
+  "stdin": "push 1\npush 2\npeek\npop\nempty\n",
+  "expectedOutput": "1\n1\nfalse",
+  "encouragement": "双栈倒手的节奏记住了！"
+}

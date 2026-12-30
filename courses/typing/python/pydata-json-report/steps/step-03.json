@@ -1,0 +1,12 @@
+{
+  "type": "typing",
+  "title": "排序输出:金额降序",
+  "concept": "排序",
+  "difficulty": "intermediate",
+  "instruction": "**一课一项目** · 独立小工具,纯标准库,跟敲后自动运行样例数据。\n\n报表要**按金额降序**——卖得最火的排最前。\n\n要点:`items()` 转列表再 sort;key 取元组第二位 `t[1]` 加负号降序;`:>7` 右对齐让金额列整齐。\n\n真实版这一步操作的是真实文件;沙箱里用 stdin 样例模拟输入。",
+  "hint": "元组 key 负号降序,金额右对齐。",
+  "targetCode": "import sys\nimport json\nfrom collections import defaultdict\n\ntotals = defaultdict(float)\nfor row in sys.stdin.read().splitlines():\n    rec = json.loads(row)\n    totals[rec['product']] += rec['qty'] * rec['price']\n\nranked = sorted(totals.items(), key=lambda t: -t[1])\nfor product, amount in ranked:\n    print(f\"{product:<8} {amount:>7.2f}\")",
+  "stdin": "{\"product\": \"apple\", \"qty\": 3, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"bread\", \"qty\": 1, \"price\": 4.0, \"cat\": \"bakery\"}\n{\"product\": \"apple\", \"qty\": 2, \"price\": 2.5, \"cat\": \"fruit\"}\n{\"product\": \"milk\", \"qty\": 4, \"price\": 1.75, \"cat\": \"dairy\"}\n",
+  "expectedOutput": "apple      12.50\nmilk        7.00\nbread       4.00",
+  "encouragement": "热门产品一眼可见!"
+}
