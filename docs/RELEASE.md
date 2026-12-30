@@ -17,12 +17,12 @@ Update the version number in the following files:
 - `package.json` - `"version"` field
 - `src-tauri/Cargo.toml` - `version` field
 - `src-tauri/tauri.conf.json` - `"version"` field
-- `CHANGELOG.md` - Move items from `[Unreleased]` to new version section
+- `docs/CHANGELOG.md` - Move items from `[Unreleased]` to new version section
 
 ### 2. Commit Version Bump
 
 ```bash
-git add package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json CHANGELOG.md
+git add package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json docs/CHANGELOG.md
 git commit -m "chore: bump version to v1.0.0"
 git push origin main
 ```
@@ -70,7 +70,7 @@ npm run tauri build
 2. Click "Releases" → "Create a new release"
 3. Tag version: `v1.0.0`
 4. Release title: `WeiShouShuEr v1.0.0`
-5. Description: Copy from CHANGELOG.md
+5. Description: Copy from docs/CHANGELOG.md
 6. Attach binaries:
    - `src-tauri/target/release/bundle/msi/*.msi`
    - `src-tauri/target/release/bundle/nsis/*.exe`
@@ -109,7 +109,7 @@ After creating a release:
 1. **Announce**: Post about the release on social media, Discord, etc.
 2. **Update Docs**: Update documentation if needed
 3. **Monitor Issues**: Watch for bug reports related to the release
-4. **Start Next Version**: Add new `[Unreleased]` section to CHANGELOG.md
+4. **Start Next Version**: Add new `[Unreleased]` section to docs/CHANGELOG.md
 
 ## Troubleshooting
 
@@ -166,7 +166,7 @@ If you want to sign your Tauri application:
 Before creating a release:
 
 - [ ] All tests pass
-- [ ] CHANGELOG.md updated
+- [ ] docs/CHANGELOG.md updated
 - [ ] Version bumped in all files
 - [ ] No uncommitted changes
 - [ ] Main branch is stable

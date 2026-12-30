@@ -33,7 +33,6 @@ build/
 *.local
 /.workbuddy/
 /.claude/
-/docs/
 
 # environment
 .env

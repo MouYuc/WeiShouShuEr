@@ -82,7 +82,7 @@ jobs:
         id: changelog
         run: |
           $VERSION = "${{ github.ref_name }}".Substring(1)   # 去掉前缀 "v"
-          $content = Get-Content "CHANGELOG.md" -Raw -Encoding UTF8
+          $content = Get-Content "docs/CHANGELOG.md" -Raw -Encoding UTF8
           
           # 匹配当前版本区块：从 "## [X.Y.Z]" 到下一个 "## [" 之间的内容
           $pattern = "(?s)## \[$VERSION\][^\n]*\n(.*?)(?=\n## \[|\Z)"
@@ -91,7 +91,7 @@ jobs:
           if ($match.Success) {
             $CHANGELOG = $match.Groups[1].Value.Trim()
           } else {
-            $CHANGELOG = "请查看 [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) 获取更新详情。"
+            $CHANGELOG = "请查看 [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/docs/CHANGELOG.md) 获取更新详情。"
           }
           
           # 写入 GITHUB_OUTPUT（多行内容用 EOF 分隔）

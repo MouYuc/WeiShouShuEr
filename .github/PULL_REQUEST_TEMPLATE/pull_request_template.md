@@ -38,7 +38,7 @@ Add screenshots or screen recordings to help reviewers understand the changes.
 - [ ] My changes generate no new warnings
 - [ ] I have added tests that prove my fix is effective or that my feature works
 - [ ] New and existing unit tests pass locally with my changes
-- [ ] I have updated the CHANGELOG.md
+- [ ] I have updated the docs/CHANGELOG.md
 
 ---
 
