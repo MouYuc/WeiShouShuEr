@@ -1,152 +1,176 @@
-# 唯手熟尔 WeiShouShuEr — Code Muscle Memory Trainer
+<div align="center">
 
-[![Release](https://img.shields.io/github/v/release/MouYuc/WeiShouShuEr?style=flat-square)](https://github.com/MouYuc/WeiShouShuEr/releases)
-[![License](https://img.shields.io/github/license/MouYuc/WeiShouShuEr?style=flat-square)](LICENSE)
+<img src="app-icon.png" width="96" alt="唯手熟尔" />
 
-A code muscle memory trainer for developers. Break high-frequency code patterns into 30-second micro-snippets, type them repeatedly, and get real-time WPM / Accuracy / Combo feedback — until syntax and symbols become finger instinct.
+# 唯手熟尔 · WeiShouShuEr
 
+**把高频代码敲成手指本能。**
 
-Inspired by Duolingo — spend a few minutes a day turning everyday patterns like `map/filter/reduce`, `async/await`, `list/dict` into pure muscle memory.
+编程肌肉记忆训练器 —— 30 秒微练习、逐字符校验、真实代码执行与即时反馈
 
-[中文](#中文)
+[![License](https://img.shields.io/badge/license-MIT-2b2b2b?style=flat-square)](LICENSE)
+[![Tauri](https://img.shields.io/badge/Tauri-v2-2b2b2b?style=flat-square)](https://tauri.app)
+[![React](https://img.shields.io/badge/React-18-2b2b2b?style=flat-square)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-2b2b2b?style=flat-square)](https://www.typescriptlang.org)
+[![Rust](https://img.shields.io/badge/Rust-2021-2b2b2b?style=flat-square)](https://www.rust-lang.org)
+
+</div>
+
+> 陈康肃公善射，当世无双，公亦以此自矜。尝射于家圃，有卖油翁释担而立，睨之久而不去。见其发矢十中八九，但微颔之。
+> 康肃问曰：「汝亦知射乎？吾射不亦精乎？」翁曰：「无他，**但手熟尔**。」
+> —— 欧阳修《卖油翁》
+
+**唯手熟尔**（WeiShouShuEr）是一个面向程序员的代码肌肉记忆训练器：把日常高频写法、语言特性与算法套路拆成一段段可跟敲的短练习，用逐字符校验、虚拟键盘、连击反馈和真实执行环境，把「看懂了」练成「不用想也能写出来」。
 
 ---
 
-## ✨ Highlights
+## ✨ 核心特性
 
-- **Paper & Ink UI** — a calm light-paper theme (warm off-white `#FAF9F6`, 1px rules, 2px corners, monospace labels) inspired by the XiangHua design system, with a matching dark paper theme one click away in the header.
-- **Syntax-Highlighted Typing** — per-character keywords/strings/numbers coloring, line numbers, and a blinking ink caret. Errors flash brick-red with a wavy underline.
-- **Smart Indentation** — IDE-style auto alignment: never type filler spaces. Press the next real character and the indent is filled for you.
-- **Virtual Keyboard** — powered by `react-simple-keyboard`: next-key inverted ink highlight, physical key sync, finger-zone guidance, green flash on correct / red shake on wrong, three keycap skins (paper / cream / ink).
-- **Game Feedback** — combo milestones (10 / 20 / 30) as restrained ink stamps and toasts, session result cards with personal-best deltas, highlights & weak-point analysis.
-- **Challenge Modes** — `speed-30s` / `focus-3min` / `perfect-run` / `combo-rush`, local leaderboards and shareable result cards.
-- **Growth Tracking** — pattern mastery, weak-token stats, best records, daily streaks and a language-distribution donut in your profile center.
-- **Frameless Window** — custom title bar (minimize / maximize / close) drawn into the paper header, drag anywhere on it.
-- **Lightweight Desktop** — Tauri v2 + React + TypeScript, fast startup, works at 1024px window width.
+### ⌨️ 跟敲训练
+- **逐字符校验**：关键字、字符串、数字分色高亮，行号与墨色光标随行；敲错即时砖红提示
+- **智能缩进**：IDE 式自动对齐，缩进与对齐空格自动补齐，只敲有效字符
+- **虚拟键盘**：下一键反白提示、物理按键同步、指法分区参考，敲对绿闪 / 敲错红抖，三套键帽皮肤
+- **挑战模式**：`30 秒极速` / `3 分钟专注` / `Perfect Run` / `Combo Rush`，本地排行榜与可分享成绩卡
 
-## 🛠 Tech Stack
+### 🧭 课程体系
+- **双轨入口**：入学诊断卷（20 题五维诊断）推荐起点轨道，也可以直接自由选课
+- **跟敲课程**（`typing`）：从语言基础到高频写法、React Hooks、SQL、Vim，单段 30 秒内可完成
+- **实战课程**（`coding`）：在真实项目语境里写代码，自动判题 + 隐藏用例，覆盖：
+  - **LeetCode 算法**：数组哈希、双指针、滑动窗口、链表、二叉树、二分、贪心区间、动态规划
+  - **从零手写**：基础语法、集合、项目实战
+  - **代码审查**：真实源码注入缺陷，训练边界、安全、逻辑与代码品味
+  - **代码调优**：结构、可读性、双指针、前缀和 / 二分优化
+  - **全栈实战**：TypeScript 接口层、中间件、后端数据层、Nginx / DevOps
+  - **前沿方向**：Transformer 算子、CUDA 算子基础、FastAPI 后端任务
 
-| Layer | Tech |
+### ⚙️ 真实执行底座
+- **多语言执行器**：JavaScript / TypeScript / Python / Java / C++（支持 zig 与 g++ 工具链）
+- **批量判题**：逐用例运行、隐藏用例判定、TS 类型检查
+- **环境预检与工具链配置**：JDK、C++ 编译器、TypeScript 运行时一键检测与路径配置
+- **GitHub 导入拆解**：导入真实仓库，自动生成可练习的代码审查 / 拆解实战题
+
+### 📈 反馈与成长
+- **实时指标**：WPM、准确率、Combo、Flow Score，结算卡展示历史最佳差值、亮点与弱点
+- **成长面板**：模式熟练度、薄弱 token 统计、最佳纪录、连续训练天数、语言分布
+- **纸面墨色视觉**：暖白纸面 + 1px 细线 + 等宽小标签，暗色纸面一键切换，克制的动效与提示音
+
+### 🖥️ 桌面体验
+- **无边框窗口**：自定义标题栏（最小化 / 最大化 / 退出）融入页头，整条可拖拽
+- **本地优先**：SQLite 存储进度、设置与成长数据；音效资源本地打包，离线可用
+
+---
+
+## 📚 课程一览
+
+共 **165 门课程 / 1299 个练习步骤**（`courses/` 目录）：
+
+| 语言 | 跟敲课程 | 实战课程 |
+|---|---:|---:|
+| JavaScript | 11 | 1 |
+| TypeScript | 7 | 2 |
+| Python | 54 | 40 |
+| Java | 21 | 17 |
+| C++ | 9 | 1 |
+| SQL | 1 | — |
+| Vim | 1 | — |
+| **合计** | **104** | **61** |
+
+---
+
+## 🛠 技术栈
+
+| 层 | 选型 |
 |---|---|
-| Desktop Framework | Tauri v2 (Rust) |
-| Frontend | React 18 + TypeScript |
-| State | Zustand |
-| Virtual Keyboard | react-simple-keyboard (MIT) |
-| Editor / Typing Surface | Custom char renderer + CodeMirror 6 (coding mode) |
-| Styling | Tailwind CSS + semantic design tokens |
-| Bundler | Vite 5 |
-| Storage | SQLite (progress / settings / growth) |
-| Audio | Web Audio API |
+| 桌面框架 | Tauri v2（Rust） |
+| 前端 | React 18 + TypeScript + React Router |
+| 状态 | Zustand |
+| 编辑器 / 跟敲面 | 自研字符渲染器 + CodeMirror 6 |
+| 虚拟键盘 | react-simple-keyboard |
+| 样式 | Tailwind CSS + 语义化设计令牌 |
+| 构建 | Vite 5 |
+| 存储 | SQLite（`rusqlite`）+ localStorage |
+| 音频 | Web Audio API |
 
-## 🎮 Challenge Modes
+---
 
-| Mode | Goal |
-|---|---|
-| `speed-30s` | Most correct characters in 30 seconds |
-| `focus-3min` | Steady, accurate input for 3 minutes |
-| `perfect-run` | Finish segments with zero errors / backspaces |
-| `combo-rush` | Push your max combo (idle breaks it) |
+## 📁 项目结构
 
-Every run is scored with a **Flow Score** and ranked on the local leaderboard; results can be exported as a share card.
-
-## 📖 Project Structure
-
-```
-src/
-├── components/
-│   ├── editor/          # TypingEditor (syntax highlight + caret) / VirtualKeyboard / CodeEditor
-│   ├── learn/           # SideStatsPanel / CoreStatsBar / ComboDisplay / PerfectStrike / ShareCard ...
-│   ├── courses/         # Course filters & cards
-│   └── layout/          # AppShell / Header (frameless window controls)
-├── pages/               # Welcome / Courses / Learn / Complete / UserCenter / About
-├── stores/              # Zustand stores (session / typing / combo / growth / challenge ...)
-├── services/            # Tauri backend bridge
-├── assets/              # backgrounds/ (dusk illustrations) + icons/ (rewards & ui icons)
-├── data/                # Training pack definitions
-├── types/               # TypeScript types
-└── utils/               # Sound manager / validation / stats
-src-tauri/
-├── commands/            # course / progress / growth / challenge / settings / thinking ...
-├── capabilities/        # Tauri v2 permissions (frameless window controls)
-└── executor/            # sandboxed code runner (coding mode)
-courses/                 # typing & coding course assets (47 typing courses / 399 snippets)
+```text
+├── courses/                  # 课程资产（typing 跟敲 + coding 实战）
+│   ├── typing/<语言>/<课程>/  # course.json + steps/*.json
+│   └── coding/<语言>/<课程>/
+├── src/                      # 前端
+│   ├── components/           # editor（编辑器/虚拟键盘）· learn（学习面）· courses · layout · user
+│   ├── pages/                # Welcome · Courses · Diagnostic · Learn · Complete · Import · UserCenter · About
+│   ├── stores/               # Zustand 状态（会话 / 跟敲 / 连击 / 成长 / 挑战 …）
+│   ├── services/             # Tauri 后端桥接
+│   ├── utils/                # 音效 / 判题 / 统计 / 诊断 / 调优
+│   └── assets/               # 图标、背景、字体、音效包
+├── src-tauri/                # 桌面后端（Rust）
+│   └── src/
+│       ├── commands/         # 课程、进度、挑战、成长、技能、导入、分享、工具链…
+│       ├── executor/         # 沙箱代码执行（JS/TS/Py/Java/C++/zig）
+│       ├── db/               # SQLite schema 与迁移
+│       └── models/           # 数据模型
+└── scripts/                  # 课程审计 / Web 课程构建脚本
 ```
 
-## 📦 Installation
+---
 
-### Download
+## 🚀 快速开始
 
-Get the latest `.msi` or `.exe` from [Releases](https://github.com/MouYuc/WeiShouShuEr/releases).
+### 环境要求
+- Node.js 18+
+- Rust（stable）与 [Tauri v2 系统依赖](https://tauri.app/start/prerequisites/)
+- 可选：JDK 21、zig / g++（用于 Java / C++ 实战判题，可在应用内配置）
 
-### Build from Source
+### 开发与构建
 
 ```bash
 git clone https://github.com/MouYuc/WeiShouShuEr.git
 cd WeiShouShuEr
 npm install
-npm run tauri dev      # dev mode
-npm run tauri build    # production build
-```
 
-> Regenerating the app icon: `python generate_icon_v4.py master && npx tauri icon app-icon.png && python generate_icon_v4.py all`
-
-## 🤝 Contributing
-
-PRs and issues welcome.
-
-1. Fork the repo
-2. `git checkout -b feat/amazing-feature`
-3. Commit and push
-4. Open a Pull Request
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE).  
-
-本项目源自上游 [CodeStep](https://github.com/ynzz-j/code-step)（MIT），现作为独立仓库 MouYuc/WeiShouShuEr 维护。
-
----
-
-## 中文
-
-### 简介
-
-面向程序员的代码肌肉记忆训练工具。把高频代码模式拆成 30 秒短片段反复跟敲，WPM / 准确率 / Combo 实时反馈，把语法和符号练到手指本能。
-
-
-灵感来自 Duolingo —— 每天几分钟，把 `map/filter/reduce`、`async/await`、`list/dict` 这些日常写法变成不用动脑的反射动作。
-
-### 卖点
-
-- **纸面墨色 UI** —— 参考 XiangHua 设计系统的浅色纸面语言（暖白 `#FAF9F6`、1px 细线、2px 圆角、等宽小标签），Header 一键切换暗色纸面
-- **语法高亮跟敲** —— 逐字符关键字/字符串/数字着色、行号、墨色闪烁光标，敲错砖红底 + 波浪线提示
-- **缩进自动对齐** —— IDE 式智能空格：缩进和对齐空格自动补齐，只敲有效字符
-- **虚拟键盘** —— 基于 react-simple-keyboard：下一键反白（墨底纸字）、物理按键同步下沉、指法分区建议、敲对绿闪 / 敲错红抖，三套键帽皮肤（纸面 / 奶油 / 墨黑）
-- **游戏化反馈** —— 连击里程碑（10/20/30）以克制的墨色印章与提示卡呈现，结算卡带历史最佳差值、亮点与弱点分析
-- **挑战模式** —— 30 秒极速 / 3 分钟专注 / Perfect Run / Combo Rush，本地排行榜 + 可分享成绩卡
-- **成长追踪** —— 模式熟练度、薄弱 token、最佳纪录、连续训练天数、语言分布环图
-- **无边框窗口** —— 自定义标题栏（最小化/最大化/退出）融入纸面 Header，整条可拖拽
-- **轻量桌面应用** —— Tauri v2 + React + TypeScript，启动快，1024px 宽度可用
-
-### 快速开始
-
-1. 启动应用 → 首屏直接点击训练包或「开始练习」
-2. 进入训练 → 跟敲代码，逐字符实时校验，缩进自动对齐
-3. 完成片段 → 底部轻量结算，可自动下一段或手动跳过
-4. 课程结算 → 本轮 WPM / 准确率 / Max Combo / Flow Score，亮点与弱点一目了然
-
-### 安装
-
-前往 [Releases](https://github.com/MouYuc/WeiShouShuEr/releases) 下载最新 `.msi` 或 `.exe`。
-
-```bash
-git clone https://github.com/MouYuc/WeiShouShuEr.git
-cd WeiShouShuEr
-npm install
 npm run tauri dev      # 开发模式
-npm run tauri build    # 生产构建
+npm run tauri build    # 打包桌面安装包（.msi / .exe）
+
+npm run typecheck      # TypeScript 检查
+npm test               # 单元测试（Vitest）
+npm run audit:courses  # 课程资产审计
 ```
+
+> 重新生成应用图标：`python generate_icon_v4.py master && npx tauri icon app-icon.png && python generate_icon_v4.py all`
 
 ---
 
-**⭐ 如果这个项目对你有用，欢迎给个 Star！**
+## 📄 许可与致谢
+
+- 本项目以 [MIT License](LICENSE) 开源。
+- 源自上游 [CodeStep](https://github.com/ynzz-j/code-step)（MIT）：保留了其纸面墨色设计语言与课程积累，并在此基础上独立演化。
+- 设计语言参考 XiangHua 设计系统。
+
+<div align="center">
+
+**无他，但手熟尔。**
+
+</div>
+
+---
+
+## English
+
+**WeiShouShuEr** (*"Nothing special — just practiced hands"*, from Ouyang Xiu's *The Oil Peddler*) is a code muscle-memory trainer for developers. It breaks everyday code patterns, language features and algorithm templates into 30-second micro-drills with per-character validation, real execution, and instant feedback — until syntax becomes finger instinct.
+
+- **Typing drills** — syntax-highlighted typing surface, smart indentation, virtual keyboard with next-key hints and finger zones, four challenge modes, shareable result cards.
+- **Practice courses** — placement diagnostic with dual-track entry; 165 courses / 1299 steps across JavaScript, TypeScript, Python, Java, C++, SQL and Vim, including LeetCode algorithms, code review, optimization, full-stack tasks and from-scratch projects.
+- **Real execution** — sandboxed runners for JS / TS / Python / Java / C++ (g++ or zig), hidden test cases, TS type-checking, toolchain auto-detection.
+- **Growth tracking** — WPM, accuracy, combo, Flow Score, pattern mastery, weak tokens, streaks and language distribution, stored locally in SQLite.
+- **Desktop** — Tauri v2 + React 18 + TypeScript + Vite 5, frameless paper-and-ink UI with light/dark themes and bundled sound pack.
+
+```bash
+git clone https://github.com/MouYuc/WeiShouShuEr.git
+cd WeiShouShuEr
+npm install && npm run tauri dev
+```
+
+MIT licensed. Evolved independently from [CodeStep](https://github.com/ynzz-j/code-step) (MIT).
