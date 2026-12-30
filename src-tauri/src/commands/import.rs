@@ -1,6 +1,6 @@
 //! GitHub 项目导入与拆解学习
 //!
-//! 流程：拉取快照（HTTPS tarball，curl + tar）→ 仓库画像 → 按模块切片为跟敲课程
+//! 流程：拉取快照（HTTPS tarball，curl 下载 + 内置 gzip/tar 解压）→ 仓库画像 → 按模块切片为跟敲课程
 //! → 可选：用用户自己填写的 API Key 调 OpenAI 兼容接口，为切片补充中文讲解
 //! → 从 Python 真实源码自动生成代码审查实战题（AI 改写注入缺陷 + 静态规则判定）。
 //!
@@ -178,6 +178,45 @@ fn run_cmd(program: &str, args: &[String]) -> Result<std::process::Output, Strin
         .map_err(|e| format!("无法执行 {program}: {e}"))
 }
 
+/// 解压 GitHub tarball 到 `snap_dir`。
+/// 不依赖系统 `tar`：跳过符号链接/硬链接等特殊条目（Windows 普通用户无权创建软链接，
+/// 许多真实仓库的 tarball 里带有软链接，交给系统 tar 会整包失败），
+/// 并通过 canonicalize 得到的 `\\?\` 长路径前缀规避 MAX_PATH 限制。
+fn extract_tarball(archive: &Path, snap_dir: &Path) -> Result<(), String> {
+    use std::path::Component;
+
+    let file = fs::File::open(archive).map_err(|e| format!("解压失败：无法打开压缩包：{e}"))?;
+    let decoder = flate2::read::GzDecoder::new(file);
+    let mut tar = tar::Archive::new(decoder);
+    let base = fs::canonicalize(snap_dir).map_err(|e| format!("解压失败：读取解压目录失败：{e}"))?;
+    let entries = tar.entries().map_err(|e| format!("解压失败：{e}"))?;
+
+    for entry in entries {
+        let mut entry = entry.map_err(|e| format!("解压失败：{e}"))?;
+        let rel = entry.path().map_err(|e| format!("解压失败：{e}"))?.into_owned();
+        let safe_rel = !rel.is_absolute()
+            && rel.components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir));
+        if !safe_rel {
+            return Err(format!("解压失败：压缩包包含非法路径 {}", rel.display()));
+        }
+
+        let kind = entry.header().entry_type();
+        let dest = base.join(&rel);
+        if kind.is_dir() {
+            fs::create_dir_all(&dest).map_err(|e| format!("解压失败：{}：{e}", rel.display()))?;
+        } else if kind.is_file() {
+            if let Some(parent) = dest.parent() {
+                fs::create_dir_all(parent).map_err(|e| format!("解压失败：{}：{e}", rel.display()))?;
+            }
+            entry
+                .unpack(&dest)
+                .map_err(|e| format!("解压失败：{}：{e}", rel.display()))?;
+        }
+        // 符号链接、硬链接、设备文件、pax/gnu 扩展头等条目直接跳过
+    }
+    Ok(())
+}
+
 fn fetch_tarball(gh: &GitHubRef, snap_dir: &Path) -> Result<PathBuf, String> {
     let archive = snap_dir.join("__repo.tar.gz");
     let url = format!("https://github.com/{}/{}/archive/HEAD.tar.gz", gh.owner, gh.repo);
@@ -199,22 +238,9 @@ fn fetch_tarball(gh: &GitHubRef, snap_dir: &Path) -> Result<PathBuf, String> {
             String::from_utf8_lossy(&out.stderr).trim().chars().take(200).collect::<String>()
         ));
     }
-    let out = run_cmd(
-        "tar",
-        &[
-            "-xzf".into(),
-            archive.to_string_lossy().to_string(),
-            "-C".into(),
-            snap_dir.to_string_lossy().to_string(),
-        ],
-    )?;
+    let extract_result = extract_tarball(&archive, snap_dir);
     let _ = fs::remove_file(&archive);
-    if !out.status.success() {
-        return Err(format!(
-            "解压失败：{}",
-            String::from_utf8_lossy(&out.stderr).trim().chars().take(200).collect::<String>()
-        ));
-    }
+    extract_result?;
     let child = fs::read_dir(snap_dir)
         .map_err(|e| format!("读取解压目录失败: {e}"))?
         .flatten()
