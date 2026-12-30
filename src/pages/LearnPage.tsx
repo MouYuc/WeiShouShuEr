@@ -840,6 +840,9 @@ export function LearnPage() {
     !!currentCourse,
   );
 
+  // 桌面端断点：必须在"加载中"提前 return 之前调用，保证每次渲染 hooks 数量一致
+  const isLg = useMediaQuery('(min-width: 1024px)');
+
   const handleRestartCourse = useCallback(() => {
     playSound('click');
     useCourseSessionStore.getState().restartCourse();
@@ -892,7 +895,6 @@ export function LearnPage() {
   // 打字工作台配件（状态条 / 核心统计 / 进度 / 节奏守则）只在跟敲且未处于预测门时出现
   const showTypingChrome = currentStep?.type === 'typing' && !showPredictGate;
   // 桌面端边注栏折叠：仅在 lg+ 生效，折叠后舞台列自动占满
-  const isLg = useMediaQuery('(min-width: 1024px)');
   const marginCollapsed = isLg && panelCollapsed;
   // 桌面端两栏模板：边注栏（296px）+ 舞台（1fr）
   const bodyGridCols = marginCollapsed
