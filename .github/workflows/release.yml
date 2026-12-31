@@ -99,9 +99,12 @@ jobs:
           echo $CHANGELOG >> $env:GITHUB_OUTPUT
           echo "EOF" >> $env:GITHUB_OUTPUT
           
-          # 计算对比链接用的上一个 tag
+          # 计算对比链接用的上一个 tag（首次发布没有可追溯的历史 tag 时回退到 v0.1.0；
+          # 需容忍 git describe 的非零退出码，否则 pwsh 步骤会直接把整个工作流判为失败）
+          $ErrorActionPreference = 'Continue'
           $PREV_TAG = git describe --tags --abbrev=0 HEAD^ 2>$null
-          if (-not $PREV_TAG) { $PREV_TAG = "v0.1.0" }
+          if ($LASTEXITCODE -ne 0 -or -not $PREV_TAG) { $PREV_TAG = "v0.1.0" }
+          $global:LASTEXITCODE = 0
           echo "PREV_TAG=$PREV_TAG" >> $env:GITHUB_OUTPUT
           
           Write-Host "Version: $VERSION | Prev tag: $PREV_TAG"
